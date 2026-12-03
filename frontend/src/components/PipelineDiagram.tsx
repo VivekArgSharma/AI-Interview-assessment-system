@@ -12,7 +12,7 @@ export const PipelineDiagram: React.FC = () => {
   ];
 
   return (
-    <div className="bg-white border border-slate-200 rounded-none p-6 shadow-xs">
+    <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-200">
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
@@ -25,10 +25,10 @@ export const PipelineDiagram: React.FC = () => {
         </div>
         <div className="flex items-center gap-3 text-xs font-mono">
           <span className="flex items-center gap-1.5 text-slate-800 font-semibold">
-            <span className="w-2 h-2 rounded-none bg-emerald-600"></span> Active (Phase 1 & 2)
+            <span className="w-2 h-2 rounded-xl bg-emerald-600"></span> Active (Phase 1 & 2)
           </span>
           <span className="flex items-center gap-1.5 text-slate-400">
-            <span className="w-2 h-2 rounded-none bg-slate-300"></span> Planned (Phase 3)
+            <span className="w-2 h-2 rounded-xl bg-slate-300"></span> Planned (Phase 3)
           </span>
         </div>
       </div>
@@ -36,7 +36,7 @@ export const PipelineDiagram: React.FC = () => {
       {/* Primary Implemented Text Pipeline */}
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-3">
-          <span className="px-2 py-0.5 rounded-none bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-mono uppercase font-semibold">
+          <span className="px-2 py-0.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-mono uppercase font-semibold">
             Modality 1: Text Bi-Encoder Pipeline (Operational)
           </span>
         </div>
@@ -45,7 +45,7 @@ export const PipelineDiagram: React.FC = () => {
           {textPipelineSteps.map((step, idx) => (
             <div
               key={idx}
-              className="relative bg-slate-50 border border-slate-200 rounded-none p-3 flex flex-col justify-between"
+              className="relative bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between mb-1.5">
@@ -71,13 +71,13 @@ export const PipelineDiagram: React.FC = () => {
       {/* Multimodal Planned Extension Roadmap */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-5 border-t border-slate-200">
         {/* Audio Branch */}
-        <div className="bg-slate-50 border border-slate-300 rounded-none p-4">
+        <div className="bg-slate-50 border border-slate-300 rounded-xl p-4">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Mic className="w-4 h-4 text-slate-700" />
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">Audio Modality</h4>
             </div>
-            <span className="text-[10px] font-mono uppercase font-bold px-1.5 py-0.5 rounded-none bg-emerald-50 text-emerald-800 border border-emerald-300">
+            <span className="text-[10px] font-mono uppercase font-bold px-1.5 py-0.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300">
               Active (Phase 2)
             </span>
           </div>
@@ -87,13 +87,13 @@ export const PipelineDiagram: React.FC = () => {
         </div>
 
         {/* Video Branch */}
-        <div className="bg-slate-50/50 border border-slate-200 rounded-none p-4 opacity-80">
+        <div className="bg-slate-50/50 border border-slate-200 rounded-xl p-4 opacity-80">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <Video className="w-4 h-4 text-slate-500" />
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Video Modality</h4>
             </div>
-            <span className="text-[10px] font-mono uppercase font-bold px-1.5 py-0.5 rounded-none bg-slate-100 text-slate-500 border border-slate-300">
+            <span className="text-[10px] font-mono uppercase font-bold px-1.5 py-0.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-300">
               Planned Phase 2
             </span>
           </div>
@@ -103,13 +103,13 @@ export const PipelineDiagram: React.FC = () => {
         </div>
 
         {/* Fusion Model */}
-        <div className="bg-slate-50/50 border border-slate-200 rounded-none p-4 opacity-80">
+        <div className="bg-slate-50/50 border border-slate-200 rounded-xl p-4 opacity-80">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <GitMerge className="w-4 h-4 text-slate-500" />
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Multimodal Fusion</h4>
             </div>
-            <span className="text-[10px] font-mono uppercase font-bold px-1.5 py-0.5 rounded-none bg-slate-100 text-slate-500 border border-slate-300">
+            <span className="text-[10px] font-mono uppercase font-bold px-1.5 py-0.5 rounded-xl bg-slate-100 text-slate-500 border border-slate-300">
               Planned Phase 3
             </span>
           </div>

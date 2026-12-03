@@ -47,12 +47,12 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({
   }[accentColor];
 
   return (
-    <div className="bg-white border border-slate-200 rounded-none p-5 shadow-xs hover:border-slate-400 transition-colors">
+    <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs hover:border-slate-400 transition-colors">
       <div className="flex items-start justify-between gap-3 mb-2">
         <div>
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">{title}</h4>
           <span
-            className={`inline-block text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded-none mt-1.5 border ${
+            className={`inline-block text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded-xl mt-1.5 border ${
               type === 'unimplemented'
                 ? 'bg-slate-100 text-slate-500 border-slate-300'
                 : colorStyles.badge
@@ -71,7 +71,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({
               <span className="text-xs text-slate-400 font-mono">/{maxScore}</span>
             </div>
           ) : (
-            <div className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded-none border border-slate-300">
+            <div className="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-1 rounded-xl border border-slate-300">
               Not measured
             </div>
           )}
@@ -79,10 +79,10 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({
       </div>
 
       {/* Progress Bar - Square */}
-      <div className="w-full bg-slate-100 h-1.5 rounded-none overflow-hidden my-3 border border-slate-200">
+      <div className="w-full bg-slate-100 h-1.5 rounded-xl overflow-hidden my-3 border border-slate-200">
         {isMeasured ? (
           <div
-            className={`h-full rounded-none transition-all duration-700 ease-out ${colorStyles.bar}`}
+            className={`h-full rounded-xl transition-all duration-700 ease-out ${colorStyles.bar}`}
             style={{ width: `${percentage}%` }}
           />
         ) : (

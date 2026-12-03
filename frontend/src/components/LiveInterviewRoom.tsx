@@ -698,107 +698,126 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
   const targetDurationSec = (session.duration_minutes || 15) * 60;
   const timeRemainingSec = Math.max(0, targetDurationSec - sessionElapsedSeconds);
 
+  const totalStagesCount = session.total_stages || 5;
+  const stageCards = Array.from({ length: totalStagesCount }, (_, idx) => {
+    const isCompleted = idx < session.current_stage_index;
+    const isCurrent = idx === session.current_stage_index;
+    return {
+      num: String(idx + 1).padStart(2, '0'),
+      title: isCurrent
+        ? currentQuestion?.question_text || `Stage ${idx + 1} Assessment`
+        : isCompleted
+        ? `Stage ${idx + 1}: Completed & Scored`
+        : `Stage ${idx + 1}: Upcoming Assessment Turn`,
+      subtitle: isCurrent
+        ? transcript
+          ? transcript.slice(0, 110) + (transcript.length > 110 ? '...' : '')
+          : 'Awaiting your spoken or written response...'
+        : isCompleted
+        ? 'Evaluated across semantic depth, vocal cadence, and eye contact.'
+        : '',
+      isCompleted,
+      isCurrent,
+    };
+  });
+
   return (
-    <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-14 py-8 space-y-6 font-sans">
-      {/* Top Header Card */}
-      <div className="bg-white border border-stone-200 rounded-none p-5 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded-none bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-600">
-            <Radio className="w-5 h-5 animate-pulse text-orange-600" />
-          </div>
+    <div className="widescreen-container py-6 space-y-6 font-sans">
+      {/* Top Header Bar (Hirebyte-inspired) */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <button
+            onClick={onExit}
+            className="w-9 h-9 rounded-xl bg-white border border-slate-200/90 hover:border-indigo-300 flex items-center justify-center text-slate-600 hover:text-indigo-600 shadow-2xs transition-all"
+            title="Exit to Dashboard"
+          >
+            <LogOut className="w-4 h-4 rotate-180" />
+          </button>
           <div>
-            <div className="flex items-center gap-2.5">
-              <span className="font-bold text-stone-900 text-base">{session.track_name}</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-none bg-stone-100 text-stone-700 border border-stone-200">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="font-bold text-slate-900 text-lg sm:text-xl tracking-tight">
+                {session.track_name}
+              </h1>
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/70 capitalize">
                 {session.difficulty}
               </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-none bg-orange-50 text-orange-700 border border-orange-200">
-                {scenarioType} Mode
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">
+                Stage {session.current_stage_index + 1} of {totalStagesCount}
               </span>
             </div>
-            <p className="text-xs text-stone-500 mt-0.5">
-              Stage {session.current_stage_index + 1} of {session.total_stages || 5} • Turn Adaptive Engine
+            <p className="text-xs text-slate-500 mt-0.5">
+              Turn-adaptive multimodal interview with live gaze telemetry & AIGP probing.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 font-mono text-xs text-stone-800 bg-stone-50 px-3.5 py-2 rounded-none border border-stone-200 font-bold">
-            <Clock className="w-4 h-4 text-orange-600" />
-            <span>Time Left: {formatTimer(timeRemainingSec)}</span>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2 font-mono text-xs text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200/90 font-semibold shadow-2xs">
+            <Clock className="w-3.5 h-3.5 text-indigo-600" />
+            <span>{formatTimer(timeRemainingSec)}</span>
           </div>
 
           <button
             onClick={handlePauseToggle}
-            className="p-2.5 text-stone-600 hover:text-stone-900 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-none transition-colors"
-            title={isPaused ? 'Resume' : 'Pause'}
+            className="px-3.5 py-2 text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs"
           >
-            {isPaused ? <Play className="w-4 h-4 text-emerald-600" /> : <Pause className="w-4 h-4" />}
-          </button>
-
-          <button
-            onClick={() => setVideoEnabled(!videoEnabled)}
-            className={`p-2.5 rounded-none border transition-colors ${
-              videoEnabled
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-stone-50 text-stone-500 border-stone-200'
-            }`}
-            title={videoEnabled ? 'Disable Camera (Privacy Mode)' : 'Enable Camera'}
-          >
-            {videoEnabled ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
+            {isPaused ? <Play className="w-3.5 h-3.5 text-emerald-600" /> : <Pause className="w-3.5 h-3.5 text-slate-600" />}
+            <span>{isPaused ? 'Resume' : 'Pause'}</span>
           </button>
 
           <button
             onClick={handleEndInterviewEarly}
-            className="flex items-center gap-2 px-4 py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold uppercase tracking-wider rounded-none transition-colors shadow-xs"
+            className="flex items-center gap-2 px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold rounded-xl transition-all shadow-sm shadow-rose-500/20"
           >
-            <LogOut className="w-4 h-4" />
-            <span className="hidden sm:inline">Finish & View Report</span>
+            <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+            <span>{isRecording ? 'Live Recording • Finish' : 'Finish & View Report'}</span>
           </button>
         </div>
       </div>
 
       {/* Paused Banner */}
       {isPaused && (
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-none text-amber-900 text-xs flex items-center justify-between">
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-amber-900 text-xs flex items-center justify-between shadow-2xs">
           <span className="font-semibold">Interview paused. Timers and question turns are temporarily frozen.</span>
           <button
             onClick={handlePauseToggle}
-            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold uppercase tracking-wider rounded-none text-xs"
+            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold rounded-xl text-xs"
           >
             Resume Interview
           </button>
         </div>
       )}
 
-      {/* Active Information-Gain Probe (AIGP) Alert Banner (PRD D3, D4) */}
+      {/* Active Information-Gain Probe (AIGP) Alert Banner */}
       {latestFollowUpMessage && (
-        <div className="p-4 bg-orange-50 border border-orange-200 rounded-none text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div className="p-4 prism-ai-surface rounded-2xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-start gap-3">
-            <Sparkles className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
+            <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4" />
+            </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold uppercase tracking-wider text-[10px] text-orange-700 bg-orange-100 px-2 py-0.5 border border-orange-200">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold text-[11px] text-indigo-700 bg-white/80 px-2.5 py-0.5 rounded-full border border-indigo-200">
                   Active Information-Gain Probe (AIGP)
                 </span>
                 {aigpTelemetry?.target_dimension && (
-                  <span className="text-[10px] font-mono text-stone-600">
-                    Target: <strong className="text-stone-900">{aigpTelemetry.target_dimension}</strong>
+                  <span className="text-[11px] font-mono text-slate-600">
+                    Target: <strong className="text-slate-900">{aigpTelemetry.target_dimension}</strong>
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-stone-900 font-medium leading-relaxed">{latestFollowUpMessage}</p>
+              <p className="mt-1 text-slate-800 font-medium leading-relaxed">{latestFollowUpMessage}</p>
             </div>
           </div>
 
           {aigpTelemetry && (
-            <div className="shrink-0 flex items-center gap-3 bg-white border border-orange-200 px-3 py-1.5 font-mono text-[10px]">
+            <div className="shrink-0 flex items-center gap-3 bg-white/90 border border-indigo-200/80 rounded-xl px-3.5 py-2 font-mono text-[10px]">
               <div>
-                <span className="text-stone-400 block text-[9px]">EXPECTED INFO GAIN</span>
-                <span className="font-bold text-orange-700">{aigpTelemetry.expected_info_gain_nats || 0.45} nats</span>
+                <span className="text-slate-400 block text-[9px]">INFO GAIN</span>
+                <span className="font-bold text-indigo-700">{aigpTelemetry.expected_info_gain_nats || 0.45} nats</span>
               </div>
-              <div className="border-l border-stone-200 pl-3">
-                <span className="text-stone-400 block text-[9px]">VARIANCE COLLAPSE</span>
+              <div className="border-l border-slate-200 pl-3">
+                <span className="text-slate-400 block text-[9px]">VARIANCE DROP</span>
                 <span className="font-bold text-emerald-600">-{aigpTelemetry.projected_variance_reduction_pct || 52}%</span>
               </div>
             </div>
@@ -808,11 +827,11 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
 
       {/* Epistemic Convergence & Early Stopping Certified Notice */}
       {aigpTelemetry?.eligible_early_stopping && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-none text-xs flex items-center justify-between shadow-xs">
-          <div className="flex items-center gap-2 text-emerald-900">
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs flex items-center justify-between shadow-xs">
+          <div className="flex items-center gap-2.5 text-emerald-900">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              <strong>Epistemic Convergence Certified:</strong> High-confidence evaluation achieved (Entropy &le; -0.15 nats). You may conclude early or proceed.
+              <strong>Epistemic Convergence Certified:</strong> High-confidence evaluation achieved (Entropy &le; -0.15 nats).
             </span>
           </div>
           <button
@@ -820,149 +839,167 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
               const endRes = await ApiService.endSession(session.id);
               onSessionFinish(endRes.report_id);
             }}
-            className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold uppercase tracking-wider text-[10px] rounded-none shrink-0"
+            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shrink-0"
           >
             Conclude With Certificate
           </button>
         </div>
       )}
 
-      {/* Main Grid: Interviewer + Console / Scenario Workbench */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Column: Candidate Live Video Tracking & AI Interviewer Prompt */}
-        <div className={`${isCodingQuestion ? 'lg:col-span-4' : 'lg:col-span-5'} space-y-6`}>
-          {/* Candidate Live Camera & Eye-Contact Tracking Feed */}
-          <div className="bg-white border border-stone-200 rounded-none p-5 shadow-xs">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-stone-800 uppercase tracking-wider flex items-center gap-2">
-                <Video className="w-4 h-4 text-orange-600" />
-                Live Candidate Camera & Visual Tracking
-              </span>
-              <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-none border ${
-                videoEnabled 
-                  ? 'bg-orange-50 text-orange-700 border-orange-200' 
-                  : 'bg-stone-100 text-stone-400 border-stone-200'
-              }`}>
-                {videoEnabled ? 'Active (15% Weight)' : 'Privacy Mode (0%)'}
-              </span>
-            </div>
+      {/* Main 8/4 Split Workspace (Matching Reference Image Proportions) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column (8 Cols): Video Stage + Key Session Notes + Active Workspace */}
+        <div className="lg:col-span-8 space-y-5">
+          {/* Primary Video Stage with PiP & Floating Controls */}
+          <div className="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video shadow-lg border border-slate-200/80 flex items-center justify-center">
+            {videoEnabled ? (
+              <>
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover mirror"
+                />
 
-            <div className="h-64 sm:h-72 bg-stone-900 rounded-none border border-stone-200 overflow-hidden relative flex items-center justify-center">
-              {videoEnabled ? (
-                <>
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    playsInline
-                    muted
-                    className="w-full h-full object-cover mirror"
+                {/* Top-Left Frosted Name & Eye-Contact Pill */}
+                <div className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/45 backdrop-blur-md border border-white/15 text-white text-xs font-medium shadow-sm">
+                  <span className="w-5 h-5 rounded-full bg-indigo-500 flex items-center justify-center text-[10px] font-bold">
+                    YOU
+                  </span>
+                  <span>Candidate Live Feed</span>
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      isDirectGaze ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'
+                    }`}
                   />
-                  {/* Face Reticle HUD */}
-                  <div className="absolute inset-8 pointer-events-none border border-dashed border-white/20 flex flex-col justify-between p-2">
-                    <div className="flex justify-between items-start">
-                      <div className="w-3 h-3 border-t-2 border-l-2 border-orange-400" />
-                      <div className="w-3 h-3 border-t-2 border-r-2 border-orange-400" />
-                    </div>
-                    <div className="flex justify-between items-end">
-                      <div className="w-3 h-3 border-b-2 border-l-2 border-orange-400" />
-                      <div className="w-3 h-3 border-b-2 border-r-2 border-orange-400" />
-                    </div>
-                  </div>
-
-                  {/* Top Gaze Status Pill */}
-                  <div className="absolute top-3 left-3 flex items-center gap-2">
-                    <div className={`px-2.5 py-1 rounded-none text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm border ${
-                      isDirectGaze 
-                        ? 'bg-emerald-950/85 text-emerald-300 border-emerald-500/50' 
-                        : 'bg-amber-950/85 text-amber-300 border-amber-500/50 animate-pulse'
-                    }`}>
-                      {isDirectGaze ? (
-                        <>
-                          <Eye className="w-3 h-3 text-emerald-400" />
-                          <span>Direct Eye Contact ({Math.round(eyeContactRatio * 100)}%)</span>
-                        </>
-                      ) : (
-                        <>
-                          <EyeOff className="w-3 h-3 text-amber-400" />
-                          <span>Gaze Shifted Away</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Bottom Telemetry HUD Bar */}
-                  <div className="absolute bottom-2 inset-x-2 px-3 py-1.5 rounded-none bg-stone-950/85 backdrop-blur-xs text-white text-[10px] font-mono flex items-center justify-between border border-white/10">
-                    <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-none bg-emerald-400 animate-pulse" />
-                      <span>Framing: {Math.round(framingStability * 100)}%</span>
-                    </div>
-                    <div className="text-orange-300 font-bold">
-                      Confidence: {Math.round(visualConfidenceScore)}%
-                    </div>
-                    <div className="text-stone-300">
-                      Looked Away: {lookingAwayCount}x ({lookingAwayDurationSec.toFixed(1)}s)
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="text-center p-4">
-                  <VideoOff className="w-6 h-6 text-stone-400 mx-auto mb-1" />
-                  <p className="text-xs font-bold text-stone-300 uppercase tracking-wider">Video Disabled</p>
-                  <p className="text-[10px] text-stone-400 mt-0.5">Privacy Mode active (Video weight redistributed to audio/text)</p>
-                  <button
-                    onClick={() => {
-                      setVideoEnabled(true);
-                      navigator.mediaDevices?.getUserMedia({ video: { width: 480, height: 360 } })
-                        .then((stream) => {
-                          setVideoStream(stream);
-                          if (videoRef.current) videoRef.current.srcObject = stream;
-                        })
-                        .catch(() => {});
-                    }}
-                    className="mt-3 px-3.5 py-1.5 rounded-none bg-orange-600 hover:bg-orange-700 text-white text-[11px] font-bold uppercase tracking-wider shadow-xs transition-colors"
-                  >
-                    Turn On Camera & Eye Tracking
-                  </button>
+                  <span className="text-[11px] font-mono text-white/80">
+                    {Math.round(eyeContactRatio * 100)}% Gaze
+                  </span>
                 </div>
-              )}
+              </>
+            ) : (
+              <div className="text-center p-6 space-y-3">
+                <div className="w-16 h-16 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center mx-auto">
+                  <VideoOff className="w-7 h-7 text-slate-400" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-white">Camera Off (Privacy Mode)</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Video weight is redistributed cleanly to content & vocal delivery.
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    setVideoEnabled(true);
+                    navigator.mediaDevices?.getUserMedia({ video: { width: 640, height: 480 } })
+                      .then((stream) => {
+                        setVideoStream(stream);
+                        if (videoRef.current) videoRef.current.srcObject = stream;
+                      })
+                      .catch(() => {});
+                  }}
+                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
+                >
+                  Enable Camera & Eye Tracking
+                </button>
+              </div>
+            )}
+
+            {/* Top-Right PiP AI Interviewer Card (Reference Image Style) */}
+            <div className="absolute top-4 right-4 w-36 sm:w-48 aspect-video rounded-xl overflow-hidden border-2 border-white/85 shadow-xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 flex flex-col justify-between p-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-semibold text-indigo-100/90 px-1.5 py-0.5 rounded-md bg-black/20">
+                  {isSpeakingQuestion ? 'Speaking...' : isRecording ? 'Listening' : 'Ready'}
+                </span>
+                <div className={`w-6 h-6 rounded-full bg-white/95 flex items-center justify-center text-indigo-600 shadow-xs ${isSpeakingQuestion ? 'animate-pulse' : ''}`}>
+                  <Volume2 className="w-3.5 h-3.5" />
+                </div>
+              </div>
+              <div className="px-2 py-0.5 rounded-full bg-slate-900/55 backdrop-blur-md text-white text-[10px] font-medium flex items-center gap-1.5 w-fit">
+                <span className="w-3.5 h-3.5 rounded-full bg-violet-400 flex items-center justify-center text-[8px] font-bold">AI</span>
+                <span>PRISM Interviewer</span>
+              </div>
             </div>
 
-            {videoEnabled && (
-              <p className="text-[10px] text-stone-500 mt-2 font-mono flex items-center gap-1.5">
-                <span className="text-orange-600 font-bold">Coach Tip:</span>
-                Look directly at your webcam to maintain high eye contact and engagement scores.
-              </p>
-            )}
+            {/* Bottom-Center Floating Frosted Media Control Bar */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-slate-900/50 backdrop-blur-md border border-white/15 shadow-lg">
+              <button
+                type="button"
+                onClick={isRecording ? handleStopRecording : handleStartRecording}
+                disabled={isPaused || isSubmitting}
+                title={isRecording ? 'Stop Speaking' : 'Start Speaking'}
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-xs ${
+                  isRecording
+                    ? 'bg-rose-500 text-white animate-pulse'
+                    : 'bg-white text-slate-800 hover:bg-indigo-50 hover:text-indigo-600'
+                }`}
+              >
+                {isRecording ? <Square className="w-4 h-4 fill-current" /> : <Mic className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setVideoEnabled(!videoEnabled)}
+                title={videoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-xs ${
+                  videoEnabled
+                    ? 'bg-white text-slate-800 hover:bg-indigo-50 hover:text-indigo-600'
+                    : 'bg-slate-700 text-white hover:bg-slate-600'
+                }`}
+              >
+                {videoEnabled ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsEditingTranscript(!isEditingTranscript)}
+                title="Toggle Transcript Editor"
+                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-xs ${
+                  isEditingTranscript
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-white text-slate-800 hover:bg-indigo-50 hover:text-indigo-600'
+                }`}
+              >
+                <MessageSquare className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => (isSpeakingQuestion ? stopSpeaking() : currentQuestion && speakQuestionText(currentQuestion.question_text))}
+                title={isSpeakingQuestion ? 'Stop AI Voice' : 'Repeat Question Aloud'}
+                className="w-10 h-10 rounded-full bg-slate-800/80 hover:bg-slate-700 text-white flex items-center justify-center transition-all"
+              >
+                {isSpeakingQuestion ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleEndInterviewEarly}
+                title="End Interview & Generate Report"
+                className="px-4 h-10 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center gap-1.5 text-xs font-semibold transition-all shadow-sm"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="hidden sm:inline">End</span>
+              </button>
+            </div>
           </div>
 
-          {/* AI Interviewer Question Prompt & Audio Controls */}
-          <div className="bg-white border border-stone-200 rounded-none p-5 shadow-xs">
-            <div className="flex items-center justify-between mb-3">
+          {/* Key Session Notes & AI Question Prompt Card (Reference Image Style) */}
+          <div className="prism-card p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-base font-bold text-slate-900">
+                Active Question & Session Telemetry
+              </h2>
               <div className="flex items-center gap-2">
-                <Bot className="w-4 h-4 text-orange-600" />
-                <span className="text-xs font-bold text-stone-900 uppercase tracking-wider">AI Interviewer Prompt</span>
-              </div>
-              <div className="flex items-center gap-2">
-                {isSpeakingQuestion ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider bg-orange-50 text-orange-700 rounded-none border border-orange-200">
-                    <span className="w-2 h-2 rounded-full bg-orange-600 animate-ping" />
-                    Speaking...
-                  </span>
-                ) : isRecording ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 rounded-none border border-emerald-200">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-                    Listening
-                  </span>
-                ) : null}
-
                 <select
                   value={voicePreference}
                   onChange={(e) => {
                     setVoicePreference(e.target.value);
                     voiceEngine.setSelectedVoice(e.target.value);
                   }}
-                  className="bg-stone-50 border border-stone-200 text-xs font-medium text-stone-700 rounded-none px-2 py-1 outline-none focus:border-orange-500"
-                  title="Choose AI Interviewer Persona & Voice"
+                  className="bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 rounded-xl px-2.5 py-1.5 outline-none focus:border-indigo-500"
+                  title="Choose AI Interviewer Voice"
                 >
                   {DEFAULT_VOICES.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -970,122 +1007,123 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                     </option>
                   ))}
                 </select>
-              </div>
-            </div>
-
-            <div className="p-4 bg-stone-50 border border-stone-200 rounded-none mb-4 relative min-h-[110px] max-h-[300px] overflow-y-auto flex items-start">
-              <p className="text-sm sm:text-base font-semibold text-stone-900 leading-relaxed font-sans whitespace-pre-wrap">
-                "{currentQuestion?.question_text || 'Preparing question...'}"
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <div className="flex items-center gap-2">
                 <button
                   onClick={() => currentQuestion && speakQuestionText(currentQuestion.question_text)}
                   disabled={isSpeakingQuestion}
-                  className="flex items-center gap-2 px-3.5 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold uppercase tracking-wider rounded-none transition-colors disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-xl transition-colors disabled:opacity-50"
                 >
-                  <Volume2 className="w-4 h-4 text-orange-600" />
-                  <span>Repeat Question</span>
+                  <Volume2 className="w-3.5 h-3.5" />
+                  <span>Repeat</span>
                 </button>
               </div>
+            </div>
 
-              {isSpeakingQuestion && (
-                <button
-                  onClick={stopSpeaking}
-                  className="px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 font-bold uppercase tracking-wider flex items-center gap-1 rounded-none border border-rose-200 bg-rose-50"
-                >
-                  <VolumeX className="w-3.5 h-3.5" />
-                  <span>Barge-in / Stop Voice</span>
-                </button>
-              )}
+            {/* Metadata Chips */}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+                <Eye className="w-3.5 h-3.5 text-emerald-600" />
+                Eye Contact: {Math.round(eyeContactRatio * 100)}%
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                Confidence: {Math.round(visualConfidenceScore)}%
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+                <Shield className="w-3.5 h-3.5 text-slate-500" />
+                Framing: {Math.round(framingStability * 100)}%
+              </span>
+            </div>
+
+            {/* Periwinkle Gradient AI Question Box */}
+            <div className="prism-ai-surface rounded-xl p-4 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-700">
+                <Bot className="w-4 h-4" />
+                <span>AI Interviewer Prompt</span>
+              </div>
+              <p className="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-wrap">
+                "{currentQuestion?.question_text || 'Preparing question...'}"
+              </p>
             </div>
           </div>
-        </div>
 
-        {/* Right Column: Dynamic Workspace (C++ Code Studio vs Voice Response vs Scenario Workbench) */}
-        <div className={`${isCodingQuestion ? 'lg:col-span-8' : 'lg:col-span-7'} space-y-6`}>
-          {/* Mode Switcher Tabs */}
-          <div className="flex items-center justify-between bg-stone-100 p-1 rounded-none border border-stone-200">
-            <div className="flex items-center gap-1">
+          {/* Active Response / Code Studio Panel */}
+          <div className="space-y-4">
+            {/* Compact Mode Switcher */}
+            <div className="inline-flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200/80 shadow-2xs">
               {isCodingQuestion ? (
                 <>
                   <button
                     onClick={() => setActiveWorkbenchTab('cpp_editor')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-none text-xs font-bold uppercase tracking-wider transition-all ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                       activeWorkbenchTab === 'cpp_editor'
-                        ? 'bg-white text-orange-700 shadow-xs border border-stone-200'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Terminal className="w-4 h-4 text-orange-600" />
+                    <Terminal className="w-3.5 h-3.5" />
                     <span>C++ Code Studio</span>
                   </button>
-
                   <button
                     onClick={() => setActiveWorkbenchTab('voice')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-none text-xs font-bold uppercase tracking-wider transition-all ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                       activeWorkbenchTab === 'voice'
-                        ? 'bg-white text-orange-700 shadow-xs border border-stone-200'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Mic className="w-4 h-4 text-orange-600" />
-                    <span>Voice Audio Notes</span>
+                    <Mic className="w-3.5 h-3.5" />
+                    <span>Voice Notes</span>
                   </button>
                 </>
               ) : (
                 <>
                   <button
                     onClick={() => setActiveWorkbenchTab('voice')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-none text-xs font-bold uppercase tracking-wider transition-all ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                       activeWorkbenchTab === 'voice'
-                        ? 'bg-white text-orange-700 shadow-xs border border-stone-200'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Mic className="w-4 h-4 text-orange-600" />
+                    <Mic className="w-3.5 h-3.5" />
                     <span>Voice Answer Console</span>
                   </button>
-
                   <button
                     onClick={() => setActiveWorkbenchTab('scenario')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-none text-xs font-bold uppercase tracking-wider transition-all ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                       activeWorkbenchTab === 'scenario'
-                        ? 'bg-white text-orange-700 shadow-xs border border-stone-200'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    <Code className="w-4 h-4 text-orange-600" />
+                    <Code className="w-3.5 h-3.5" />
                     <span>Scenario Workbench ({scenarioType})</span>
                   </button>
                 </>
               )}
             </div>
-          </div>
 
           {/* TAB: Integrated C++ Coding Studio */}
           {activeWorkbenchTab === 'cpp_editor' && (
-            <div className="bg-white border border-stone-200 rounded-none p-6 shadow-xs space-y-6">
+            <div className="prism-card p-6 space-y-5">
               {/* C++ Studio Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-stone-200 gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-stone-900 text-white flex items-center justify-center rounded-none">
-                    <Terminal className="w-4 h-4 text-emerald-400" />
+                  <div className="w-9 h-9 bg-indigo-600 text-white flex items-center justify-center rounded-xl shadow-xs">
+                    <Terminal className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-stone-900">
+                      <span className="text-sm font-bold text-slate-900">
                         {currentQuestion?.coding_metadata?.question_type === 'coding_bug_fix'
                           ? 'C++ Bug Fix Challenge'
-                          : 'C++ Algorithmic LeetCode Problem'}
+                          : 'C++ Algorithmic Problem'}
                       </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 bg-orange-100 text-orange-800 font-bold border border-orange-200">
+                      <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200/70">
                         GCC 15 • C++20
                       </span>
                     </div>
-                    <p className="text-[11px] text-stone-500 mt-0.5">
+                    <p className="text-xs text-slate-500 mt-0.5">
                       Implement your solution in C++ and verify against the automated test cases.
                     </p>
                   </div>
@@ -1096,8 +1134,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                     <button
                       type="button"
                       onClick={() => setCppCode(currentQuestion.coding_metadata!.starter_code || '')}
-                      className="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold uppercase tracking-wider border border-stone-200 flex items-center gap-1.5 transition-colors rounded-none"
-                      title="Reset code to original starter code"
+                      className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors rounded-xl"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Reset</span>
@@ -1108,12 +1145,12 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                     type="button"
                     onClick={handleRunCppTests}
                     disabled={isRunningCpp}
-                    className="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-xs transition-colors rounded-none disabled:opacity-50"
+                    className="px-4 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors rounded-xl disabled:opacity-50"
                   >
                     {isRunningCpp ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
-                        <span>Compiling & Running...</span>
+                        <span>Compiling...</span>
                       </>
                     ) : (
                       <>
@@ -1126,38 +1163,38 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
               </div>
 
               {/* Code Editor */}
-              <div className="border border-stone-800 rounded-none bg-stone-950 overflow-hidden shadow-inner">
-                <div className="px-4 py-2 bg-stone-900 border-b border-stone-800 flex items-center justify-between text-xs text-stone-400 font-mono">
+              <div className="border border-slate-800 rounded-2xl bg-slate-950 overflow-hidden shadow-inner">
+                <div className="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400 font-mono">
                   <span className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full inline-block" />
                     <span>solution.cpp (C++20)</span>
                   </span>
-                  <span className="text-[11px] text-stone-500">Press Tab for 4-space indent</span>
+                  <span className="text-[11px] text-slate-500">Tab = 4 spaces</span>
                 </div>
                 <textarea
                   value={cppCode}
                   onChange={(e) => setCppCode(e.target.value)}
                   onKeyDown={handleCodeKeyDown}
-                  rows={18}
+                  rows={16}
                   spellCheck={false}
-                  className="w-full bg-stone-950 text-emerald-400 font-mono text-xs p-4 focus:outline-none resize-y leading-relaxed min-h-[420px]"
+                  className="w-full bg-slate-950 text-emerald-300 font-mono text-xs p-4 focus:outline-none resize-y leading-relaxed min-h-[360px]"
                   placeholder="// Write your C++ solution here..."
                 />
               </div>
 
               {/* Test Cases & Execution Results Panel */}
-              <div className="border border-stone-200 bg-stone-50 rounded-none p-4 space-y-3">
+              <div className="border border-slate-200/80 bg-slate-50/70 rounded-2xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-stone-800">
+                    <span className="text-xs font-bold text-slate-800">
                       Test Cases ({(currentQuestion?.coding_metadata?.test_cases || []).length})
                     </span>
                     {cppExecutionResult && (
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 border ${
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                           cppExecutionResult.all_passed
-                            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                            : 'bg-rose-100 text-rose-800 border-rose-300'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-rose-100 text-rose-800'
                         }`}
                       >
                         {cppExecutionResult.all_passed
@@ -1166,15 +1203,13 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                       </span>
                     )}
                   </div>
-
                   {cppExecutionResult && (
-                    <span className="text-[11px] font-mono text-stone-500 font-bold">
-                      Total Runtime: {cppExecutionResult.results.reduce((acc, r) => acc + (r.runtime_ms || 0), 0)}ms
+                    <span className="text-[11px] font-mono text-slate-500 font-semibold">
+                      Runtime: {cppExecutionResult.results.reduce((acc, r) => acc + (r.runtime_ms || 0), 0)}ms
                     </span>
                   )}
                 </div>
 
-                {/* Test Case Selection Pills */}
                 <div className="flex flex-wrap gap-2">
                   {(currentQuestion?.coding_metadata?.test_cases || []).map((_, tcIdx) => {
                     const tcResult = cppExecutionResult?.results?.[tcIdx];
@@ -1183,73 +1218,50 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                         key={tcIdx}
                         type="button"
                         onClick={() => setSelectedTestCaseIdx(tcIdx)}
-                        className={`px-3 py-1.5 text-xs font-mono font-bold flex items-center gap-1.5 border transition-all rounded-none ${
+                        className={`px-3 py-1.5 text-xs font-mono font-semibold flex items-center gap-1.5 border transition-all rounded-xl ${
                           selectedTestCaseIdx === tcIdx
-                            ? 'bg-white border-orange-500 text-stone-900 shadow-xs ring-1 ring-orange-500'
-                            : 'bg-stone-100 border-stone-200 text-stone-600 hover:bg-stone-200'
+                            ? 'bg-white border-indigo-500 text-indigo-700 shadow-xs'
+                            : 'bg-white/60 border-slate-200 text-slate-600 hover:bg-white'
                         }`}
                       >
                         <span>Case {tcIdx + 1}</span>
                         {tcResult && (
-                          <span
-                            className={`w-2 h-2 rounded-full ${
-                              tcResult.passed ? 'bg-emerald-500' : 'bg-rose-500'
-                            }`}
-                          />
+                          <span className={`w-2 h-2 rounded-full ${tcResult.passed ? 'bg-emerald-500' : 'bg-rose-500'}`} />
                         )}
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Selected Test Case Inspection */}
                 {(() => {
                   const tc = (currentQuestion?.coding_metadata?.test_cases || [])[selectedTestCaseIdx];
                   const tcResult = cppExecutionResult?.results?.[selectedTestCaseIdx];
                   if (!tc) return null;
                   return (
-                    <div className="bg-white border border-stone-200 p-3.5 space-y-3 font-mono text-xs">
+                    <div className="bg-white border border-slate-200/80 rounded-xl p-3.5 space-y-3 font-mono text-xs">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <span className="text-[10px] font-bold uppercase text-stone-500 block font-sans">
-                            Input (stdin):
-                          </span>
-                          <div className="p-2.5 bg-stone-100 border border-stone-200 text-stone-800 whitespace-pre-wrap min-h-[40px]">
-                            {tc.input || '(empty input)'}
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block font-sans">Input (stdin)</span>
+                          <div className="p-2.5 bg-slate-50 border border-slate-200/70 rounded-lg text-slate-800 whitespace-pre-wrap min-h-[36px]">
+                            {tc.input || '(empty)'}
                           </div>
                         </div>
-
                         <div className="space-y-1">
-                          <span className="text-[10px] font-bold uppercase text-stone-500 block font-sans">
-                            Expected Output (stdout):
-                          </span>
-                          <div className="p-2.5 bg-stone-100 border border-stone-200 text-stone-800 whitespace-pre-wrap min-h-[40px]">
+                          <span className="text-[10px] font-bold uppercase text-slate-400 block font-sans">Expected (stdout)</span>
+                          <div className="p-2.5 bg-slate-50 border border-slate-200/70 rounded-lg text-slate-800 whitespace-pre-wrap min-h-[36px]">
                             {tc.expected_output}
                           </div>
                         </div>
                       </div>
-
                       {tcResult && (
-                        <div className="space-y-1 pt-2 border-t border-stone-200">
+                        <div className="space-y-1 pt-2 border-t border-slate-100">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase text-stone-500 font-sans">
-                              Your Actual Output:
-                            </span>
-                            <span
-                              className={`text-[10px] font-bold uppercase px-2 py-0.5 ${
-                                tcResult.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                              }`}
-                            >
+                            <span className="text-[10px] font-bold uppercase text-slate-400 font-sans">Actual Output</span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${tcResult.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
                               {tcResult.passed ? '✓ PASSED' : '✗ FAILED'} ({tcResult.runtime_ms}ms)
                             </span>
                           </div>
-                          <div
-                            className={`p-2.5 border whitespace-pre-wrap ${
-                              tcResult.passed
-                                ? 'bg-emerald-50/50 border-emerald-200 text-emerald-900'
-                                : 'bg-rose-50/50 border-rose-200 text-rose-900'
-                            }`}
-                          >
+                          <div className={`p-2.5 rounded-lg border whitespace-pre-wrap ${tcResult.passed ? 'bg-emerald-50/50 border-emerald-200 text-emerald-900' : 'bg-rose-50/50 border-rose-200 text-rose-900'}`}>
                             {tcResult.actual_output || '(no stdout output)'}
                           </div>
                         </div>
@@ -1258,112 +1270,95 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                   );
                 })()}
 
-                {/* Compiler error output if any */}
                 {cppExecutionResult && !cppExecutionResult.compilation_success && (
-                  <div className="p-3.5 bg-stone-900 border border-rose-600 text-rose-400 font-mono text-xs space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-rose-300 block font-sans">
-                      Compiler Diagnostics (g++):
-                    </span>
-                    <pre className="whitespace-pre-wrap overflow-x-auto text-[11px]">
-                      {cppExecutionResult.compiler_output}
-                    </pre>
+                  <div className="p-3.5 bg-slate-900 rounded-xl border border-rose-500/60 text-rose-300 font-mono text-xs space-y-1">
+                    <span className="text-[10px] uppercase font-bold text-rose-400 block font-sans">Compiler Diagnostics (g++)</span>
+                    <pre className="whitespace-pre-wrap overflow-x-auto text-[11px]">{cppExecutionResult.compiler_output}</pre>
                   </div>
                 )}
               </div>
 
-              {/* Submission Footer */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-2 gap-4">
-                <p className="text-xs text-stone-500">
-                  Your code and automated test results will be evaluated and included in your final performance report.
+                <p className="text-xs text-slate-500">
+                  Your C++ solution and test pass rate are scored automatically in your report.
                 </p>
-
                 <button
                   type="button"
                   onClick={handleSubmitCppSolution}
                   disabled={isSubmitting || cppCode.trim().length < 10}
-                  className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-none text-xs font-bold uppercase tracking-wider bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs disabled:opacity-40 transition-all shrink-0"
+                  className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-xs font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 shadow-sm disabled:opacity-40 transition-all shrink-0"
                 >
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Submitting C++ Solution...</span>
+                      <span>Submitting...</span>
                     </>
                   ) : (
                     <>
-                      <span>Submit C++ Solution & Next Question</span>
+                      <span>Submit C++ Solution</span>
                       <Send className="w-4 h-4" />
                     </>
                   )}
                 </button>
               </div>
-
-              {errorMessage && (
-                <div className="p-4 bg-rose-50 border border-rose-200 rounded-none text-xs text-rose-700 flex items-center gap-2.5">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{errorMessage}</span>
-                </div>
-              )}
             </div>
           )}
 
           {/* TAB 1: Voice Response Console */}
           {activeWorkbenchTab === 'voice' && (
-            <div className="bg-white border border-stone-200 rounded-none p-6 shadow-xs space-y-5">
+            <div className="prism-card p-6 space-y-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-stone-900 uppercase tracking-wider">
+                <span className="text-sm font-bold text-slate-900">
                   Candidate Response Stream
                 </span>
                 {isRecording && (
-                  <span className="text-xs font-mono font-bold text-rose-600 flex items-center gap-2 animate-pulse">
-                    <span className="w-2.5 h-2.5 rounded-none bg-rose-600" />
+                  <span className="text-xs font-mono font-semibold text-rose-600 flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 animate-pulse">
+                    <span className="w-2 h-2 rounded-full bg-rose-500" />
                     Recording ({formatTimer(recordDuration)})
                   </span>
                 )}
               </div>
 
-              {/* Audio Waveform Visualizer */}
               <AudioVisualizer
                 stream={liveMicStream}
                 isActive={isRecording}
                 isAiSpeaking={isSpeakingQuestion}
-                accentColor="orange"
+                accentColor="indigo"
                 height={52}
                 label={isRecording ? "Live Mic Waveform • Studio Noise Suppression Active" : isSpeakingQuestion ? "AI Interviewer Speaking" : "Microphone Ready"}
               />
 
-              {/* Transcript Display Box */}
-              <div className="p-5 bg-stone-50 border border-stone-200 rounded-none min-h-[160px] max-h-[240px] overflow-y-auto">
+              <div className="p-4 bg-slate-50/80 border border-slate-200/80 rounded-xl min-h-[140px] max-h-[220px] overflow-y-auto">
                 {isEditingTranscript ? (
                   <textarea
                     value={transcript}
                     onChange={(e) => setTranscript(e.target.value)}
-                    className="w-full h-full bg-transparent border-0 focus:ring-0 p-0 text-sm text-stone-900 resize-none font-sans outline-none"
+                    className="w-full h-full bg-transparent border-0 focus:ring-0 p-0 text-sm text-slate-900 resize-none font-sans outline-none"
                     rows={5}
                     placeholder="Type or edit your response..."
                   />
                 ) : (
-                  <p className="text-sm text-stone-800 leading-relaxed whitespace-pre-wrap">
+                  <p className="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">
                     {transcript || (
-                      <span className="text-stone-400 italic">
+                      <span className="text-slate-400 italic">
                         {isSpeakingQuestion
-                          ? 'AI Interviewer is speaking... Your microphone will automatically turn on as soon as the question finishes.'
+                          ? 'AI Interviewer is speaking... Your microphone activates automatically right after.'
                           : isRecording
-                          ? '🎙️ Microphone is active and recording! Speak your answer now (transcribing live)...'
-                          : 'Microphone ready. Start speaking your answer or type response.'}
+                          ? 'Microphone active — speak your answer naturally (transcribing live)...'
+                          : 'Click "Start Speaking" or click "Edit Text" to type your answer.'}
                       </span>
                     )}
                   </p>
                 )}
               </div>
 
-              {/* Recording Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div className="flex items-center gap-2.5">
                   {!isRecording ? (
                     <button
                       onClick={handleStartRecording}
                       disabled={isPaused || isSubmitting}
-                      className="flex items-center gap-2 px-5 py-3 rounded-none text-xs font-bold uppercase tracking-wider bg-orange-600 text-white hover:bg-orange-700 shadow-xs disabled:opacity-50 transition-all"
+                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm disabled:opacity-50 transition-all"
                     >
                       <Mic className="w-4 h-4" />
                       <span>Start Speaking</span>
@@ -1371,7 +1366,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                   ) : (
                     <button
                       onClick={handleStopRecording}
-                      className="flex items-center gap-2 px-5 py-3 rounded-none text-xs font-bold uppercase tracking-wider bg-rose-600 text-white hover:bg-rose-700 shadow-xs animate-pulse transition-all"
+                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-rose-500 text-white hover:bg-rose-600 shadow-sm animate-pulse transition-all"
                     >
                       <Square className="w-4 h-4" />
                       <span>Stop & Review</span>
@@ -1380,7 +1375,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
 
                   <button
                     onClick={() => setIsEditingTranscript(!isEditingTranscript)}
-                    className="px-4 py-2.5 rounded-none border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 text-xs font-bold uppercase tracking-wider shadow-xs"
+                    className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-2xs"
                   >
                     {isEditingTranscript ? 'Done Editing' : 'Edit Text'}
                   </button>
@@ -1389,12 +1384,12 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                 <button
                   onClick={handleSubmitAnswer}
                   disabled={isRecording || isSubmitting || transcript.trim().length < 5}
-                  className="flex items-center gap-2 px-6 py-3 rounded-none text-xs font-bold uppercase tracking-wider bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs disabled:opacity-40 transition-all"
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700 shadow-sm disabled:opacity-40 transition-all"
                 >
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Scoring Multimodal Features...</span>
+                      <span>Scoring...</span>
                     </>
                   ) : (
                     <>
@@ -1406,7 +1401,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
               </div>
 
               {errorMessage && (
-                <div className="p-4 bg-rose-50 border border-rose-200 rounded-none text-xs text-rose-700 flex items-center gap-2.5">
+                <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2.5">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
@@ -1414,168 +1409,124 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
             </div>
           )}
 
-          {/* TAB 2: Scenario Workbench (S1 Code Fix, S3 Teammates, N1 Persona) */}
+          {/* TAB 2: Scenario Workbench */}
           {activeWorkbenchTab === 'scenario' && (
-            <div className="bg-white border border-stone-200 rounded-none p-6 shadow-xs space-y-5">
-              {/* Tech S1 / S2 Scenario View */}
+            <div className="prism-card p-6 space-y-5">
               {(scenarioType === 'S1' || scenarioType === 'S2') && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                      <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider">
-                        S1: Failing Service Sandbox (Code Fix)
-                      </h3>
-                      <p className="text-xs text-stone-500 mt-0.5">
-                        Fix the unhandled retry accumulator duplication bug and verify sandboxed tests pass.
-                      </p>
+                      <h3 className="text-sm font-bold text-slate-900">S1: Failing Service Sandbox</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">Fix the retry accumulator duplication bug and verify tests pass.</p>
                     </div>
                     <button
                       onClick={handleRunCode}
                       disabled={isRunningCode}
-                      className="flex items-center gap-2 px-4 py-2 rounded-none text-xs font-bold uppercase tracking-wider bg-stone-900 text-white hover:bg-stone-800 transition-colors disabled:opacity-50 shadow-xs"
+                      className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-indigo-600 transition-colors disabled:opacity-50"
                     >
-                      {isRunningCode ? <Loader2 className="w-4 h-4 animate-spin" /> : <Terminal className="w-4 h-4 text-orange-400" />}
-                      <span>Run Sandboxed Tests</span>
+                      {isRunningCode ? <Loader2 className="w-4 h-4 animate-spin" /> : <Terminal className="w-4 h-4 text-emerald-400" />}
+                      <span>Run Tests</span>
                     </button>
                   </div>
-
-                  <div className="border border-stone-300 rounded-none overflow-hidden font-mono text-xs">
-                    <div className="bg-stone-100 px-4 py-2 border-b border-stone-200 text-stone-600 font-bold text-xs flex justify-between">
+                  <div className="border border-slate-800 rounded-2xl overflow-hidden font-mono text-xs">
+                    <div className="bg-slate-900 px-4 py-2 border-b border-slate-800 text-slate-300 text-xs flex justify-between">
                       <span>worker_reconciliation.py</span>
-                      <span className="text-stone-400">Python 3.10 sandbox</span>
+                      <span className="text-slate-500">Python 3.10 sandbox</span>
                     </div>
                     <textarea
                       value={codeContent}
                       onChange={(e) => setCodeContent(e.target.value)}
                       rows={10}
-                      className="w-full p-4 bg-stone-900 text-emerald-300 font-mono text-xs focus:outline-hidden leading-relaxed resize-none rounded-none"
+                      className="w-full p-4 bg-slate-950 text-emerald-300 font-mono text-xs focus:outline-none leading-relaxed resize-none"
                     />
                   </div>
-
                   {codeRunResult && (
-                    <div className={`p-4 rounded-none border text-xs ${
-                      codeRunResult.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'
-                    }`}>
+                    <div className={`p-4 rounded-xl border text-xs ${codeRunResult.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`}>
                       <div className="flex items-center justify-between font-bold mb-2">
                         <span className="flex items-center gap-2">
                           {codeRunResult.passed ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <XCircle className="w-4 h-4 text-rose-600" />}
                           {codeRunResult.passed ? 'All Sandboxed Tests Passed (3/3)' : 'Test Assertions Failed'}
                         </span>
-                        <span className="text-[10px] font-mono text-stone-500">{codeRunResult.execution_time_ms}ms</span>
+                        <span className="text-[10px] font-mono text-slate-500">{codeRunResult.execution_time_ms}ms</span>
                       </div>
-                      <pre className="text-xs font-mono bg-white p-3 rounded-none mt-2 whitespace-pre-wrap border border-stone-200">
-                        {codeRunResult.stdout}
-                      </pre>
+                      <pre className="text-xs font-mono bg-white p-3 rounded-lg mt-2 whitespace-pre-wrap border border-slate-200">{codeRunResult.stdout}</pre>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Non-Tech N1 Persona Dialogue View */}
               {scenarioType === 'N1' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>
-                      <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider">
-                        N1: Angry Customer Stakeholder Simulation
-                      </h3>
-                      <p className="text-xs text-stone-500 mt-0.5">
-                        De-escalate client frustration empathetically before jumping to rigid company policy.
-                      </p>
+                      <h3 className="text-sm font-bold text-slate-900">N1: Stakeholder De-Escalation Simulation</h3>
+                      <p className="text-xs text-slate-500 mt-0.5">De-escalate client frustration empathetically before policy.</p>
                     </div>
-                    {/* Emotional Patience Bar */}
                     <div className="text-right">
-                      <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">
-                        Patience: {personaPatience}% ({personaMood})
-                      </span>
-                      <div className="w-32 h-2.5 bg-stone-200 rounded-none mt-1.5 overflow-hidden border border-stone-300">
-                        <div
-                          className={`h-full transition-all duration-300 ${
-                            personaPatience > 60 ? 'bg-emerald-500' : personaPatience > 30 ? 'bg-amber-500' : 'bg-rose-500'
-                          }`}
-                          style={{ width: `${personaPatience}%` }}
-                        />
+                      <span className="text-[10px] font-semibold text-slate-500 block">Patience: {personaPatience}% ({personaMood})</span>
+                      <div className="w-32 h-2 bg-slate-100 rounded-full mt-1 overflow-hidden">
+                        <div className={`h-full transition-all duration-300 ${personaPatience > 60 ? 'bg-emerald-500' : personaPatience > 30 ? 'bg-amber-500' : 'bg-rose-500'}`} style={{ width: `${personaPatience}%` }} />
                       </div>
                     </div>
                   </div>
-
-                  {/* Chat Message Scroll */}
-                  <div className="h-64 bg-stone-50 border border-stone-200 rounded-none p-4 overflow-y-auto space-y-3 text-xs">
+                  <div className="h-60 bg-slate-50 border border-slate-200/80 rounded-xl p-4 overflow-y-auto space-y-3 text-xs">
                     {personaChatHistory.map((msg, i) => (
-                      <div
-                        key={i}
-                        className={`p-3 rounded-none max-w-[85%] ${
-                          msg.sender.includes('You')
-                            ? 'bg-orange-600 text-white ml-auto'
-                            : 'bg-white border border-stone-200 text-stone-800'
-                        }`}
-                      >
-                        <span className={`text-[10px] font-bold block mb-1 uppercase tracking-wider ${msg.sender.includes('You') ? 'text-orange-200' : 'text-stone-500'}`}>
-                          {msg.sender}
-                        </span>
+                      <div key={i} className={`p-3 rounded-xl max-w-[85%] ${msg.sender.includes('You') ? 'bg-indigo-600 text-white ml-auto' : 'bg-white border border-slate-200 text-slate-800'}`}>
+                        <span className={`text-[10px] font-bold block mb-1 ${msg.sender.includes('You') ? 'text-indigo-200' : 'text-slate-500'}`}>{msg.sender}</span>
                         <p className="leading-relaxed">{msg.text}</p>
                       </div>
                     ))}
                   </div>
-
-                  {/* Input form */}
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="text"
                       value={personaInput}
                       onChange={(e) => setPersonaInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSendPersonaChat()}
                       placeholder="Type your de-escalation statement..."
-                      className="flex-1 text-xs border border-stone-300 rounded-none px-4 py-3 bg-white outline-none focus:border-orange-500"
+                      className="flex-1 text-xs border border-slate-200 rounded-xl px-4 py-2.5 bg-white outline-none focus:border-indigo-500"
                     />
                     <button
                       onClick={handleSendPersonaChat}
                       disabled={isSendingPersonaChat || !personaInput.trim()}
-                      className="px-5 py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs uppercase tracking-wider rounded-none shadow-xs disabled:opacity-50"
+                      className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl disabled:opacity-50"
                     >
-                      Send Turn
+                      Send
                     </button>
                   </div>
                 </div>
               )}
 
-              {/* S3 Incident with Teammates View */}
               {scenarioType === 'S3' && (
                 <div className="space-y-4">
-                  <div className="pb-3 border-b border-stone-200">
-                    <h3 className="text-sm font-bold text-stone-900 uppercase tracking-wider">
-                      S3: Live Incident Triage with Simulated Teammates
-                    </h3>
-                    <p className="text-xs text-stone-500 mt-0.5">
-                      Collaborate in Slack with Alex (On-call Lead), Sarah (PM), and Leo (Junior).
-                    </p>
+                  <div className="pb-3 border-b border-slate-100">
+                    <h3 className="text-sm font-bold text-slate-900">S3: Live Incident Triage with Teammates</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">Collaborate with Alex (On-call Lead), Sarah (PM), and Leo (Junior).</p>
                   </div>
-
-                  <div className="h-64 bg-stone-50 border border-stone-200 rounded-none p-4 overflow-y-auto space-y-3 text-xs">
+                  <div className="h-60 bg-slate-50 border border-slate-200/80 rounded-xl p-4 overflow-y-auto space-y-3 text-xs">
                     {teammateMessages.map((m, i) => (
-                      <div key={i} className="p-3.5 rounded-none bg-white border border-stone-200 text-stone-800">
+                      <div key={i} className="p-3.5 rounded-xl bg-white border border-slate-200 text-slate-800">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-bold text-orange-700 text-xs">{m.sender}</span>
-                          <span className="text-[10px] text-stone-400 font-mono">({m.role})</span>
+                          <span className="font-bold text-indigo-600 text-xs">{m.sender}</span>
+                          <span className="text-[10px] text-slate-400 font-mono">({m.role})</span>
                         </div>
-                        <p className="leading-relaxed text-stone-700">{m.text}</p>
+                        <p className="leading-relaxed text-slate-700">{m.text}</p>
                       </div>
                     ))}
                   </div>
-
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="text"
                       value={teammateInput}
                       onChange={(e) => setTeammateInput(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleSendTeammateChat()}
                       placeholder="Coordinate next mitigation steps..."
-                      className="flex-1 text-xs border border-stone-300 rounded-none px-4 py-3 bg-white outline-none focus:border-orange-500"
+                      className="flex-1 text-xs border border-slate-200 rounded-xl px-4 py-2.5 bg-white outline-none focus:border-indigo-500"
                     />
                     <button
                       onClick={handleSendTeammateChat}
                       disabled={!teammateInput.trim()}
-                      className="px-5 py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs uppercase tracking-wider rounded-none shadow-xs disabled:opacity-50"
+                      className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl disabled:opacity-50"
                     >
                       Broadcast
                     </button>
@@ -1584,6 +1535,70 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
               )}
             </div>
           )}
+          </div>
+        </div>
+
+        {/* Right Column (4 Cols): Numbered Question List & Live Stage Progress (Reference Image Style) */}
+        <div className="lg:col-span-4 prism-card p-5 space-y-4">
+          <div className="grid grid-cols-3 gap-1 bg-slate-100/90 p-1 rounded-xl text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setActiveWorkbenchTab('voice')}
+              className={`py-1.5 rounded-lg transition-all ${activeWorkbenchTab === 'voice' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+            >
+              Question List
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveWorkbenchTab(isCodingQuestion ? 'cpp_editor' : 'scenario')}
+              className={`py-1.5 rounded-lg transition-all ${activeWorkbenchTab !== 'voice' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
+            >
+              {isCodingQuestion ? 'C++ IDE' : 'Workbench'}
+            </button>
+            <button
+              type="button"
+              onClick={() => currentQuestion && speakQuestionText(currentQuestion.question_text)}
+              className="py-1.5 rounded-lg text-indigo-600 hover:bg-white/70 transition-all"
+            >
+              Read Aloud
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {stageCards.map((stage) => (
+              <div
+                key={stage.num}
+                className={`p-4 rounded-xl border transition-all ${
+                  stage.isCurrent
+                    ? 'bg-indigo-50/45 border-indigo-300 shadow-xs'
+                    : 'bg-white border-slate-200/80'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                    {stage.num}
+                  </span>
+                  {stage.isCompleted ? (
+                    <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    </span>
+                  ) : stage.isCurrent ? (
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                      Active
+                    </span>
+                  ) : null}
+                </div>
+                <h4 className="text-xs font-bold text-slate-900 leading-snug line-clamp-2">
+                  {stage.title}
+                </h4>
+                {stage.subtitle && (
+                  <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed line-clamp-2">
+                    {stage.subtitle}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

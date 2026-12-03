@@ -31,7 +31,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
   const silencePercent = Math.max(0, 100 - speechPercent);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-none p-6 space-y-6 shadow-xs">
+    <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-6 shadow-xs">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
@@ -40,7 +40,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
               <Mic className="w-4 h-4 text-slate-700" />
               Speech & Acoustic Delivery Assessment
             </h3>
-            <span className="text-[10px] uppercase font-mono font-bold tracking-wider px-2 py-0.5 rounded-none bg-slate-100 text-slate-700 border border-slate-300">
+            <span className="text-[10px] uppercase font-mono font-bold tracking-wider px-2 py-0.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-300">
               Descriptive Metrics
             </span>
           </div>
@@ -50,21 +50,21 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
         </div>
 
         <div className="text-right">
-          <span className="text-xs font-mono px-2.5 py-1 rounded-none bg-slate-100 text-slate-700 border border-slate-300">
+          <span className="text-xs font-mono px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-300">
             Total Audio: {analysis.total_duration_seconds.toFixed(1)}s
           </span>
         </div>
       </div>
 
       {/* Transcript Excerpt */}
-      <div className="bg-slate-50 border border-slate-200 rounded-none p-4 space-y-2">
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5 font-mono">
             <FileText className="w-3.5 h-3.5 text-slate-600" />
             Transcribed Spoken Response:
           </span>
           {isEdited && (
-            <span className="text-[10px] font-mono text-amber-800 bg-amber-50 px-2 py-0.5 rounded-none border border-amber-300">
+            <span className="text-[10px] font-mono text-amber-800 bg-amber-50 px-2 py-0.5 rounded-xl border border-amber-300">
               Candidate edited transcript
             </span>
           )}
@@ -82,7 +82,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
       {/* Primary KPI Grid - Square */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Speaking Rate */}
-        <div className="bg-slate-50 border border-slate-200 p-4 rounded-none space-y-1">
+        <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500 uppercase font-mono">
             <span>Speaking Rate</span>
             <Activity className="w-3.5 h-3.5 text-slate-600" />
@@ -98,7 +98,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
         </div>
 
         {/* Speech vs Silence */}
-        <div className="bg-slate-50 border border-slate-200 p-4 rounded-none space-y-1">
+        <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500 uppercase font-mono">
             <span>Speech Ratio</span>
             <Volume2 className="w-3.5 h-3.5 text-slate-600" />
@@ -113,7 +113,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
         </div>
 
         {/* Pause Count & Metrics */}
-        <div className="bg-slate-50 border border-slate-200 p-4 rounded-none space-y-1">
+        <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500 uppercase font-mono">
             <span>Pauses (&ge;0.4s)</span>
             <Pause className="w-3.5 h-3.5 text-slate-600" />
@@ -128,7 +128,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
         </div>
 
         {/* Filler Words */}
-        <div className="bg-slate-50 border border-slate-200 p-4 rounded-none space-y-1">
+        <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-1">
           <div className="flex items-center justify-between text-xs text-slate-500 uppercase font-mono">
             <span>Filler Words</span>
             <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
@@ -150,15 +150,15 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
           <span className="font-bold uppercase tracking-wider text-slate-700 text-[11px] font-mono">Speech Activity Breakdown</span>
           <div className="flex items-center gap-3 text-[11px] font-mono">
             <span className="flex items-center gap-1.5 text-slate-800 font-semibold">
-              <span className="w-2.5 h-2.5 rounded-none bg-slate-900" /> Active Speech ({speechPercent.toFixed(0)}%)
+              <span className="w-2.5 h-2.5 rounded-xl bg-slate-900" /> Active Speech ({speechPercent.toFixed(0)}%)
             </span>
             <span className="flex items-center gap-1.5 text-slate-500">
-              <span className="w-2.5 h-2.5 rounded-none bg-slate-300" /> Silence & Pauses ({silencePercent.toFixed(0)}%)
+              <span className="w-2.5 h-2.5 rounded-xl bg-slate-300" /> Silence & Pauses ({silencePercent.toFixed(0)}%)
             </span>
           </div>
         </div>
 
-        <div className="w-full h-2 rounded-none overflow-hidden bg-slate-200 flex border border-slate-300">
+        <div className="w-full h-2 rounded-xl overflow-hidden bg-slate-200 flex border border-slate-300">
           <div
             className="h-full bg-slate-900 transition-all duration-500"
             style={{ width: `${speechPercent}%` }}
@@ -173,7 +173,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
       {/* Detailed Pause & Filler Word Breakdown */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
         {/* Pause Structure */}
-        <div className="bg-slate-50 border border-slate-200 rounded-none p-4 space-y-2.5">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
           <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
             <Clock className="w-3.5 h-3.5 text-slate-600" />
             Pause Distribution & Timing
@@ -203,7 +203,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
         </div>
 
         {/* Filler Word Instances */}
-        <div className="bg-slate-50 border border-slate-200 rounded-none p-4 space-y-2.5">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
           <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
             <AlertTriangle className="w-3.5 h-3.5 text-slate-600" />
             Filler-Word Observations
@@ -218,9 +218,9 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
               {analysis.filler_words.detected_instances.map((inst, i) => (
                 <div
                   key={i}
-                  className="bg-white border border-slate-200 p-2 rounded-none text-xs flex items-center justify-between gap-2"
+                  className="bg-white border border-slate-200 p-2 rounded-xl text-xs flex items-center justify-between gap-2"
                 >
-                  <span className="font-mono text-amber-900 uppercase text-[10px] px-1.5 py-0.5 rounded-none bg-amber-50 border border-amber-300 font-semibold">
+                  <span className="font-mono text-amber-900 uppercase text-[10px] px-1.5 py-0.5 rounded-xl bg-amber-50 border border-amber-300 font-semibold">
                     {inst.word}
                   </span>
                   <span className="text-slate-700 text-[11px] truncate font-mono">
@@ -239,7 +239,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
       </div>
 
       {/* Model & Modality Status Card */}
-      <div className="bg-slate-50 border border-slate-200 rounded-none p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
+      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
         <div className="flex items-start gap-3">
           <Cpu className="w-4 h-4 text-slate-700 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
@@ -254,7 +254,7 @@ export const AudioAnalysisCard: React.FC<AudioAnalysisCardProps> = ({
         </div>
 
         <div className="text-right shrink-0">
-          <span className="text-[10px] font-mono px-2 py-1 rounded-none bg-slate-100 text-slate-600 border border-slate-300">
+          <span className="text-[10px] font-mono px-2 py-1 rounded-xl bg-slate-100 text-slate-600 border border-slate-300">
             wav2vec 2.0: Interface Defined
           </span>
         </div>

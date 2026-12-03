@@ -82,29 +82,29 @@ export const CompetencySpiderRadar: React.FC<CompetencySpiderRadarProps> = ({
   const levels = [1, 2, 3, 4, 5];
 
   return (
-    <div className="bg-white border border-stone-200 rounded-none p-6 sm:p-8 shadow-xs space-y-6">
+    <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-orange-100 text-orange-800 border border-orange-200">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-indigo-100 text-indigo-800 border border-indigo-200">
               Enterprise Feature
             </span>
-            <span className="text-xs font-mono text-stone-500">JD-to-Rubric AI Generator</span>
+            <span className="text-xs font-mono text-slate-500">JD-to-Rubric AI Generator</span>
           </div>
-          <h3 className="text-base font-bold text-stone-900 mt-1">{title}</h3>
-          <p className="text-xs text-stone-500 mt-0.5">Target Benchmark: <strong>{jobTitle}</strong></p>
+          <h3 className="text-base font-bold text-slate-900 mt-1">{title}</h3>
+          <p className="text-xs text-slate-500 mt-0.5">Target Benchmark: <strong>{jobTitle}</strong></p>
         </div>
 
         {/* Legend */}
         <div className="flex items-center gap-4 text-xs font-mono">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 border-2 border-stone-400 border-dashed" />
-            <span className="text-stone-500">JD Target</span>
+            <span className="w-3 h-3 border-2 border-slate-400 border-dashed" />
+            <span className="text-slate-500">JD Target</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 bg-orange-600/60 border border-orange-600" />
-            <span className="text-stone-900 font-bold">Candidate Actual</span>
+            <span className="w-3 h-3 bg-indigo-600/60 border border-indigo-600" />
+            <span className="text-slate-900 font-bold">Candidate Actual</span>
           </div>
         </div>
       </div>
@@ -148,20 +148,20 @@ export const CompetencySpiderRadar: React.FC<CompetencySpiderRadarProps> = ({
               );
             })}
 
-            {/* Target JD Benchmark Polygon (Dashed Stone Outline) */}
+            {/* Target JD Benchmark Polygon (Dashed Slate Outline) */}
             <polygon
               points={targetPoints}
-              fill="rgba(168, 162, 158, 0.15)"
-              stroke="#78716c"
+              fill="rgba(148, 163, 184, 0.14)"
+              stroke="#64748b"
               strokeWidth="2"
               strokeDasharray="4 3"
             />
 
-            {/* Candidate Actual Demonstrated Polygon (Solid Orange Fill) */}
+            {/* Candidate Actual Demonstrated Polygon (Indigo-Violet Fill) */}
             <polygon
               points={actualPoints}
-              fill="rgba(234, 88, 12, 0.35)"
-              stroke="#ea580c"
+              fill="rgba(99, 102, 241, 0.28)"
+              stroke="#4f46e5"
               strokeWidth="2.5"
             />
 
@@ -176,7 +176,7 @@ export const CompetencySpiderRadar: React.FC<CompetencySpiderRadarProps> = ({
                     cx={actualCoord.x}
                     cy={actualCoord.y}
                     r="4"
-                    fill="#ea580c"
+                    fill="#4f46e5"
                     stroke="#ffffff"
                     strokeWidth="1.5"
                   />
@@ -188,7 +188,7 @@ export const CompetencySpiderRadar: React.FC<CompetencySpiderRadarProps> = ({
                     fontWeight="bold"
                     fontFamily="monospace"
                     textAnchor="middle"
-                    fill="#292524"
+                    fill="#0f172a"
                   >
                     {d.competency.split(' ')[0]}
                   </text>
@@ -200,7 +200,7 @@ export const CompetencySpiderRadar: React.FC<CompetencySpiderRadarProps> = ({
 
         {/* Delta Breakdown & Competency Table (7 Cols) */}
         <div className="lg:col-span-7 space-y-3">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-stone-900 mb-2">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-2">
             Competency Gap Analysis vs. Job Description
           </h4>
 
@@ -211,16 +211,16 @@ export const CompetencySpiderRadar: React.FC<CompetencySpiderRadarProps> = ({
               const isPositive = delta >= 0;
 
               return (
-                <div key={idx} className="p-3 bg-stone-50 border border-stone-200 text-xs flex items-center justify-between gap-3">
+                <div key={idx} className="p-3 bg-slate-50 border border-slate-200 text-xs flex items-center justify-between gap-3">
                   <div className="space-y-0.5">
-                    <span className="font-bold text-stone-900 block font-sans">{item.competency}</span>
-                    <span className="text-[10px] text-stone-500 font-mono">{item.description}</span>
+                    <span className="font-bold text-slate-900 block font-sans">{item.competency}</span>
+                    <span className="text-[10px] text-slate-500 font-mono">{item.description}</span>
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0 font-mono">
                     <div className="text-right">
-                      <span className="text-[10px] text-stone-400 block">TARGET / ACTUAL</span>
-                      <span className="font-bold text-stone-900">{item.targetScore} / {item.actualScore}</span>
+                      <span className="text-[10px] text-slate-400 block">TARGET / ACTUAL</span>
+                      <span className="font-bold text-slate-900">{item.targetScore} / {item.actualScore}</span>
                     </div>
 
                     <div className={`px-2 py-1 text-[10px] font-bold flex items-center gap-0.5 border ${

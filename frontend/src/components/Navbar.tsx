@@ -1,19 +1,12 @@
 import React from 'react';
 import {
-  Brain,
   LayoutDashboard,
-  Radio,
-  FileText,
-  TrendingUp,
   Briefcase,
   ShieldAlert,
   BarChart3,
   Lock,
-  UserCheck,
-  CheckCircle2,
   Sparkles,
   ArrowLeftRight,
-  LogOut,
   GraduationCap,
   Award,
   Users
@@ -38,125 +31,63 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   currentPage,
   onNavigate,
-  health,
-  hasActiveSession,
-  hasActiveReport,
   activeRole,
-  onSelectRole,
   reviewQueueCount,
   currentUser,
   onSwitchPortal,
 }) => {
+  const navBtnClass = (isActive: boolean) =>
+    `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+      isActive
+        ? 'bg-white text-indigo-600 shadow-xs border border-slate-200/80'
+        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+    }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b-2 border-orange-600 shadow-xs">
-      <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-14 h-16 flex items-center justify-between">
+    <header className="sticky top-0 z-40 glass-nav">
+      <div className="widescreen-container h-16 flex items-center justify-between gap-4">
         {/* Brand */}
         <div
-          onClick={() => onNavigate(activeRole === 'candidate' ? 'dashboard' : activeRole === 'recruiter' ? 'recruiter' : activeRole === 'reviewer' ? 'reviewer' : 'eval_dashboard')}
-          className="flex items-center gap-3 cursor-pointer group select-none"
+          onClick={() => onNavigate('landing')}
+          className="flex items-center gap-2.5 cursor-pointer group select-none shrink-0"
+          title="Return to PRISM Landing Page"
         >
-          <div className="w-9 h-9 rounded-none bg-orange-600 flex items-center justify-center text-white shadow-xs group-hover:bg-orange-700 transition-colors">
-            <Brain className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+            <Sparkles className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-extrabold text-zinc-900 text-base tracking-tight font-sans">
+              <span className="font-extrabold text-slate-900 text-base tracking-tight">
                 PRISM
               </span>
-              <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-none bg-orange-50 text-orange-700 border border-orange-200">
-                AI INTERVIEW
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200/70">
+                AI Suite
               </span>
             </div>
-            <p className="text-[10px] text-zinc-500 hidden sm:block uppercase tracking-wider font-mono">Multimodal Evaluation Platform</p>
           </div>
         </div>
 
-        {/* Active Portal Badge (Differentiated Candidate vs Recruiter) */}
-        {currentPage !== 'portal_login' ? (
-          <div className="hidden md:flex items-center gap-2">
-            <div
-              className={`flex items-center gap-2 px-3 py-1 rounded-none text-xs font-bold border ${
-                activeRole === 'candidate'
-                  ? 'bg-orange-50 text-orange-800 border-orange-300'
-                  : 'bg-zinc-100 text-zinc-800 border-zinc-300'
-              }`}
-            >
-              <span
-                className={`w-2 h-2 rounded-none ${
-                  activeRole === 'candidate' ? 'bg-orange-600' : 'bg-zinc-700'
-                }`}
-              />
-              <span>
-                {activeRole === 'candidate'
-                  ? 'Candidate Portal'
-                  : activeRole === 'recruiter'
-                  ? 'Recruiter Portal'
-                  : activeRole === 'reviewer'
-                  ? 'Reviewer Portal'
-                  : 'Admin Portal'}
-              </span>
-              <span className="text-zinc-400 font-normal">|</span>
-              <span className="font-semibold text-zinc-800">
-                {currentUser?.display_name ||
-                  (activeRole === 'candidate' ? 'Alex Chen' : 'Sarah Jenkins')}
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-zinc-600 bg-orange-50 px-3 py-1 rounded-none border border-orange-200">
-              PRISM Gateway • Select Portal
-            </span>
-          </div>
-        )}
-
-        {/* Navigation Links according to Active Role */}
-        {currentPage !== 'portal_login' && (
-          <nav className="flex items-center gap-1.5">
-            {activeRole === 'candidate' && (
+        {/* Centered Pill Navigation (Hirebyte-inspired) */}
+        <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-full border border-slate-200/70">
+          {activeRole === 'candidate' && (
             <>
-              <button
-                onClick={() => onNavigate('dashboard')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold transition-colors border ${
-                  currentPage === 'dashboard'
-                    ? 'bg-orange-600 text-white border-orange-600 font-bold'
-                    : 'text-zinc-700 hover:text-zinc-900 hover:bg-orange-50/60 border-transparent'
-                }`}
-              >
+              <button onClick={() => onNavigate('dashboard')} className={navBtnClass(currentPage === 'dashboard')}>
                 <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>Practice & Tracks</span>
+                <span>Overview & Tracks</span>
               </button>
 
-              <button
-                onClick={() => onNavigate('my_interviews')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold transition-colors border ${
-                  currentPage === 'my_interviews'
-                    ? 'bg-orange-600 text-white border-orange-600 font-bold'
-                    : 'text-zinc-700 hover:text-zinc-900 hover:bg-orange-50/60 border-transparent'
-                }`}
-              >
-                <Award className="w-3.5 h-3.5 text-orange-600" />
-                <span>My Completed Interviews</span>
+              <button onClick={() => onNavigate('my_interviews')} className={navBtnClass(currentPage === 'my_interviews')}>
+                <Award className="w-3.5 h-3.5 text-indigo-500" />
+                <span>My Interviews</span>
               </button>
 
-              <button
-                onClick={() => onNavigate('mock_practice')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold transition-colors border ${
-                  currentPage === 'mock_practice'
-                    ? 'bg-orange-600 text-white border-orange-600 font-bold'
-                    : 'text-zinc-700 hover:text-zinc-900 hover:bg-orange-50/60 border-transparent'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-orange-500" />
-                <span>Mock Inspection Studio</span>
+              <button onClick={() => onNavigate('mock_practice')} className={navBtnClass(currentPage === 'mock_practice')}>
+                <Sparkles className="w-3.5 h-3.5 text-violet-500" />
+                <span>Mock Studio</span>
               </button>
 
-              <button
-                onClick={() => onNavigate('interviewer_studio')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold transition-colors border border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-800 ml-2"
-              >
-                <Users className="w-3.5 h-3.5 text-orange-600" />
+              <button onClick={() => onNavigate('interviewer_studio')} className={navBtnClass(currentPage === 'interviewer_studio')}>
+                <Users className="w-3.5 h-3.5" />
                 <span>Interviewer Studio</span>
               </button>
             </>
@@ -164,121 +95,76 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {activeRole === 'recruiter' && (
             <>
-              <button
-                onClick={() => onNavigate('interviewer_studio')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold transition-colors border ${
-                  currentPage === 'interviewer_studio'
-                    ? 'bg-orange-600 text-white border-orange-600 font-bold'
-                    : 'text-zinc-700 hover:text-zinc-900 hover:bg-orange-50/60 border-transparent'
-                }`}
-              >
-                <Users className="w-3.5 h-3.5 text-orange-600" />
+              <button onClick={() => onNavigate('interviewer_studio')} className={navBtnClass(currentPage === 'interviewer_studio')}>
+                <Users className="w-3.5 h-3.5 text-indigo-500" />
                 <span>Interviewer Studio</span>
               </button>
 
-              <button
-                onClick={() => onNavigate('recruiter')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold transition-colors border ${
-                  currentPage === 'recruiter'
-                    ? 'bg-orange-600 text-white border-orange-600 font-bold'
-                    : 'text-zinc-700 hover:text-zinc-900 hover:bg-orange-50/60 border-transparent'
-                }`}
-              >
+              <button onClick={() => onNavigate('recruiter')} className={navBtnClass(currentPage === 'recruiter')}>
                 <Briefcase className="w-3.5 h-3.5" />
                 <span>Role Builder & Invites</span>
               </button>
 
-              <button
-                onClick={() => onNavigate('scorecard')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold transition-colors border ${
-                  currentPage === 'scorecard'
-                    ? 'bg-orange-600 text-white border-orange-600 font-bold'
-                    : 'text-zinc-700 hover:text-zinc-900 hover:bg-orange-50/60 border-transparent'
-                }`}
-              >
+              <button onClick={() => onNavigate('scorecard')} className={navBtnClass(currentPage === 'scorecard')}>
                 <BarChart3 className="w-3.5 h-3.5" />
                 <span>Recruiter Scorecard</span>
               </button>
 
-              <button
-                onClick={() => onNavigate('dashboard')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-bold transition-colors border border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-800 ml-2"
-              >
-                <GraduationCap className="w-3.5 h-3.5 text-orange-600" />
-                <span>Candidate Portal</span>
+              <button onClick={() => onNavigate('dashboard')} className={navBtnClass(currentPage === 'dashboard')}>
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>Candidate View</span>
               </button>
             </>
           )}
 
           {activeRole === 'reviewer' && (
-            <>
-              <button
-                onClick={() => onNavigate('reviewer')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold transition-colors border ${
-                  currentPage === 'reviewer'
-                    ? 'bg-orange-600 text-white border-orange-600 font-bold'
-                    : 'text-zinc-700 hover:text-zinc-900 hover:bg-orange-50/60 border-transparent'
-                }`}
-              >
-                <ShieldAlert className="w-3.5 h-3.5 text-orange-600" />
-                <span>Review Queue</span>
-                {reviewQueueCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-none text-[10px] bg-orange-100 text-orange-800 font-bold border border-orange-300">
-                    {reviewQueueCount}
-                  </span>
-                )}
-              </button>
-            </>
+            <button onClick={() => onNavigate('reviewer')} className={navBtnClass(currentPage === 'reviewer')}>
+              <ShieldAlert className="w-3.5 h-3.5 text-indigo-500" />
+              <span>Review Queue</span>
+              {reviewQueueCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-100 text-indigo-700 font-bold">
+                  {reviewQueueCount}
+                </span>
+              )}
+            </button>
           )}
 
           {activeRole === 'admin' && (
             <>
-              <button
-                onClick={() => onNavigate('eval_dashboard')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold transition-colors border ${
-                  currentPage === 'eval_dashboard'
-                    ? 'bg-orange-600 text-white border-orange-600 font-bold'
-                    : 'text-zinc-700 hover:text-zinc-900 hover:bg-orange-50/60 border-transparent'
-                }`}
-              >
+              <button onClick={() => onNavigate('eval_dashboard')} className={navBtnClass(currentPage === 'eval_dashboard')}>
                 <BarChart3 className="w-3.5 h-3.5" />
                 <span>Agreement & ICC</span>
               </button>
-
-              <button
-                onClick={() => onNavigate('admin_privacy')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-semibold transition-colors border ${
-                  currentPage === 'admin_privacy'
-                    ? 'bg-orange-600 text-white border-orange-600 font-bold'
-                    : 'text-zinc-700 hover:text-zinc-900 hover:bg-orange-50/60 border-transparent'
-                }`}
-              >
+              <button onClick={() => onNavigate('admin_privacy')} className={navBtnClass(currentPage === 'admin_privacy')}>
                 <Lock className="w-3.5 h-3.5" />
                 <span>Privacy & Audit</span>
               </button>
             </>
           )}
-
-          {/* System status & Switch Portal Button */}
-          <div className="flex items-center gap-2 pl-3 ml-2 border-l border-zinc-200">
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-zinc-500 mr-1 font-mono">
-              <span className="w-2 h-2 rounded-none bg-orange-500 animate-pulse" />
-              API Ready
-            </span>
-
-            {onSwitchPortal && (
-              <button
-                onClick={onSwitchPortal}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-zinc-600 hover:text-orange-600 hover:bg-orange-50 border border-zinc-200 rounded-none transition-colors"
-                title="Switch Portal Gateway"
-              >
-                <ArrowLeftRight className="w-3 h-3 text-orange-600" />
-                <span className="hidden sm:inline">Switch Portal</span>
-              </button>
-            )}
-          </div>
         </nav>
-        )}
+
+        {/* Right User & Status Pill */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200/80 text-xs font-medium text-slate-700 shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-semibold text-slate-900">
+              {currentUser?.display_name || (activeRole === 'candidate' ? 'Alex Chen' : 'Sarah Jenkins')}
+            </span>
+            <span className="text-slate-300">•</span>
+            <span className="text-[11px] text-indigo-600 font-semibold capitalize">{activeRole}</span>
+          </div>
+
+          {onSwitchPortal && (
+            <button
+              onClick={onSwitchPortal}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-indigo-600 bg-white hover:bg-indigo-50/70 border border-slate-200/90 rounded-xl transition-all shadow-2xs"
+              title="Switch Portal or Return to Landing Page"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5 text-indigo-500" />
+              <span className="hidden sm:inline">Switch Portal</span>
+            </button>
+          )}
+        </div>
       </div>
     </header>
   );

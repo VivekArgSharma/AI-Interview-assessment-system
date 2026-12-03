@@ -46,15 +46,15 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-14 py-10 space-y-8 font-sans">
+    <div className="widescreen-container py-10 space-y-8 font-sans">
       {/* Page Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-stone-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-stone-900 flex items-center gap-2.5">
-            <Cpu className="w-6 h-6 text-orange-600" />
+          <h2 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-slate-900 flex items-center gap-2.5">
+            <Cpu className="w-6 h-6 text-indigo-600" />
             Model Insights & Technical Architecture
           </h2>
-          <p className="text-xs sm:text-sm text-stone-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Real-time telemetry, Sentence-BERT embedding pipeline diagnostics, and empirical benchmark evaluation.
           </p>
         </div>
@@ -64,7 +64,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
             onRefreshHealth();
             fetchMetrics();
           }}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-none bg-slate-900 border border-slate-900 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 transition-colors shadow-xs"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-900 text-xs font-semibold uppercase tracking-wider text-white hover:bg-slate-800 transition-colors shadow-xs"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           Refresh Diagnostics
@@ -74,7 +74,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
       {/* Model Telemetry Cards - Square */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Model Status */}
-        <div className="bg-white border border-slate-200 rounded-none p-5 space-y-2 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs text-slate-500 uppercase font-mono font-medium">Embedding Model</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -83,13 +83,13 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
             {health?.model_name ? health.model_name.replace('sentence-transformers/', '') : 'all-MiniLM-L6-v2'}
           </div>
           <div className="text-xs text-emerald-800 flex items-center gap-1.5 font-medium font-mono">
-            <span className="w-2 h-2 rounded-none bg-emerald-600"></span>
+            <span className="w-2 h-2 rounded-xl bg-emerald-600"></span>
             Status: {health?.model_loaded ? 'Loaded in Memory' : 'Initializing'}
           </div>
         </div>
 
         {/* Inference Device */}
-        <div className="bg-white border border-slate-200 rounded-none p-5 space-y-2 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs text-slate-500 uppercase font-mono font-medium">Inference Hardware</span>
             <Activity className="w-4 h-4 text-slate-600" />
@@ -103,7 +103,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
         </div>
 
         {/* Baseline Method */}
-        <div className="bg-white border border-slate-200 rounded-none p-5 space-y-2 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs text-slate-500 uppercase font-mono font-medium">Scoring Baseline</span>
             <Layers className="w-4 h-4 text-slate-600" />
@@ -117,7 +117,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
         </div>
 
         {/* Assessments Processed */}
-        <div className="bg-white border border-slate-200 rounded-none p-5 space-y-2 shadow-xs">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs text-slate-500 uppercase font-mono font-medium">Session Assessments</span>
             <Database className="w-4 h-4 text-slate-600" />
@@ -135,7 +135,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
       <PipelineDiagram />
 
       {/* Evaluation Metrics Section */}
-      <div className="bg-white border border-slate-200 rounded-none p-6 sm:p-8 space-y-6 shadow-xs">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
           <div>
             <div className="flex items-center gap-2">
@@ -143,7 +143,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
                 <Table className="w-4 h-4 text-slate-700" />
                 Empirical Evaluation Benchmark
               </h3>
-              <span className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-none bg-slate-100 text-slate-700 border border-slate-300">
+              <span className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-300">
                 Synthetic Fixture Set
               </span>
             </div>
@@ -158,7 +158,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
         </div>
 
         {metricsError && (
-          <div className="bg-red-50 border border-red-200 text-red-800 p-4 rounded-none text-xs">
+          <div className="bg-red-50 border border-red-200 text-red-800 p-4 rounded-xl text-xs">
             {metricsError}
           </div>
         )}
@@ -167,7 +167,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
           <div className="space-y-6">
             {/* Metric KPI cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="bg-slate-50 border border-slate-200 p-4 rounded-none">
+              <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl">
                 <span className="text-xs text-slate-500 uppercase font-mono font-medium">Overall Score MAE</span>
                 <div className="text-2xl font-bold text-slate-900 font-mono mt-1">
                   {metrics.metrics?.overall_score?.mae != null ? metrics.metrics.overall_score.mae.toFixed(3) : '0.076'}
@@ -175,7 +175,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
                 <p className="text-[11px] text-slate-400 mt-1 font-mono">Scale 0.0 - 10.0</p>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 p-4 rounded-none">
+              <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl">
                 <span className="text-xs text-slate-500 uppercase font-mono font-medium">Overall Score RMSE</span>
                 <div className="text-2xl font-bold text-slate-900 font-mono mt-1">
                   {metrics.metrics?.overall_score?.rmse != null ? metrics.metrics.overall_score.rmse.toFixed(3) : '0.112'}
@@ -183,7 +183,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
                 <p className="text-[11px] text-slate-400 mt-1 font-mono">Root Mean Squared Error</p>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 p-4 rounded-none">
+              <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl">
                 <span className="text-xs text-slate-500 uppercase font-mono font-medium">Content Quality MAE</span>
                 <div className="text-2xl font-bold text-slate-900 font-mono mt-1">
                   {metrics.metrics?.content_quality?.mae != null ? metrics.metrics.content_quality.mae.toFixed(3) : '0.084'}
@@ -194,7 +194,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
 
             {/* Item Breakdown Table - Clean white table with square cells */}
             {metrics.item_breakdown && (
-              <div className="overflow-x-auto rounded-none border border-slate-200">
+              <div className="overflow-x-auto rounded-xl border border-slate-200">
                 <table className="w-full text-left text-xs text-slate-800">
                   <thead className="bg-slate-100 text-slate-700 font-mono uppercase text-[10px] border-b border-slate-200">
                     <tr>
@@ -223,7 +223,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
             )}
 
             {/* Academic Integrity Disclaimer */}
-            <div className="p-4 rounded-none bg-slate-50 border border-slate-300 text-xs text-slate-700 leading-relaxed flex items-start gap-3">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-700 leading-relaxed flex items-start gap-3">
               <AlertTriangle className="w-4 h-4 text-slate-600 shrink-0 mt-0.5" />
               <div>
                 <strong className="text-slate-900 uppercase font-mono text-[11px]">Notice on Research Integrity:</strong> {metrics.limitations}
@@ -234,7 +234,7 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
       </div>
 
       {/* Planned Ablation Studies Roadmap */}
-      <div className="bg-white border border-slate-200 rounded-none p-6 sm:p-8 space-y-4 shadow-xs">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-4 shadow-xs">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
           <GitBranch className="w-4 h-4 text-slate-700" />
           Planned Research Ablation Matrix (Phases 2 & 3)
@@ -244,25 +244,25 @@ export const ModelInsightsPage: React.FC<ModelInsightsPageProps> = ({
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1 text-xs">
-          <div className="p-3.5 rounded-none bg-slate-50 border border-slate-300">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-300">
             <span className="font-mono text-[10px] font-bold text-slate-600 uppercase">Experiment A</span>
             <h5 className="font-bold text-slate-900 mt-1 uppercase text-xs">Text-Only Baseline</h5>
             <p className="text-slate-600 text-[11px] mt-1">Sentence-BERT cosine similarity + rubrics.</p>
           </div>
 
-          <div className="p-3.5 rounded-none bg-slate-50 border border-slate-200 opacity-80">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 opacity-80">
             <span className="font-mono text-[10px] font-bold text-slate-400 uppercase">Experiment B</span>
             <h5 className="font-bold text-slate-700 mt-1 uppercase text-xs">Audio-Only Prosody</h5>
             <p className="text-slate-500 text-[11px] mt-1">wav2vec 2.0 acoustic pitch, pause ratios, and speech rate.</p>
           </div>
 
-          <div className="p-3.5 rounded-none bg-slate-50 border border-slate-200 opacity-80">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 opacity-80">
             <span className="font-mono text-[10px] font-bold text-slate-400 uppercase">Experiment C</span>
             <h5 className="font-bold text-slate-700 mt-1 uppercase text-xs">Text + Audio Dual</h5>
             <p className="text-slate-500 text-[11px] mt-1">Early fusion concatenation and late decision weighting.</p>
           </div>
 
-          <div className="p-3.5 rounded-none bg-slate-50 border border-slate-200 opacity-80">
+          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 opacity-80">
             <span className="font-mono text-[10px] font-bold text-slate-400 uppercase">Experiment D</span>
             <h5 className="font-bold text-slate-700 mt-1 uppercase text-xs">Full MulT Fusion</h5>
             <p className="text-slate-500 text-[11px] mt-1">Cross-Modal Attention Transformer (Text, Audio, Video).</p>

@@ -9,7 +9,7 @@ interface RubricCardProps {
 export const RubricCard: React.FC<RubricCardProps> = ({ criterion }) => {
   return (
     <div
-      className={`rounded-none border p-4 transition-colors bg-white ${
+      className={`rounded-xl border p-4 transition-colors bg-white ${
         criterion.matched
           ? 'border-emerald-300 shadow-xs'
           : 'border-slate-200 shadow-xs'
@@ -36,7 +36,7 @@ export const RubricCard: React.FC<RubricCardProps> = ({ criterion }) => {
 
         <div className="text-right shrink-0">
           <span
-            className={`inline-block text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded-none border ${
+            className={`inline-block text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded-xl border ${
               criterion.matched
                 ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                 : 'bg-slate-100 text-slate-600 border-slate-300'
@@ -51,7 +51,7 @@ export const RubricCard: React.FC<RubricCardProps> = ({ criterion }) => {
       </div>
 
       {criterion.evidence && (
-        <div className="mt-3 pt-2 border-t border-slate-200 text-xs text-slate-700 bg-slate-50 p-2.5 rounded-none border border-slate-200 flex items-start gap-2">
+        <div className="mt-3 pt-2 border-t border-slate-200 text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-start gap-2">
           <FileSearch className="w-3.5 h-3.5 text-slate-600 shrink-0 mt-0.5" />
           <div className="text-slate-700 leading-snug">
             <span className="text-slate-900 font-semibold uppercase text-[10px] font-mono mr-1">Extracted Evidence:</span>

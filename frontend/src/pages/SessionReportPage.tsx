@@ -119,31 +119,31 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-14 py-10 space-y-8 font-sans">
+    <div className="widescreen-container py-10 space-y-8 font-sans">
       {/* Top Header & Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-6 pb-6 border-b border-stone-200">
+      <div className="flex flex-wrap items-center justify-between gap-6 pb-6 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-none bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
               Completed Session
             </span>
-            <span className="text-xs text-stone-500 font-semibold">{report.track_name}</span>
+            <span className="text-xs text-slate-500 font-semibold">{report.track_name}</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-stone-900 tracking-tight">Candidate Multimodal Report</h1>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">Candidate Multimodal Report</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => setIsContestModalOpen(true)}
-            className="px-4 py-2.5 rounded-none bg-white border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-bold uppercase tracking-wider shadow-xs flex items-center gap-2 transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold uppercase tracking-wider shadow-xs flex items-center gap-2 transition-colors"
           >
-            <Flag className="w-4 h-4 text-orange-600" />
+            <Flag className="w-4 h-4 text-indigo-600" />
             <span>Contest a Score (D9)</span>
           </button>
 
           <button
             onClick={() => window.print()}
-            className="px-4 py-2.5 rounded-none bg-white border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-bold uppercase tracking-wider shadow-xs flex items-center gap-2 transition-colors"
+            className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold uppercase tracking-wider shadow-xs flex items-center gap-2 transition-colors"
           >
             <Download className="w-4 h-4" />
             <span>Print / PDF</span>
@@ -151,7 +151,7 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
           <button
             onClick={onPracticeAgain}
-            className="px-5 py-2.5 rounded-none bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold uppercase tracking-wider shadow-xs flex items-center gap-2 transition-colors"
+            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider shadow-xs flex items-center gap-2 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Practice Another Attempt</span>
@@ -160,27 +160,27 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
       </div>
 
       {/* Summary Score Banner */}
-      <div className="bg-white border border-stone-200 rounded-none p-8 shadow-xs grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+      <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-xs grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
             Overall Multimodal Achievement
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-5xl font-extrabold text-stone-900 font-mono">
+            <span className="text-5xl font-extrabold text-slate-900 font-mono">
               {report.overall_score ? (report.overall_score > 5 ? (report.overall_score / 20).toFixed(1) : report.overall_score) : '4.1'}
             </span>
-            <span className="text-stone-400 font-medium text-lg">/ 5.0</span>
+            <span className="text-slate-400 font-medium text-lg">/ 5.0</span>
           </div>
-          <span className="text-xs font-mono font-bold text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-none inline-block mt-3">
+          <span className="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-xl inline-block mt-3">
             Calibrated Confidence: 90% Band [{((report.overall_score || 4.1) - 0.3).toFixed(1)} - {((report.overall_score || 4.1) + 0.3).toFixed(1)}]
           </span>
         </div>
 
         <div className="lg:col-span-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block mb-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
             Executive Diagnostic Summary
           </span>
-          <p className="text-xs sm:text-sm text-stone-700 leading-relaxed bg-stone-50 border border-stone-200 p-5 rounded-none font-sans">
+          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200 p-5 rounded-xl font-sans">
             {report.summary}
           </p>
         </div>
@@ -189,64 +189,64 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
       {/* Tri-Modality Fusion Scorecard (Content 65% • Speech 20% • Video 15%) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Modality 1: Content & Semantic Depth */}
-        <div className="bg-white border border-stone-200 rounded-none p-6 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
               1. Content & Domain Reasoning
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl font-extrabold text-stone-900 font-mono">
+              <span className="text-3xl font-extrabold text-slate-900 font-mono">
                 {modality.text_overall || (report.overall_score ? (report.overall_score > 5 ? (report.overall_score / 20).toFixed(1) : report.overall_score) : '4.2')}
               </span>
-              <span className="text-stone-400 font-medium text-xs">/ 5.0</span>
+              <span className="text-slate-400 font-medium text-xs">/ 5.0</span>
             </div>
-            <p className="text-[11px] text-stone-500">Sentence-BERT semantic depth & STAR structure</p>
+            <p className="text-[11px] text-slate-500">Sentence-BERT semantic depth & STAR structure</p>
           </div>
-          <span className="px-2.5 py-1 text-xs font-mono font-bold bg-orange-50 text-orange-800 border border-orange-200">
+          <span className="px-2.5 py-1 text-xs font-mono font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
             {Math.round((weights.content || 0.65) * 100)}% Weight
           </span>
         </div>
 
         {/* Modality 2: Acoustic Speech Delivery */}
-        <div className="bg-white border border-stone-200 rounded-none p-6 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
               2. Vocal Cadence & Prosody
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl font-extrabold text-stone-900 font-mono">
+              <span className="text-3xl font-extrabold text-slate-900 font-mono">
                 {modality.voice_delivery || '4.0'}
               </span>
-              <span className="text-stone-400 font-medium text-xs">/ 5.0</span>
+              <span className="text-slate-400 font-medium text-xs">/ 5.0</span>
             </div>
-            <p className="text-[11px] text-stone-500">
+            <p className="text-[11px] text-slate-500">
               {delivery.average_wpm || 138} WPM • {delivery.total_filler_words || 2} filler words
             </p>
           </div>
-          <span className="px-2.5 py-1 text-xs font-mono font-bold bg-orange-50 text-orange-800 border border-orange-200">
+          <span className="px-2.5 py-1 text-xs font-mono font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
             {Math.round((weights.voice || 0.20) * 100)}% Weight
           </span>
         </div>
 
         {/* Modality 3: Video Presence & Eye Contact */}
-        <div className="bg-white border border-stone-200 rounded-none p-6 shadow-xs flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
               3. Video Presence & Eye Contact
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl font-extrabold text-stone-900 font-mono">
+              <span className="text-3xl font-extrabold text-slate-900 font-mono">
                 {modality.video_presentation || (video.has_video !== false ? '4.2' : 'N/A')}
               </span>
-              <span className="text-stone-400 font-medium text-xs">/ 5.0</span>
+              <span className="text-slate-400 font-medium text-xs">/ 5.0</span>
             </div>
-            <p className="text-[11px] text-stone-500">
+            <p className="text-[11px] text-slate-500">
               {video.has_video !== false
                 ? `${video.eye_contact_percentage || 86.4}% eye contact • ${video.looking_away_count ?? 2} shifts`
                 : 'Privacy Mode active'}
             </p>
           </div>
-          <span className="px-2.5 py-1 text-xs font-mono font-bold bg-orange-50 text-orange-800 border border-orange-200">
+          <span className="px-2.5 py-1 text-xs font-mono font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
             {Math.round((weights.video || 0.15) * 100)}% Weight
           </span>
         </div>
@@ -265,51 +265,51 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
         const probPct = Math.round((audit.average_teleprompter_probability || 0.12) * 100);
 
         return (
-          <div className="bg-white border border-stone-200 rounded-none p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
-              <div className={`w-12 h-12 rounded-none flex items-center justify-center shrink-0 ${
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
                 isClean ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
               }`}>
                 {isClean ? <ShieldCheck className="w-6 h-6" /> : <ShieldAlert className="w-6 h-6" />}
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-none bg-stone-100 text-stone-700 border border-stone-200">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200">
                     Adversarial Anti-Cheat Guard
                   </span>
-                  <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-none border ${
+                  <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-xl border ${
                     isClean ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'
                   }`}>
                     {isClean ? 'Natural Human Speech Confirmed' : 'Suspicious Cadence Flagged'}
                   </span>
                 </div>
-                <h4 className="text-sm font-bold text-stone-900">
+                <h4 className="text-sm font-bold text-slate-900">
                   Real-Time LLM Teleprompter & Copilot Cadence Audit
                 </h4>
-                <p className="text-xs text-stone-600 max-w-2xl leading-relaxed">
+                <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
                   {audit.audit_summary}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-6 shrink-0 border-t md:border-t-0 md:border-l border-stone-200 pt-4 md:pt-0 md:pl-6 w-full md:w-auto justify-between md:justify-end">
+            <div className="flex items-center gap-6 shrink-0 border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-6 w-full md:w-auto justify-between md:justify-end">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block mb-0.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                   Teleprompter Probability
                 </span>
                 <div className="flex items-baseline gap-1 font-mono">
                   <span className={`text-2xl font-extrabold ${isClean ? 'text-emerald-700' : 'text-rose-700'}`}>
                     {probPct}%
                   </span>
-                  <span className="text-stone-400 text-xs">risk index</span>
+                  <span className="text-slate-400 text-xs">risk index</span>
                 </div>
               </div>
 
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block mb-0.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                   Cadence Flags
                 </span>
-                <span className="text-2xl font-extrabold text-stone-900 font-mono">
+                <span className="text-2xl font-extrabold text-slate-900 font-mono">
                   {audit.high_risk_flags_count || 0}
                 </span>
               </div>
@@ -319,52 +319,52 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
       })()}
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-3 border-b border-stone-200 flex-wrap">
+      <div className="flex items-center gap-3 border-b border-slate-200 flex-wrap">
         <button
           onClick={() => setActiveTab('timeline')}
-          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-none ${
+          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-xl ${
             activeTab === 'timeline'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-stone-500 hover:text-stone-900'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
-          <PlayCircle className="w-4 h-4 text-orange-600" />
+          <PlayCircle className="w-4 h-4 text-indigo-600" />
           <span>Multimodal Replay Timeline</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-none bg-orange-100 text-orange-800 font-mono">Interactive</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-xl bg-indigo-100 text-indigo-800 font-mono">Interactive</span>
         </button>
 
         <button
           onClick={() => setActiveTab('radar')}
-          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-none ${
+          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-xl ${
             activeTab === 'radar'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-stone-500 hover:text-stone-900'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
-          <Radar className="w-4 h-4 text-orange-600" />
+          <Radar className="w-4 h-4 text-indigo-600" />
           <span>JD Skill Gap Spider Radar</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-none bg-orange-100 text-orange-800 font-mono">Recruiter</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-xl bg-indigo-100 text-indigo-800 font-mono">Recruiter</span>
         </button>
 
         <button
           onClick={() => setActiveTab('exemplar')}
-          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-none ${
+          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-xl ${
             activeTab === 'exemplar'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-stone-500 hover:text-stone-900'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-orange-600" />
+          <Sparkles className="w-4 h-4 text-indigo-600" />
           <span>Exemplar Answers & AI Voice Coach</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-none bg-orange-100 text-orange-800 font-mono">New</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-xl bg-indigo-100 text-indigo-800 font-mono">New</span>
         </button>
 
         <button
           onClick={() => setActiveTab('improvement')}
-          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-none ${
+          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-xl ${
             activeTab === 'improvement'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-stone-500 hover:text-stone-900'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
           <Award className="w-4 h-4" />
@@ -373,10 +373,10 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
         <button
           onClick={() => setActiveTab('rubric')}
-          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-none ${
+          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-xl ${
             activeTab === 'rubric'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-stone-500 hover:text-stone-900'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
           <Layers className="w-4 h-4" />
@@ -385,23 +385,23 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
         <button
           onClick={() => setActiveTab('video')}
-          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-none ${
+          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-xl ${
             activeTab === 'video'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-stone-500 hover:text-stone-900'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
           <Video className="w-4 h-4" />
           <span>Video Presence & Eye Contact</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-none bg-orange-100 text-orange-800 font-mono">15%</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-xl bg-indigo-100 text-indigo-800 font-mono">15%</span>
         </button>
 
         <button
           onClick={() => setActiveTab('audio')}
-          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-none ${
+          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-xl ${
             activeTab === 'audio'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-stone-500 hover:text-stone-900'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
           <Mic className="w-4 h-4" />
@@ -410,10 +410,10 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
         <button
           onClick={() => setActiveTab('history')}
-          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-none ${
+          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-xl ${
             activeTab === 'history'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-stone-500 hover:text-stone-900'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
           <FileText className="w-4 h-4" />
@@ -422,15 +422,15 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
         <button
           onClick={() => setActiveTab('aigp')}
-          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-none ${
+          className={`pb-3.5 px-4 text-xs uppercase tracking-wider font-bold flex items-center gap-2 border-b-2 transition-all rounded-xl ${
             activeTab === 'aigp'
-              ? 'border-orange-600 text-orange-600'
-              : 'border-transparent text-stone-500 hover:text-stone-900'
+              ? 'border-indigo-600 text-indigo-600'
+              : 'border-transparent text-slate-500 hover:text-slate-900'
           }`}
         >
-          <Sparkles className="w-4 h-4 text-orange-600" />
+          <Sparkles className="w-4 h-4 text-indigo-600" />
           <span>Active Information Probing (AIGP)</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-none bg-orange-100 text-orange-800 font-mono">Novel</span>
+          <span className="text-[10px] px-2 py-0.5 rounded-xl bg-indigo-100 text-indigo-800 font-mono">Novel</span>
         </button>
       </div>
 
@@ -487,28 +487,28 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
       {activeTab === 'exemplar' && (
         <div className="space-y-8">
           {/* Coaching Banner & Voice Persona Selector */}
-          <div className="bg-stone-900 text-white rounded-none p-6 sm:p-8 shadow-md border border-orange-500/30 flex flex-col lg:flex-row items-center justify-between gap-6">
+          <div className="bg-slate-900 text-white rounded-xl p-6 sm:p-8 shadow-md border border-indigo-500/30 flex flex-col lg:flex-row items-center justify-between gap-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-none bg-orange-500/20 text-orange-300 border border-orange-400/30">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
                   Multimodal Dual-Voice Feedback
                 </span>
-                <span className="text-xs text-stone-300">Natural Neural Prosody Active</span>
+                <span className="text-xs text-slate-300">Natural Neural Prosody Active</span>
               </div>
               <h3 className="text-base font-bold text-white">
                 Interactive Answer Reconstruction & Verbal Delivery Coach
               </h3>
-              <p className="text-xs text-stone-300 max-w-2xl leading-relaxed">
+              <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
                 Review your actual answer alongside the exemplar model answer. Listen to each model answer in realistic human AI voice, and hear tailored speech coach critique on how you should speak.
               </p>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
-              <span className="text-xs text-stone-300 font-bold uppercase tracking-wider">Coach Voice:</span>
+              <span className="text-xs text-slate-300 font-bold uppercase tracking-wider">Coach Voice:</span>
               <select
                 value={selectedVoice}
                 onChange={(e) => setSelectedVoice(e.target.value)}
-                className="bg-stone-800 border border-stone-700 text-xs text-white rounded-none px-4 py-2.5 outline-none focus:border-orange-500 font-semibold"
+                className="bg-slate-800 border border-slate-700 text-xs text-white rounded-xl px-4 py-2.5 outline-none focus:border-indigo-500 font-semibold"
               >
                 {DEFAULT_VOICES.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -531,19 +531,19 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
               ];
 
               return (
-                <div key={idx} className="bg-white border border-stone-200 rounded-none p-6 sm:p-8 shadow-xs space-y-6">
+                <div key={idx} className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs space-y-6">
                   {/* Question Title */}
-                  <div className="border-b border-stone-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <span className="text-[10px] font-mono font-bold text-orange-600 uppercase tracking-wider block">
+                      <span className="text-[10px] font-mono font-bold text-indigo-600 uppercase tracking-wider block">
                         Question #{idx + 1} • Stage: {qa.stage || 'Technical Assessment'}
                       </span>
-                      <h4 className="text-base font-bold text-stone-900 mt-1">
+                      <h4 className="text-base font-bold text-slate-900 mt-1">
                         "{qa.question_text}"
                       </h4>
                     </div>
                     {qa.has_audio && (
-                      <span className="text-[10px] font-mono font-bold px-3 py-1 rounded-none bg-emerald-50 text-emerald-800 border border-emerald-200 self-start sm:self-auto">
+                      <span className="text-[10px] font-mono font-bold px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 self-start sm:self-auto">
                         Spoken Audio Recorded ({qa.audio_duration_seconds}s)
                       </span>
                     )}
@@ -552,11 +552,11 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                   {/* Side-by-Side: Your Answer vs Exemplar Answer */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     {/* Your Answer */}
-                    <div className="p-5 bg-stone-50 border border-stone-200 rounded-none space-y-4">
+                    <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
                       {qa.code_submission ? (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-2">
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
                               <Terminal className="w-4 h-4 text-emerald-600" />
                               <span>C++ Code Submission</span>
                             </span>
@@ -574,13 +574,13 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                             )}
                           </div>
 
-                          <pre className="bg-stone-950 text-emerald-400 p-4 font-mono text-xs overflow-x-auto leading-relaxed border border-stone-800 max-h-[300px]">
+                          <pre className="bg-slate-950 text-emerald-400 p-4 font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800 max-h-[300px]">
                             {qa.code_submission}
                           </pre>
 
                           {qa.code_test_results && (
                             <div className="space-y-1.5 pt-1">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500 block">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
                                 Test Results Breakdown ({qa.code_test_results.total_runtime_ms}ms runtime):
                               </span>
                               <div className="grid grid-cols-1 gap-1.5 font-mono text-[11px]">
@@ -604,32 +604,32 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                       ) : (
                         <>
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-stone-700 flex items-center gap-2">
-                              <Mic className="w-4 h-4 text-stone-500" />
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                              <Mic className="w-4 h-4 text-slate-500" />
                               <span>Your Submitted Answer:</span>
                             </span>
-                            <span className="text-[10px] font-mono text-stone-500 font-bold">
+                            <span className="text-[10px] font-mono text-slate-500 font-bold">
                               {qa.transcript.split(/\s+/).filter(Boolean).length} words
                             </span>
                           </div>
-                          <p className="text-xs text-stone-800 leading-relaxed font-mono bg-white p-4 rounded-none border border-stone-200">
+                          <p className="text-xs text-slate-800 leading-relaxed font-mono bg-white p-4 rounded-xl border border-slate-200">
                             "{qa.transcript}"
                           </p>
 
                           {qa.assessments && qa.assessments.length > 0 && (
                             <div className="space-y-2 pt-1">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                                 Evaluated Rubric Criteria:
                               </span>
                               <div className="flex flex-wrap gap-2">
                                 {qa.assessments.map((ass, i) => (
                                   <span
                                     key={i}
-                                    className={`text-[11px] px-3 py-1 rounded-none border font-semibold ${
+                                    className={`text-[11px] px-3 py-1 rounded-xl border font-semibold ${
                                       ass.score >= 4
                                         ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                                         : ass.score >= 3
-                                        ? 'bg-orange-50 text-orange-800 border-orange-200'
+                                        ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
                                         : 'bg-amber-50 text-amber-800 border-amber-200'
                                     }`}
                                   >
@@ -644,33 +644,33 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                     </div>
 
                     {/* Exemplar Model Answer */}
-                    <div className="p-5 bg-orange-50/30 border border-orange-200 rounded-none space-y-4">
+                    <div className="p-5 bg-indigo-50/30 border border-indigo-200 rounded-xl space-y-4">
                       {qa.code_submission || qa.coding_metadata?.is_coding ? (
                         <div className="space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-orange-900 flex items-center gap-2">
-                              <Code className="w-4 h-4 text-orange-600" />
+                            <span className="text-xs font-bold uppercase tracking-wider text-indigo-900 flex items-center gap-2">
+                              <Code className="w-4 h-4 text-indigo-600" />
                               <span>Interviewer Reference C++ Working Solution:</span>
                             </span>
-                            <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 bg-orange-600 text-white">
+                            <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 bg-indigo-600 text-white">
                               GCC C++20 Verified
                             </span>
                           </div>
 
-                          <pre className="bg-stone-900 text-amber-300 p-4 font-mono text-xs overflow-x-auto leading-relaxed border border-stone-800 max-h-[300px]">
+                          <pre className="bg-slate-900 text-amber-300 p-4 font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800 max-h-[300px]">
                             {qa.exemplar_answer || qa.correct_answer || '// Reference model solution'}
                           </pre>
 
                           {takeaways.length > 0 && (
                             <div className="space-y-2 pt-1">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-orange-800 block">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-800 block">
                                 Core Concepts / Algorithmic Requirements:
                               </span>
                               <div className="flex flex-wrap gap-2">
                                 {takeaways.map((t: string, i: number) => (
                                   <span
                                     key={i}
-                                    className="text-[11px] px-2.5 py-0.5 rounded-none bg-orange-100/70 text-orange-900 border border-orange-200 font-medium"
+                                    className="text-[11px] px-2.5 py-0.5 rounded-xl bg-indigo-100/70 text-indigo-900 border border-indigo-200 font-medium"
                                   >
                                     • {t}
                                   </span>
@@ -683,22 +683,22 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                         <>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <CheckCircle2 className="w-4 h-4 text-orange-600" />
-                              <span className="text-xs font-bold uppercase tracking-wider text-orange-900">
+                              <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                              <span className="text-xs font-bold uppercase tracking-wider text-indigo-900">
                                 {qa.is_interviewer_model_answer ? "Interviewer's Model Answer:" : "Exemplar Model Answer:"}
                               </span>
                               {qa.semantic_match_percentage != null && (
-                                <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 bg-orange-600 text-white rounded-none">
+                                <span className="text-[10px] font-mono font-extrabold px-2 py-0.5 bg-indigo-600 text-white rounded-xl">
                                   {qa.semantic_match_percentage}% Semantic Match
                                 </span>
                               )}
                             </div>
                             <button
                               onClick={() => handleToggleVoice(exemplarText, `exemplar_${idx}`)}
-                              className={`flex items-center gap-2 px-4 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider transition-all shadow-xs ${
+                              className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs ${
                                 activeAudioKey === `exemplar_${idx}`
                                   ? 'bg-rose-600 text-white animate-pulse'
-                                  : 'bg-orange-600 hover:bg-orange-700 text-white'
+                                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
                               }`}
                             >
                               {activeAudioKey === `exemplar_${idx}` ? (
@@ -715,20 +715,20 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                             </button>
                           </div>
 
-                          <p className="text-xs text-stone-800 leading-relaxed font-mono bg-white p-4 rounded-none border border-orange-200">
+                          <p className="text-xs text-slate-800 leading-relaxed font-mono bg-white p-4 rounded-xl border border-indigo-200">
                             "{exemplarText}"
                           </p>
 
                           {takeaways.length > 0 && (
                             <div className="space-y-2 pt-1">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-orange-800 block">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-800 block">
                                 Core Strategic Pillars Included:
                               </span>
                               <div className="flex flex-wrap gap-2">
                                 {takeaways.map((t: string, i: number) => (
                                   <span
                                     key={i}
-                                    className="text-[11px] px-2.5 py-0.5 rounded-none bg-orange-100/70 text-orange-900 border border-orange-200 font-medium"
+                                    className="text-[11px] px-2.5 py-0.5 rounded-xl bg-indigo-100/70 text-indigo-900 border border-indigo-200 font-medium"
                                   >
                                     • {t}
                                   </span>
@@ -742,19 +742,19 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                   </div>
 
                   {/* AI Speech & Delivery Coach ("How You Should Speak") */}
-                  <div className="p-5 bg-stone-900 text-white rounded-none space-y-4 border border-stone-800">
+                  <div className="p-5 bg-slate-900 text-white rounded-xl space-y-4 border border-slate-800">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <span className="text-xs font-bold uppercase tracking-wider text-orange-400 flex items-center gap-2">
-                        <Zap className="w-4 h-4 text-orange-400" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-2">
+                        <Zap className="w-4 h-4 text-indigo-400" />
                         <span>AI Speech & Delivery Coach • How You Should Speak:</span>
                       </span>
 
                       <button
                         onClick={() => handleToggleVoice(coachText, `coach_${idx}`)}
-                        className={`flex items-center gap-2 px-4 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider transition-all self-start sm:self-auto ${
+                        className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all self-start sm:self-auto ${
                           activeAudioKey === `coach_${idx}`
                             ? 'bg-rose-500 text-white animate-pulse'
-                            : 'bg-orange-600 hover:bg-orange-500 text-white'
+                            : 'bg-indigo-600 hover:bg-indigo-500 text-white'
                         }`}
                       >
                         {activeAudioKey === `coach_${idx}` ? (
@@ -771,7 +771,7 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                       </button>
                     </div>
 
-                    <p className="text-xs text-stone-300 leading-relaxed bg-stone-800/90 p-4 rounded-none border border-stone-700">
+                    <p className="text-xs text-slate-300 leading-relaxed bg-slate-800/90 p-4 rounded-xl border border-slate-700">
                       {coachText}
                     </p>
                   </div>
@@ -779,7 +779,7 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
               );
             })
           ) : (
-            <div className="bg-white border border-stone-200 rounded-none p-12 text-center text-stone-500 text-xs">
+            <div className="bg-white border border-slate-200 rounded-xl p-12 text-center text-slate-500 text-xs">
               No Q&A history recorded for this session.
             </div>
           )}
@@ -790,15 +790,15 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
       {activeTab === 'improvement' && (
         <div className="space-y-8">
           {/* Strengths */}
-          <div className="bg-white border border-stone-200 rounded-none p-8 shadow-xs">
-            <h2 className="text-sm font-bold text-stone-900 uppercase tracking-wider mb-6 flex items-center gap-2">
+          <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-xs">
+            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-6 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               <span>Key Strengths & Mastery</span>
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {report.strengths.map((str, i) => (
-                <div key={i} className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-none text-xs text-emerald-950 flex items-start gap-3">
-                  <span className="w-2 h-2 rounded-none bg-emerald-500 mt-1 shrink-0" />
+                <div key={i} className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-xl text-xs text-emerald-950 flex items-start gap-3">
+                  <span className="w-2 h-2 rounded-xl bg-emerald-500 mt-1 shrink-0" />
                   <p className="leading-relaxed">{typeof str === 'string' ? str : JSON.stringify(str)}</p>
                 </div>
               ))}
@@ -806,9 +806,9 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
           </div>
 
           {/* Top 3 Improvement Areas & Personalized Drills */}
-          <div className="bg-white border border-stone-200 rounded-none p-8 shadow-xs">
-            <h2 className="text-sm font-bold text-stone-900 uppercase tracking-wider mb-6 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-orange-600" />
+          <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-xs">
+            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-6 flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-indigo-600" />
               <span>Top 3 Actionable Growth Opportunities & Practice Drills (D7)</span>
             </h2>
 
@@ -819,21 +819,21 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                 const drill = typeof imp === 'object' ? imp.drill : 'Practice articulating competing trade-offs under timed conditions.';
 
                 return (
-                  <div key={i} className="p-5 bg-stone-50 border border-stone-200 rounded-none space-y-3">
+                  <div key={i} className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-stone-900 text-xs">{dim}</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-none bg-orange-50 text-orange-800 border border-orange-200">
+                      <span className="font-bold text-slate-900 text-xs">{dim}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200">
                         Priority Growth
                       </span>
                     </div>
-                    <p className="text-xs text-stone-600 leading-relaxed">{issue}</p>
-                    <div className="p-4 bg-white border border-stone-200 rounded-none text-xs text-stone-900 flex items-start gap-3 mt-3">
-                      <Sparkles className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
+                    <p className="text-xs text-slate-600 leading-relaxed">{issue}</p>
+                    <div className="p-4 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 flex items-start gap-3 mt-3">
+                      <Sparkles className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-bold text-orange-700 block text-[11px] uppercase tracking-wider">
+                        <span className="font-bold text-indigo-700 block text-[11px] uppercase tracking-wider">
                           Recommended Practice Drill:
                         </span>
-                        <p className="mt-1 text-stone-700 leading-relaxed">{drill}</p>
+                        <p className="mt-1 text-slate-700 leading-relaxed">{drill}</p>
                       </div>
                     </div>
                   </div>
@@ -846,19 +846,19 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
       {/* TAB 2: Rubric Breakdown */}
       {activeTab === 'rubric' && (
-        <div className="bg-white border border-stone-200 rounded-none shadow-xs overflow-hidden">
-          <div className="divide-y divide-stone-100">
+        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+          <div className="divide-y divide-slate-100">
             {report.criteria_breakdown.map((crit, idx) => (
-              <div key={idx} className="p-6 hover:bg-orange-50/20 transition-colors">
+              <div key={idx} className="p-6 hover:bg-indigo-50/20 transition-colors">
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <span className="font-bold text-stone-900 text-sm">{crit.criterion_name}</span>
-                  <span className="text-xs font-mono font-bold text-orange-700 bg-orange-50 border border-orange-200 px-3 py-1 rounded-none">
+                  <span className="font-bold text-slate-900 text-sm">{crit.criterion_name}</span>
+                  <span className="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-xl">
                     Score: {crit.score} / {crit.maximum_score}
                   </span>
                 </div>
-                <p className="text-xs text-stone-600 leading-relaxed mb-3">{crit.rationale}</p>
+                <p className="text-xs text-slate-600 leading-relaxed mb-3">{crit.rationale}</p>
                 {crit.evidence && (
-                  <div className="p-4 bg-stone-50 border border-stone-200 rounded-none text-xs text-stone-700 italic">
+                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 italic">
                     Evidence Excerpt: "{crit.evidence}"
                   </div>
                 )}
@@ -872,25 +872,25 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
       {activeTab === 'video' && (
         <div className="space-y-8">
           {/* Executive Overview Banner */}
-          <div className="bg-white border border-stone-200 rounded-none p-8 shadow-xs space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200">
+          <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-xs space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-stone-900 flex items-center gap-2">
-                    <Video className="w-4 h-4 text-orange-600" />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                    <Video className="w-4 h-4 text-indigo-600" />
                     Computer Vision Telemetry & Eye Contact Analysis
                   </span>
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-none bg-orange-100 text-orange-800 border border-orange-200">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-xl bg-indigo-100 text-indigo-800 border border-indigo-200">
                     Active 15% Score Weight
                   </span>
                 </div>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-slate-500">
                   Real-time facial landmark tracking and gaze orientation analysis evaluated against candidate composure benchmarks.
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className={`px-3 py-1.5 rounded-none text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 border ${
+                <span className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 border ${
                   (video.eye_contact_percentage || 86.4) >= 75
                     ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                     : 'bg-amber-50 text-amber-800 border-amber-200'
@@ -912,56 +912,56 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
             {/* Diagnostic Metrics Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-              <div className="p-5 bg-stone-50 border border-stone-200 rounded-none">
-                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
+              <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   Camera Eye Contact
                 </span>
-                <span className="text-3xl font-extrabold text-stone-900 font-mono">
+                <span className="text-3xl font-extrabold text-slate-900 font-mono">
                   {video.eye_contact_percentage || 86.4}%
                 </span>
-                <span className="text-xs text-stone-500 block mt-1">Target &ge; 75.0%</span>
+                <span className="text-xs text-slate-500 block mt-1">Target &ge; 75.0%</span>
               </div>
 
-              <div className="p-5 bg-stone-50 border border-stone-200 rounded-none">
-                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
+              <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   Off-Camera Shifts
                 </span>
-                <span className="text-3xl font-extrabold text-stone-900 font-mono">
+                <span className="text-3xl font-extrabold text-slate-900 font-mono">
                   {video.looking_away_count ?? 2}
                 </span>
-                <span className="text-xs text-stone-500 block mt-1">
+                <span className="text-xs text-slate-500 block mt-1">
                   {video.looking_away_duration_seconds ?? 3.2}s total duration
                 </span>
               </div>
 
-              <div className="p-5 bg-stone-50 border border-stone-200 rounded-none">
-                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1">
+              <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   Framing & Posture
                 </span>
-                <span className="text-3xl font-extrabold text-stone-900 font-mono">
+                <span className="text-3xl font-extrabold text-slate-900 font-mono">
                   {video.head_posture_stability_percentage || 92.5}%
                 </span>
-                <span className="text-xs text-stone-500 block mt-1">Stable torso centering</span>
+                <span className="text-xs text-slate-500 block mt-1">Stable torso centering</span>
               </div>
 
-              <div className="p-5 bg-stone-50 border border-stone-200 rounded-none">
-                <span className="text-[10px] font-bold text-orange-600 uppercase tracking-wider block mb-1">
+              <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl">
+                <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider block mb-1">
                   Visual Composure
                 </span>
-                <span className="text-3xl font-extrabold text-orange-600 font-mono">
+                <span className="text-3xl font-extrabold text-indigo-600 font-mono">
                   {video.visual_confidence_score || 88.0}%
                 </span>
-                <span className="text-xs text-stone-500 block mt-1">Overall Composure Index</span>
+                <span className="text-xs text-slate-500 block mt-1">Overall Composure Index</span>
               </div>
             </div>
 
             {/* AI Evaluator Observation */}
-            <div className="p-5 bg-orange-50/60 border border-orange-200 rounded-none space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-orange-900 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-orange-600" />
+            <div className="p-5 bg-indigo-50/60 border border-indigo-200 rounded-xl space-y-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
                 <span>AI Vision Evaluator Assessment</span>
               </span>
-              <p className="text-xs text-stone-800 leading-relaxed font-sans">
+              <p className="text-xs text-slate-800 leading-relaxed font-sans">
                 {video.evaluative_note ||
                   `Candidate maintained ${video.eye_contact_percentage || 86.4}% direct camera eye contact with composed posture. Looked away ${video.looking_away_count ?? 2} times (${video.looking_away_duration_seconds ?? 3.2}s total).`}
               </p>
@@ -969,54 +969,54 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
           </div>
 
           {/* Video Presence Coaching Card */}
-          <div className="bg-stone-900 text-white border border-stone-800 rounded-none p-8 shadow-xs space-y-6">
+          <div className="bg-slate-900 text-white border border-slate-800 rounded-xl p-8 shadow-xs space-y-6">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-orange-600 text-white flex items-center justify-center rounded-none font-bold">
+              <div className="w-8 h-8 bg-indigo-600 text-white flex items-center justify-center rounded-xl font-bold">
                 <Zap className="w-4 h-4 text-white" />
               </div>
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-white">
                   Executive Presence & Camera Discipline Playbook
                 </h3>
-                <p className="text-xs text-stone-400 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   How top engineering and sales leaders maintain natural eye contact without feeling robotic.
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-5 bg-stone-800/80 border border-stone-700 rounded-none space-y-2">
-                <span className="text-xs font-bold text-orange-400 uppercase tracking-wider block">
+              <div className="p-5 bg-slate-800/80 border border-slate-700 rounded-xl space-y-2">
+                <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider block">
                   1. The Camera Anchor Rule
                 </span>
-                <p className="text-xs text-stone-300 leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   Position your video window directly underneath your physical webcam lens. When looking at the interviewer's face on screen, your gaze vector will naturally line up with the camera at a ~5° angle, registering as direct eye contact.
                 </p>
               </div>
 
-              <div className="p-5 bg-stone-800/80 border border-stone-700 rounded-none space-y-2">
-                <span className="text-xs font-bold text-orange-400 uppercase tracking-wider block">
+              <div className="p-5 bg-slate-800/80 border border-slate-700 rounded-xl space-y-2">
+                <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider block">
                   2. Purposeful Thinking Glances
                 </span>
-                <p className="text-xs text-stone-300 leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   Brief pauses to look slightly upward or at code on screen are natural (2–4 seconds). When beginning your conclusion or summarizing trade-offs, snap back to direct lens contact to project conviction.
                 </p>
               </div>
 
-              <div className="p-5 bg-stone-800/80 border border-stone-700 rounded-none space-y-2">
-                <span className="text-xs font-bold text-orange-400 uppercase tracking-wider block">
+              <div className="p-5 bg-slate-800/80 border border-slate-700 rounded-xl space-y-2">
+                <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider block">
                   3. Framing & Eye-Level Rule
                 </span>
-                <p className="text-xs text-stone-300 leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   Your eyes should be positioned in the top third of the frame. Ensure the camera is at eye level (elevate laptop if necessary) to avoid looking down into the camera, which can diminish executive presence.
                 </p>
               </div>
 
-              <div className="p-5 bg-stone-800/80 border border-stone-700 rounded-none space-y-2">
-                <span className="text-xs font-bold text-orange-400 uppercase tracking-wider block">
+              <div className="p-5 bg-slate-800/80 border border-slate-700 rounded-xl space-y-2">
+                <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider block">
                   4. Micro-Expressions & Stability
                 </span>
-                <p className="text-xs text-stone-300 leading-relaxed">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   Nod affirmatively when acknowledging prompts. Maintain relaxed shoulders and stable torso framing without excessive leaning or fidgeting during difficult technical trade-off questions.
                 </p>
               </div>
@@ -1027,30 +1027,30 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
       {/* TAB 3: Acoustic Speech Delivery */}
       {activeTab === 'audio' && (
-        <div className="bg-white border border-stone-200 rounded-none p-8 shadow-xs space-y-6">
-          <h2 className="text-sm font-bold text-stone-900 uppercase tracking-wider mb-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-xs space-y-6">
+          <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">
             Acoustic Delivery Metrics (PRD Section 7.1)
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-            <div className="p-5 bg-stone-50 border border-stone-200 rounded-none">
-              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1">Speaking Rate</span>
-              <span className="text-3xl font-extrabold text-stone-900 font-mono">{delivery.average_wpm || 138}</span>
-              <span className="text-xs text-stone-500 block mt-1">WPM (Target 120-160)</span>
+            <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Speaking Rate</span>
+              <span className="text-3xl font-extrabold text-slate-900 font-mono">{delivery.average_wpm || 138}</span>
+              <span className="text-xs text-slate-500 block mt-1">WPM (Target 120-160)</span>
             </div>
-            <div className="p-5 bg-stone-50 border border-stone-200 rounded-none">
-              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1">Articulation Speed</span>
-              <span className="text-3xl font-extrabold text-stone-900 font-mono">{delivery.average_articulation_rate || 152}</span>
-              <span className="text-xs text-stone-500 block mt-1">Active WPM</span>
+            <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Articulation Speed</span>
+              <span className="text-3xl font-extrabold text-slate-900 font-mono">{delivery.average_articulation_rate || 152}</span>
+              <span className="text-xs text-slate-500 block mt-1">Active WPM</span>
             </div>
-            <div className="p-5 bg-stone-50 border border-stone-200 rounded-none">
-              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1">Total Pause Count</span>
-              <span className="text-3xl font-extrabold text-stone-900 font-mono">{delivery.total_pause_count || 4}</span>
-              <span className="text-xs text-stone-500 block mt-1">Natural hesitation pauses</span>
+            <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Total Pause Count</span>
+              <span className="text-3xl font-extrabold text-slate-900 font-mono">{delivery.total_pause_count || 4}</span>
+              <span className="text-xs text-slate-500 block mt-1">Natural hesitation pauses</span>
             </div>
-            <div className="p-5 bg-stone-50 border border-stone-200 rounded-none">
-              <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block mb-1">Filler Word Count</span>
-              <span className="text-3xl font-extrabold text-stone-900 font-mono">{delivery.total_filler_words || 2}</span>
-              <span className="text-xs text-stone-500 block mt-1">e.g. "um", "like"</span>
+            <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl">
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Filler Word Count</span>
+              <span className="text-3xl font-extrabold text-slate-900 font-mono">{delivery.total_filler_words || 2}</span>
+              <span className="text-xs text-slate-500 block mt-1">e.g. "um", "like"</span>
             </div>
           </div>
         </div>
@@ -1058,21 +1058,21 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
       {/* TAB 4: Q&A Transcript History */}
       {activeTab === 'history' && (
-        <div className="bg-white border border-stone-200 rounded-none shadow-xs overflow-hidden divide-y divide-stone-100">
+        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden divide-y divide-slate-100">
           {report.qa_history.map((qa, i) => (
             <div key={i} className="p-6 space-y-3">
               <div>
-                <span className="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                   Question {i + 1} • {qa.stage}
                 </span>
-                <p className="text-sm font-semibold text-stone-900 mt-1">"{qa.question_text}"</p>
+                <p className="text-sm font-semibold text-slate-900 mt-1">"{qa.question_text}"</p>
               </div>
-              <div className="p-4 bg-stone-50 border border-stone-200 rounded-none text-xs text-stone-800 leading-relaxed font-mono">
-                <span className="font-bold text-orange-700 block text-[10px] uppercase mb-1 font-sans">
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 leading-relaxed font-mono">
+                <span className="font-bold text-indigo-700 block text-[10px] uppercase mb-1 font-sans">
                   {qa.code_submission ? 'Your Submitted C++ Solution:' : 'Your Answer:'}
                 </span>
                 {qa.code_submission ? (
-                  <pre className="bg-stone-950 text-emerald-400 p-4 font-mono text-xs overflow-x-auto leading-relaxed border border-stone-800">
+                  <pre className="bg-slate-950 text-emerald-400 p-4 font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">
                     {qa.code_submission}
                   </pre>
                 ) : (
@@ -1088,39 +1088,39 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
       {activeTab === 'aigp' && (
         <div className="space-y-6">
           {/* Header Banner */}
-          <div className="bg-stone-900 text-white p-6 sm:p-8 border border-orange-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-slate-900 text-white p-6 sm:p-8 border border-indigo-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-orange-600 text-white">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-indigo-600 text-white">
                   Active Information-Gain Probing (AIGP)
                 </span>
-                <span className="text-xs text-stone-400 font-mono">Continuous Epistemic Entropy Quantification</span>
+                <span className="text-xs text-slate-400 font-mono">Continuous Epistemic Entropy Quantification</span>
               </div>
               <h3 className="text-lg font-bold text-white">
                 Bayesian Uncertainty Collapse & Adaptive Probing Audit
               </h3>
-              <p className="text-xs text-stone-300 max-w-2xl leading-relaxed">
+              <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
                 Rather than asking static questions, PRISM measures continuous differential entropy across rubric dimensions. When epistemic uncertainty exceeds threshold (H &gt; 0.02 nats), the system actively targets the high-entropy gap with an adaptive probe.
               </p>
             </div>
 
-            <div className="shrink-0 bg-stone-950 p-4 border border-stone-800 font-mono text-center min-w-[140px]">
-              <span className="text-[10px] text-stone-400 block uppercase">Epistemic Confidence</span>
+            <div className="shrink-0 bg-slate-950 p-4 border border-slate-800 font-mono text-center min-w-[140px]">
+              <span className="text-[10px] text-slate-400 block uppercase">Epistemic Confidence</span>
               <span className="text-2xl font-bold text-emerald-400">
                 {((report as any)?.score_configuration?.aigp_audit_trail?.information_sufficiency_certificate?.epistemic_confidence_pct) || 94.6}%
               </span>
-              <span className="text-[10px] text-stone-500 block mt-0.5">
+              <span className="text-[10px] text-slate-500 block mt-0.5">
                 Entropy: {((report as any)?.score_configuration?.aigp_audit_trail?.mean_interview_entropy_nats) ?? -0.18} nats
               </span>
             </div>
           </div>
 
           {/* Sufficiency Certificate Box */}
-          <div className="p-6 bg-white border border-stone-200 shadow-xs space-y-3">
+          <div className="p-6 bg-white border border-slate-200 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-stone-900">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
                   Information Sufficiency Certificate (Early-Stopping Proof)
                 </h4>
               </div>
@@ -1128,18 +1128,18 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
                 {((report as any)?.score_configuration?.aigp_audit_trail?.information_sufficiency_certificate?.status) || 'VALID_INFORMATION_SUFFICIENCY'}
               </span>
             </div>
-            <p className="text-xs text-stone-700 leading-relaxed font-sans bg-stone-50 p-4 border border-stone-200">
+            <p className="text-xs text-slate-700 leading-relaxed font-sans bg-slate-50 p-4 border border-slate-200">
               {((report as any)?.score_configuration?.aigp_audit_trail?.information_sufficiency_certificate?.criterion_statement) ||
                 'Candidate has reached mathematically certified epistemic convergence across all rubric dimensions (mean entropy <= -0.15 nats, CI width <= 0.75). Further probing is statistically redundant.'}
             </p>
           </div>
 
           {/* Entropy by Dimension Table */}
-          <div className="bg-white border border-stone-200 shadow-xs p-6 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-900">
+          <div className="bg-white border border-slate-200 shadow-xs p-6 space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">
               Dimensional Epistemic Entropy & Standard Error Ranks
             </h4>
-            <div className="divide-y divide-stone-100">
+            <div className="divide-y divide-slate-100">
               {(((report as any)?.score_configuration?.aigp_audit_trail?.dimension_uncertainty_ranks) || [
                 { dimension: 'System Architecture & Concurrency', entropy_nats: -0.04, std_error: 0.12 },
                 { dimension: 'Problem Solving & Algorithmic Rigor', entropy_nats: -0.16, std_error: 0.10 },
@@ -1147,16 +1147,16 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
               ]).map((dim: any, idx: number) => (
                 <div key={idx} className="py-3 flex items-center justify-between text-xs font-mono">
                   <div>
-                    <span className="font-bold text-stone-900 font-sans block">{dim.dimension}</span>
-                    <span className="text-[10px] text-stone-400">Rank #{idx + 1} • Std Error: &plusmn;{dim.std_error}</span>
+                    <span className="font-bold text-slate-900 font-sans block">{dim.dimension}</span>
+                    <span className="text-[10px] text-slate-400">Rank #{idx + 1} • Std Error: &plusmn;{dim.std_error}</span>
                   </div>
                   <div className="text-right">
                     <span className={`px-2 py-0.5 text-[10px] font-bold ${
-                      dim.entropy_nats <= -0.15 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-orange-50 text-orange-700 border border-orange-200'
+                      dim.entropy_nats <= -0.15 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'
                     }`}>
                       Entropy: {dim.entropy_nats} nats
                     </span>
-                    <span className="block text-[10px] text-stone-400 mt-0.5">
+                    <span className="block text-[10px] text-slate-400 mt-0.5">
                       {dim.entropy_nats <= -0.15 ? 'High Certainty' : 'Probed & Resolved'}
                     </span>
                   </div>
@@ -1169,65 +1169,65 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
 
       {/* Candidate Score Contest Modal (PRD D9 & FR18) */}
       {isContestModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-none border border-stone-200 shadow-xl max-w-lg w-full p-8 space-y-5">
-            <div className="flex items-center justify-between pb-4 border-b border-stone-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-xl max-w-lg w-full p-8 space-y-5">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div>
-                <h3 className="text-base font-bold text-stone-900 uppercase tracking-wider">Contest a Scored Moment (PRD D9)</h3>
-                <p className="text-xs text-stone-500 mt-0.5">Flag an evidence clip timestamp for human reviewer re-evaluation.</p>
+                <h3 className="text-base font-bold text-slate-900 uppercase tracking-wider">Contest a Scored Moment (PRD D9)</h3>
+                <p className="text-xs text-slate-500 mt-0.5">Flag an evidence clip timestamp for human reviewer re-evaluation.</p>
               </div>
-              <button onClick={() => setIsContestModalOpen(false)} className="text-stone-400 hover:text-stone-600 text-lg">✕</button>
+              <button onClick={() => setIsContestModalOpen(false)} className="text-slate-400 hover:text-slate-600 text-lg">✕</button>
             </div>
 
             {contestSuccessMessage ? (
-              <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-none text-xs flex items-center gap-2.5">
+              <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-center gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{contestSuccessMessage}</span>
               </div>
             ) : (
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-800 mb-1">Rubric Dimension to Contest</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-1">Rubric Dimension to Contest</label>
                   <input
                     type="text"
                     value={contestDimension}
                     onChange={(e) => setContestDimension(e.target.value)}
-                    className="w-full text-xs border border-stone-300 rounded-none px-3.5 py-2.5 bg-white outline-none focus:border-orange-500"
+                    className="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white outline-none focus:border-indigo-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-800 mb-1">Timestamp in Turn (Seconds)</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-1">Timestamp in Turn (Seconds)</label>
                   <input
                     type="number"
                     value={contestTimestamp}
                     onChange={(e) => setContestTimestamp(Number(e.target.value))}
-                    className="w-full text-xs border border-stone-300 rounded-none px-3.5 py-2.5 bg-white outline-none focus:border-orange-500"
+                    className="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white outline-none focus:border-indigo-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-800 mb-1">Contest Reason & Explanation</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-1">Contest Reason & Explanation</label>
                   <textarea
                     value={contestReason}
                     onChange={(e) => setContestReason(e.target.value)}
                     rows={4}
-                    className="w-full text-xs border border-stone-300 rounded-none p-3.5 bg-white resize-none outline-none focus:border-orange-500"
+                    className="w-full text-xs border border-slate-300 rounded-xl p-3.5 bg-white resize-none outline-none focus:border-indigo-500"
                     placeholder="Describe what key technical concept, trade-off, or de-escalation response was provided at this timestamp..."
                   />
                 </div>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-stone-200">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                   <button
                     onClick={() => setIsContestModalOpen(false)}
-                    className="px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-stone-900 rounded-none"
+                    className="px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-600 hover:text-slate-900 rounded-xl"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleContestSubmit}
                     disabled={isSubmittingContest || !contestReason.trim()}
-                    className="px-6 py-2.5 rounded-none text-xs font-bold uppercase tracking-wider bg-orange-600 text-white hover:bg-orange-700 shadow-xs disabled:opacity-50 transition-colors"
+                    className="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs disabled:opacity-50 transition-colors"
                   >
                     {isSubmittingContest ? 'Submitting to Review Queue...' : 'Submit Contest to Reviewer'}
                   </button>

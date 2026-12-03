@@ -870,11 +870,11 @@ export const RepoGroundedStudio: React.FC = () => {
                   <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
                     <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                       <div className="flex items-center gap-2">
-                        <Video className="w-4 h-4 text-orange-600" />
+                        <Video className="w-4 h-4 text-indigo-600" />
                         <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
                           Live Video & Eye Contact Tracking
                         </span>
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-none bg-orange-50 text-orange-700 border border-orange-200">
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200">
                           Active 15% Score Weight
                         </span>
                       </div>
@@ -894,7 +894,7 @@ export const RepoGroundedStudio: React.FC = () => {
                           className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-lg border transition-colors ${
                             videoEnabled
                               ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
-                              : 'bg-orange-600 text-white border-orange-600'
+                              : 'bg-indigo-600 text-white border-indigo-600'
                           }`}
                         >
                           {videoEnabled ? 'Disable Camera' : 'Turn On Camera'}
@@ -903,7 +903,7 @@ export const RepoGroundedStudio: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                      <div className="sm:col-span-5 h-44 bg-stone-900 rounded-2xl overflow-hidden relative border border-slate-200 flex items-center justify-center">
+                      <div className="sm:col-span-5 h-44 bg-slate-900 rounded-2xl overflow-hidden relative border border-slate-200 flex items-center justify-center">
                         {videoStream && videoEnabled ? (
                           <>
                             <video
@@ -916,12 +916,12 @@ export const RepoGroundedStudio: React.FC = () => {
                             {/* Reticle Overlay */}
                             <div className="absolute inset-4 pointer-events-none border border-dashed border-white/20 flex flex-col justify-between p-1">
                               <div className="flex justify-between items-start">
-                                <div className="w-2.5 h-2.5 border-t-2 border-l-2 border-orange-400" />
-                                <div className="w-2.5 h-2.5 border-t-2 border-r-2 border-orange-400" />
+                                <div className="w-2.5 h-2.5 border-t-2 border-l-2 border-indigo-400" />
+                                <div className="w-2.5 h-2.5 border-t-2 border-r-2 border-indigo-400" />
                               </div>
                               <div className="flex justify-between items-end">
-                                <div className="w-2.5 h-2.5 border-b-2 border-l-2 border-orange-400" />
-                                <div className="w-2.5 h-2.5 border-b-2 border-r-2 border-orange-400" />
+                                <div className="w-2.5 h-2.5 border-b-2 border-l-2 border-indigo-400" />
+                                <div className="w-2.5 h-2.5 border-b-2 border-r-2 border-indigo-400" />
                               </div>
                             </div>
 
@@ -947,22 +947,22 @@ export const RepoGroundedStudio: React.FC = () => {
                             </div>
 
                             {/* Bottom HUD bar */}
-                            <div className="absolute bottom-1.5 inset-x-1.5 px-2.5 py-1 rounded bg-stone-950/85 text-white text-[10px] font-mono flex items-center justify-between border border-white/10">
+                            <div className="absolute bottom-1.5 inset-x-1.5 px-2.5 py-1 rounded bg-slate-950/85 text-white text-[10px] font-mono flex items-center justify-between border border-white/10">
                               <span>Framing: {Math.round(framingStability * 100)}%</span>
-                              <span className="text-orange-300 font-bold">Confidence: {Math.round(visualConfidenceScore)}%</span>
+                              <span className="text-indigo-300 font-bold">Confidence: {Math.round(visualConfidenceScore)}%</span>
                             </div>
                           </>
                         ) : (
                           <div className="text-center p-4">
-                            <Camera className="w-7 h-7 text-stone-500 mx-auto mb-1" />
-                            <p className="text-xs font-bold text-stone-300">Camera Off</p>
+                            <Camera className="w-7 h-7 text-slate-500 mx-auto mb-1" />
+                            <p className="text-xs font-bold text-slate-300">Camera Off</p>
                             <button
                               type="button"
                               onClick={() => {
                                 setVideoEnabled(true);
                                 startCamera();
                               }}
-                              className="mt-2 px-3 py-1 bg-orange-600 text-white rounded text-xs font-bold"
+                              className="mt-2 px-3 py-1 bg-indigo-600 text-white rounded text-xs font-bold"
                             >
                               Allow Camera
                             </button>
@@ -973,7 +973,7 @@ export const RepoGroundedStudio: React.FC = () => {
                       <div className="sm:col-span-7 space-y-2 text-xs text-slate-600">
                         <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                           <span className="font-semibold text-slate-800">Camera Eye Contact Rate:</span>
-                          <span className="font-mono font-bold text-orange-600">{Math.round(eyeContactRatio * 100)}%</span>
+                          <span className="font-mono font-bold text-indigo-600">{Math.round(eyeContactRatio * 100)}%</span>
                         </div>
                         <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                           <span className="font-semibold text-slate-800">Visual Composure Index:</span>
@@ -1140,15 +1140,15 @@ export const RepoGroundedStudio: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="p-4 rounded-2xl border border-orange-200 bg-orange-50/60">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-orange-700 block mb-1">
+                        <div className="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/60">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 block mb-1">
                             Video & Eye Contact (15%)
                           </span>
                           <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-extrabold text-orange-950 font-mono">
+                            <span className="text-3xl font-extrabold text-indigo-950 font-mono">
                               {Math.round(eyeContactRatio * 100)}%
                             </span>
-                            <span className="text-xs text-orange-700 font-bold">
+                            <span className="text-xs text-indigo-700 font-bold">
                               {eyeContactRatio >= 0.75 ? '✓ Composed' : '⚠️ Gaze Drift'}
                             </span>
                           </div>

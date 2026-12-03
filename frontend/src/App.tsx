@@ -12,6 +12,7 @@ import { EvaluationDashboardPage } from './pages/EvaluationDashboardPage';
 import { AdminPrivacyPage } from './pages/AdminPrivacyPage';
 import { MockInterviewStudioPage } from './pages/MockInterviewStudioPage';
 import { PortalLoginPage } from './pages/PortalLoginPage';
+import { LandingPage } from './pages/LandingPage';
 import { ExaminerDemoShowcase } from './pages/ExaminerDemoShowcase';
 import { MyInterviewsPage } from './pages/MyInterviewsPage';
 import { InterviewerStudioPage } from './pages/InterviewerStudioPage';
@@ -31,7 +32,7 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [activeRole, setActiveRole] = useState<UserRole>('candidate');
-  const [currentPage, setCurrentPage] = useState<string>('portal_login');
+  const [currentPage, setCurrentPage] = useState<string>('landing');
 
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -99,8 +100,8 @@ export const App: React.FC = () => {
           setCurrentPage('mock_practice');
         }
       } catch {
-        // User not logged in, show portal selection & dummy login gateway
-        setCurrentPage('portal_login');
+        // User not logged in, show product landing page first
+        setCurrentPage('landing');
       }
 
       // Check if URL has ?invite= parameter
@@ -275,24 +276,26 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900 flex flex-col font-sans selection:bg-orange-500 selection:text-white antialiased">
-      {/* Professional White Mode Navbar */}
-      <Navbar
-        currentPage={currentPage}
-        onNavigate={(p) => setCurrentPage(p)}
-        health={health}
-        hasActiveSession={Boolean(activeSession && activeSession.status === 'in_progress')}
-        hasActiveReport={Boolean(activeReport)}
-        activeRole={activeRole}
-        onSelectRole={handleRoleSelect}
-        reviewQueueCount={reviewQueueCount}
-        currentUser={currentUser}
-        onSwitchPortal={() => {
-          ApiService.logout();
-          setCurrentUser(null);
-          setCurrentPage('portal_login');
-        }}
-      />
+    <div className="min-h-screen text-slate-900 flex flex-col font-sans selection:bg-indigo-100 selection:text-indigo-900 antialiased">
+      {/* Hide workspace Navbar on the dedicated Landing Page */}
+      {currentPage !== 'landing' && (
+        <Navbar
+          currentPage={currentPage}
+          onNavigate={(p) => setCurrentPage(p)}
+          health={health}
+          hasActiveSession={Boolean(activeSession && activeSession.status === 'in_progress')}
+          hasActiveReport={Boolean(activeReport)}
+          activeRole={activeRole}
+          onSelectRole={handleRoleSelect}
+          reviewQueueCount={reviewQueueCount}
+          currentUser={currentUser}
+          onSwitchPortal={() => {
+            ApiService.logout();
+            setCurrentUser(null);
+            setCurrentPage('landing');
+          }}
+        />
+      )}
 
 
       {/* Global Error Banner */}
@@ -315,16 +318,16 @@ export const App: React.FC = () => {
       <main className="flex-1 pb-16">
         {isLoading && !activeSession ? (
           <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
-            <Loader2 className="w-8 h-8 text-orange-600 animate-spin" />
+            <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
             <p className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
               Connecting to PRISM Assessment Engine & Modality Pipeline...
             </p>
           </div>
         ) : (
           <>
-            {/* Gateway Portal & Dummy Login Page */}
-            {currentPage === 'portal_login' && (
-              <PortalLoginPage
+            {/* Product-Launch Landing Page */}
+            {(currentPage === 'landing' || currentPage === 'portal_login') && (
+              <LandingPage
                 onLoginSuccess={(user, role, targetTrack) => {
                   setCurrentUser(user);
                   setActiveRole(role);
@@ -335,6 +338,10 @@ export const App: React.FC = () => {
                       setSelectedTrackId('bug_fixing');
                     }
                     setCurrentPage('dashboard');
+                  } else if (role === 'reviewer') {
+                    setCurrentPage('reviewer');
+                  } else if (role === 'admin') {
+                    setCurrentPage('eval_dashboard');
                   } else {
                     if (targetTrack === 'sales') {
                       setInterviewerTrack('sales');
@@ -498,17 +505,17 @@ export const App: React.FC = () => {
         onUserChange={(u) => setCurrentUser(u)}
       />
 
-      {/* Professional Orange & White Mode Footer */}
-      <footer className="border-t border-stone-200 bg-white py-6 text-center text-xs text-stone-500 shadow-xs">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-14 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-stone-600 font-semibold">
-            <span className="font-extrabold text-stone-900">PRISM</span>
+      {/* Clean SaaS Footer */}
+      <footer className="border-t border-slate-200/80 bg-white/80 backdrop-blur-md py-6 text-center text-xs text-slate-500">
+        <div className="widescreen-container flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-slate-600 font-semibold">
+            <span className="font-extrabold text-slate-900">PRISM</span>
             <span>•</span>
-            <span>Multimodal Interview Assessment Platform</span>
+            <span>Multimodal Interview Intelligence Platform</span>
             <span>•</span>
-            <span className="text-orange-600 font-bold">PRD Compliant</span>
+            <span className="text-indigo-600 font-semibold">AIGP + Anti-Cheat Guard</span>
           </div>
-          <div className="text-[11px] text-stone-500 font-mono">
+          <div className="text-[11px] text-slate-500 font-mono">
             5-Head Deep Ensemble • Calibrated Uncertainty [ci_low, ci_high] • Privacy-by-Default (24h TTL)
           </div>
         </div>
