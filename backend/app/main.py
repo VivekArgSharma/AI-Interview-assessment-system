@@ -1,8 +1,25 @@
 import logging
 import os
+from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+# Load backend/.env (and optional root .env) without requiring external dependencies
+def _load_env_files():
+    backend_dir = Path(__file__).resolve().parent.parent
+    for env_path in [backend_dir / ".env", backend_dir.parent / ".env"]:
+        if env_path.exists():
+            for line in env_path.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                k, v = k.strip(), v.strip().strip('"').strip("'")
+                if k and (k not in os.environ or not os.environ[k]):
+                    os.environ[k] = v
+
+_load_env_files()
 
 from .api.routes import router as legacy_router
 from .api.auth import router as auth_router, users_router

@@ -11,17 +11,39 @@ actual resume claims, architecture choices, and failure boundaries.
 
 import json
 import logging
+import os
 import re
 import time
 import urllib.parse
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 import requests
 
 logger = logging.getLogger(__name__)
 
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 POLLINATIONS_API_URL = "https://text.pollinations.ai/"
 OLLAMA_API_URL = "http://127.0.0.1:11434/api/chat"
 OLLAMA_TAGS_URL = "http://127.0.0.1:11434/api/tags"
+
+
+def _get_env_var(key: str, default: str = "") -> str:
+    val = os.getenv(key, "").strip()
+    if val:
+        return val
+    # Fallback read from backend/.env if imported directly outside main.py
+    backend_env = Path(__file__).resolve().parent.parent.parent / ".env"
+    if backend_env.exists():
+        for line in backend_env.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            if k.strip() == key:
+                cleaned = v.strip().strip('"').strip("'")
+                if cleaned:
+                    return cleaned
+    return default
 
 # Compact and rigorous system prompt to ensure fast inference on both Pollinations and Ollama
 SYSTEM_PROMPT = """You are a Principal Systems Architect and Staff Technical Interviewer.
@@ -62,12 +84,30 @@ class LLMQuestionGenerator:
     ) -> Dict[str, Any]:
         """
         Orchestrates question generation across providers:
-        1. Try Pollinations.ai (Cloud LLM API)
-        2. Fallback to Local Ollama (qwen2.5:7b on http://127.0.0.1:11434)
-        3. Fallback to Dynamic Dynamic Heuristics
+        1. Try Groq Cloud API (if GROQ_API_KEY is set in backend/.env)
+        2. Fallback to Pollinations.ai (Zero-key Cloud LLM API)
+        3. Fallback to Local Ollama (qwen2.5:7b on http://127.0.0.1:11434)
+        4. Fallback to Dynamic Heuristics
         """
         t0 = time.time()
         logger.info(f"LLM question generation requested for {len(claims)} claims, {len(detected_skills)} skills")
+
+        # 0. Attempt Groq Cloud API (Priority 1 when GROQ_API_KEY is configured)
+        groq_key = _get_env_var("GROQ_API_KEY")
+        if groq_key:
+            try:
+                questions, provider = cls._call_groq(groq_key, detected_skills, claims, code_context, count)
+                if questions and len(questions) > 0:
+                    elapsed = int((time.time() - t0) * 1000)
+                    logger.info(f"Generated {len(questions)} questions via {provider} in {elapsed}ms")
+                    return {
+                        "provider": provider,
+                        "provider_tier": "primary_groq",
+                        "generation_time_ms": elapsed,
+                        "questions": cls._normalize_questions(questions, "groq_llm")
+                    }
+            except Exception as exc:
+                logger.warning(f"Groq API unavailable ({exc}). Falling back to Pollinations.ai...")
 
         # 1. Attempt Pollinations.ai
         try:
@@ -108,6 +148,56 @@ class LLMQuestionGenerator:
             "generation_time_ms": elapsed,
             "questions": cls._normalize_questions(fallback_questions, "heuristic_fallback")
         }
+
+    # ----------------- Provider 0: Groq Cloud API -----------------
+
+    @classmethod
+    def _call_groq(
+        cls,
+        api_key: str,
+        skills: List[str],
+        claims: List[str],
+        code_context: Optional[str],
+        count: int
+    ) -> tuple[List[Dict[str, Any]], str]:
+        model_name = _get_env_var("GROQ_MODEL", "llama-3.3-70b-versatile")
+        skills_str = ", ".join(skills[:8]) if skills else "Distributed Systems, Concurrency, Python/C++"
+        claims_str = " | ".join(claims[:4]) if claims else "Designed scalable API backend architecture"
+        code_snippet = (code_context[:600] if code_context else "None provided")
+
+        user_prompt = (
+            f"Candidate Resume Skills: {skills_str}\n"
+            f"Resume Claims: {claims_str}\n"
+            f"Code Context Snippet: {code_snippet}\n\n"
+            f"Generate {count} deep, non-generic architectural & failure-mode interview questions. "
+            f"Output strictly a JSON array."
+        )
+
+        resp = requests.post(
+            GROQ_API_URL,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": model_name,
+                "messages": [
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "temperature": 0.4,
+                "max_tokens": 1600,
+            },
+            timeout=10.0,
+        )
+        if resp.status_code != 200:
+            raise RuntimeError(f"Groq HTTP {resp.status_code}: {resp.text[:120]}")
+
+        content = resp.json()["choices"][0]["message"]["content"]
+        parsed = cls._parse_llm_json(content)
+        if not parsed:
+            raise RuntimeError("Groq output could not be parsed into valid JSON question list")
+        return parsed, f"groq ({model_name})"
 
     # ----------------- Provider 1: Pollinations.ai -----------------
 
@@ -624,6 +714,40 @@ class LLMQuestionGenerator:
             "STRICT RULE: Do NOT add new facts, do NOT invent concepts the speaker did not say, and preserve their exact meaning. "
             "Return ONLY the corrected text with no quotes or preamble."
         )
+
+        # Tier 0: Groq Cloud API (ultra-fast llama-3.1-8b-instant when GROQ_API_KEY is set)
+        groq_key = _get_env_var("GROQ_API_KEY")
+        if groq_key:
+            try:
+                fast_model = _get_env_var("GROQ_FAST_MODEL", "llama-3.1-8b-instant")
+                resp = requests.post(
+                    GROQ_API_URL,
+                    headers={
+                        "Authorization": f"Bearer {groq_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": fast_model,
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": cleaned_raw},
+                        ],
+                        "temperature": 0.1,
+                        "max_tokens": 350,
+                    },
+                    timeout=5.0,
+                )
+                if resp.status_code == 200:
+                    refined = resp.json()["choices"][0]["message"]["content"].strip().strip('"').strip()
+                    if len(refined) >= 5 and len(refined) <= len(cleaned_raw) * 2.2 + 40:
+                        return {
+                            "raw_transcript": cleaned_raw,
+                            "refined_transcript": refined,
+                            "was_refined": refined != cleaned_raw,
+                            "provider": f"groq ({fast_model})"
+                        }
+            except Exception:
+                pass
 
         # Tier 1: Pollinations.ai
         try:
