@@ -16,6 +16,7 @@ from ..services.text_encoder import TextEncoder
 from ..services.text_assessor import TextAssessor
 from ..services.audio_transcriber import AudioTranscriber
 from ..services.audio_feature_extractor import AudioFeatureExtractor
+from ..services.llm_question_generator import LLMQuestionGenerator
 from ..evaluation.evaluation_metrics import ModelEvaluator
 
 logger = logging.getLogger(__name__)
@@ -78,17 +79,22 @@ async def transcribe_audio(file: UploadFile = File(...)) -> AudioTranscriptionRe
 
     try:
         res = transcriber.transcribe(audio_bytes, filename=file.filename or "audio.wav")
-        transcript = res["transcript"]
+        raw_transcript = res["transcript"]
 
-        # Run feature extractor on the transcribed audio array
+        # Run acoustic feature extractor on the raw spoken transcript & audio
         analysis = extractor.analyze(
             audio_16k=res["audio_16k"],
             sample_rate=res["sample_rate"],
-            transcript=transcript
+            transcript=raw_transcript
         )
 
+        # Dual-Transcript Refinement: fix ASR mishearings & punctuation via LLM
+        refinement = LLMQuestionGenerator.refine_asr_transcript(raw_transcript)
+
         return AudioTranscriptionResponse(
-            transcript=transcript,
+            transcript=refinement["refined_transcript"],
+            raw_transcript=refinement["raw_transcript"],
+            was_refined=refinement["was_refined"],
             language=res["language"],
             duration_seconds=res["duration_seconds"],
             model_name=res["model_name"],

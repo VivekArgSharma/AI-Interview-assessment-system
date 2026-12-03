@@ -91,6 +91,8 @@ class AudioAnalysisResponse(BaseModel):
 
 class AudioTranscriptionResponse(BaseModel):
     transcript: str
+    raw_transcript: Optional[str] = None
+    was_refined: bool = False
     language: str
     duration_seconds: float
     model_name: str

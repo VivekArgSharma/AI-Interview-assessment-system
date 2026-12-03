@@ -37,6 +37,7 @@ from ..services.interview_session_manager import InterviewSessionManager
 from ..services.audio_transcriber import AudioTranscriber
 from ..services.audio_feature_extractor import AudioFeatureExtractor
 from ..services.audio_storage import AudioStorageService
+from ..services.llm_question_generator import LLMQuestionGenerator
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["interviews"])
@@ -323,7 +324,11 @@ async def submit_answer_audio(
     # Transcribe via Whisper
     trans_res = transcriber.transcribe(audio_bytes, filename=file.filename or "recording.wav")
     raw_transcript = trans_res["transcript"]
-    final_transcript = (edited_transcript or raw_transcript).strip()
+    if edited_transcript:
+        final_transcript = edited_transcript.strip()
+    else:
+        refinement = LLMQuestionGenerator.refine_asr_transcript(raw_transcript)
+        final_transcript = refinement["refined_transcript"].strip()
 
     if len(final_transcript) < 5:
         raise HTTPException(
@@ -331,11 +336,11 @@ async def submit_answer_audio(
             detail=f"Recognized speech ('{final_transcript}') was too short. Please speak clearly or retry."
         )
 
-    # Extract audio metrics
+    # Extract audio metrics against raw spoken transcript to preserve filler/cadence fidelity
     analysis = extractor.analyze(
         audio_16k=trans_res["audio_16k"],
         sample_rate=trans_res["sample_rate"],
-        transcript=final_transcript
+        transcript=raw_transcript or final_transcript
     )
 
     # Save uploaded audio file locally

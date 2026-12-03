@@ -84,6 +84,8 @@ export interface AudioAnalysisResponse {
 
 export interface AudioTranscriptionResponse {
   transcript: string;
+  raw_transcript?: string;
+  was_refined?: boolean;
   language: string;
   duration_seconds: number;
   model_name: string;

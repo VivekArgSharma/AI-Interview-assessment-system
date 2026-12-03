@@ -65,6 +65,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
   const [recordDuration, setRecordDuration] = useState<number>(0);
   const [recordedAudioBlob, setRecordedAudioBlob] = useState<Blob | null>(null);
   const [transcript, setTranscript] = useState<string>('');
+  const [wasAsrRefined, setWasAsrRefined] = useState<boolean>(false);
   const [isEditingTranscript, setIsEditingTranscript] = useState<boolean>(false);
   const [isTranscribing, setIsTranscribing] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -419,6 +420,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
     try {
       const res = await ApiService.transcribeAudio(blob);
       const whisperText = (res.transcript || '').trim();
+      setWasAsrRefined(Boolean(res.was_refined));
       setTranscript((prev) => {
         if (!prev.trim() || (whisperText.length > 5 && whisperText.length >= prev.length * 0.7)) {
           return whisperText || prev;

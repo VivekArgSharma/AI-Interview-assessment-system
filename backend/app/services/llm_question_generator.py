@@ -598,3 +598,113 @@ class LLMQuestionGenerator:
                     f"the root problem?"
                 )
             ]
+
+    @classmethod
+    def refine_asr_transcript(cls, raw_text: str) -> Dict[str, Any]:
+        """
+        Dual-Transcript ASR Refinement:
+        Fixes Whisper speech-to-text mishearings (e.g. 'item potency' -> 'idempotency',
+        'redis set next' -> 'Redis SETNX'), punctuation, and fragmented sentence boundaries
+        WITHOUT adding new technical claims or changing the candidate's meaning.
+        Preserves raw_text separately for anti-cheat cadence & filler-word telemetry.
+        """
+        cleaned_raw = (raw_text or "").strip()
+        if len(cleaned_raw) < 8:
+            return {
+                "raw_transcript": cleaned_raw,
+                "refined_transcript": cleaned_raw,
+                "was_refined": False,
+                "provider": "passthrough"
+            }
+
+        system_prompt = (
+            "You are a verbatim ASR (Speech-to-Text) post-processor for technical and sales interviews. "
+            "Fix speech recognition typos (e.g., 'item potency' -> 'idempotency', 'redis set next' -> 'Redis SETNX', "
+            "'dead lock' -> 'deadlock', 'sequel' -> 'SQL'), punctuation, and capitalization so the sentence reads cleanly. "
+            "STRICT RULE: Do NOT add new facts, do NOT invent concepts the speaker did not say, and preserve their exact meaning. "
+            "Return ONLY the corrected text with no quotes or preamble."
+        )
+
+        # Tier 1: Pollinations.ai
+        try:
+            payload = {
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": cleaned_raw}
+                ],
+                "model": "openai-fast",
+                "seed": 42
+            }
+            resp = requests.post(
+                POLLINATIONS_API_URL,
+                json=payload,
+                timeout=4.5,
+                headers={"User-Agent": "AI-Interview-Systems/1.0", "Content-Type": "application/json"}
+            )
+            if resp.status_code == 200 and resp.text.strip():
+                refined = resp.text.strip().strip('"').strip()
+                if len(refined) >= 5 and len(refined) <= len(cleaned_raw) * 2.2 + 40:
+                    return {
+                        "raw_transcript": cleaned_raw,
+                        "refined_transcript": refined,
+                        "was_refined": refined != cleaned_raw,
+                        "provider": "pollinations.ai"
+                    }
+        except Exception:
+            pass
+
+        # Tier 2: Local Ollama
+        try:
+            model_name = cls._get_best_ollama_model()
+            resp = requests.post(
+                OLLAMA_API_URL,
+                json={
+                    "model": model_name,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": cleaned_raw}
+                    ],
+                    "stream": False,
+                    "options": {"temperature": 0.1, "num_predict": 300}
+                },
+                timeout=6.0
+            )
+            if resp.status_code == 200:
+                refined = resp.json().get("message", {}).get("content", "").strip().strip('"').strip()
+                if len(refined) >= 5 and len(refined) <= len(cleaned_raw) * 2.2 + 40:
+                    return {
+                        "raw_transcript": cleaned_raw,
+                        "refined_transcript": refined,
+                        "was_refined": refined != cleaned_raw,
+                        "provider": f"ollama:{model_name}"
+                    }
+        except Exception:
+            pass
+
+        # Tier 3: Deterministic ASR Technical-Term & Punctuation Cleanup Fallback
+        replacements = [
+            (r"\bitem\s+potency\b", "idempotency"),
+            (r"\beye\s+them\s+potency\b", "idempotency"),
+            (r"\bredis\s+set\s+next\b", "Redis SETNX"),
+            (r"\bset\s+nx\b", "SETNX"),
+            (r"\bdead\s+lock\b", "deadlock"),
+            (r"\bback\s+pressure\b", "backpressure"),
+            (r"\bsingle\s+flight\b", "singleflight"),
+            (r"\bmy\s+sequel\b", "MySQL"),
+            (r"\bpost\s+gress\b", "PostgreSQL"),
+            (r"\bc\s+plus\s+plus\b", "C++"),
+        ]
+        refined = cleaned_raw
+        for pat, rep in replacements:
+            refined = re.sub(pat, rep, refined, flags=re.IGNORECASE)
+        if refined and refined[0].islower():
+            refined = refined[0].upper() + refined[1:]
+        if refined and refined[-1] not in ".!?":
+            refined += "."
+
+        return {
+            "raw_transcript": cleaned_raw,
+            "refined_transcript": refined,
+            "was_refined": refined != cleaned_raw,
+            "provider": "heuristic_asr_cleanup"
+        }
