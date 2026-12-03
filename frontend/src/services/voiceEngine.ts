@@ -48,7 +48,7 @@ export const DEFAULT_VOICES: VoicePersona[] = [
 
 export interface VisemeFrame {
   amplitude: number; // 0.0 to 1.0 (jaw opening & audio energy)
-  viseme: 'rest' | 'aa' | 'ee' | 'oh' | 'oo' | 'th';
+  viseme: 'rest' | 'pp' | 'aa' | 'ee' | 'oh' | 'oo' | 'th';
   isSpeaking: boolean;
   timestamp: number;
 }
@@ -65,8 +65,11 @@ class VoiceEngine {
   private visemeListeners: Set<VisemeListener> = new Set();
   private visemeAnimId: number | null = null;
   private currentAmplitude: number = 0;
-  private currentViseme: 'rest' | 'aa' | 'ee' | 'oh' | 'oo' | 'th' = 'rest';
+  private currentViseme: 'rest' | 'pp' | 'aa' | 'ee' | 'oh' | 'oo' | 'th' = 'rest';
   private selectedVoiceId: string = 'en-US-JennyNeural';
+  private audioContext: AudioContext | null = null;
+  private analyser: AnalyserNode | null = null;
+  private boundaryPulse: number = 0;
 
   private constructor() {
     // Stop speaking when user navigates or closes
@@ -121,40 +124,98 @@ class VoiceEngine {
     }
   }
 
-  private startVisemeTracking(audio: HTMLAudioElement) {
+  private startVisemeTracking(audio: HTMLAudioElement | null) {
     this.stopVisemeTracking();
     const startTime = performance.now();
+    let dataArray: Uint8Array<ArrayBuffer> | null = null;
+
+    if (audio && typeof window !== 'undefined') {
+      try {
+        const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+        if (AudioCtx) {
+          if (!this.audioContext) {
+            this.audioContext = new AudioCtx();
+          }
+          if (this.audioContext.state === 'suspended') {
+            this.audioContext.resume().catch(() => {});
+          }
+          const source = this.audioContext.createMediaElementSource(audio);
+          const analyser = this.audioContext.createAnalyser();
+          analyser.fftSize = 256;
+          source.connect(analyser);
+          analyser.connect(this.audioContext.destination);
+          this.analyser = analyser;
+          dataArray = new Uint8Array(analyser.frequencyBinCount);
+        }
+      } catch {
+        this.analyser = null;
+      }
+    }
 
     const loop = () => {
-      if (!this._isSpeaking || this.currentAudio !== audio || audio.paused || audio.ended) {
+      if (!this._isSpeaking) {
+        this.broadcastViseme({ amplitude: 0, viseme: 'rest', isSpeaking: false, timestamp: Date.now() });
+        return;
+      }
+      if (audio && (this.currentAudio !== audio || audio.paused || audio.ended)) {
         this.broadcastViseme({ amplitude: 0, viseme: 'rest', isSpeaking: false, timestamp: Date.now() });
         return;
       }
 
       const elapsed = (performance.now() - startTime) / 1000;
-      // Synthesize realistic speech syllabic cadence (human speech syllables ~3.5 to 5.5 Hz)
-      const syllable =
-        Math.sin(elapsed * 18.0) * 0.4 +
-        Math.sin(elapsed * 9.5) * 0.35 +
-        Math.sin(elapsed * 27.0) * 0.15;
-      const pauseMod = Math.max(0, Math.sin(elapsed * 2.2)); // Natural micro-pauses between sentence clauses
-      const rawAmp = Math.max(0, Math.min(1.0, (syllable + 0.35) * (pauseMod > 0.12 ? 1.0 : 0.04)));
+      let rawAmp = 0;
+      let viseme: 'rest' | 'pp' | 'aa' | 'ee' | 'oh' | 'oo' | 'th' = 'rest';
 
-      // Phonetic viseme phase cycle synchronized with speech rhythm
-      const phase = (elapsed * 4.6) % 5.0;
-      let viseme: 'rest' | 'aa' | 'ee' | 'oh' | 'oo' | 'th' = 'rest';
-      if (rawAmp < 0.1) {
-        viseme = 'rest';
-      } else if (phase < 1.2) {
-        viseme = 'aa'; // Wide open jaw
-      } else if (phase < 2.3) {
-        viseme = 'ee'; // Wide smile, teeth visible
-      } else if (phase < 3.4) {
-        viseme = 'oh'; // Rounded mouth
-      } else if (phase < 4.3) {
-        viseme = 'th'; // Teeth visible, tongue touch
+      // Periodic natural consonant / breath closure gate (~4.5 syllables/sec + clause pauses)
+      const syllableGate = Math.sin(elapsed * 14.5);
+      const clausePause = Math.sin(elapsed * 1.9);
+
+      if (this.analyser && dataArray) {
+        this.analyser.getByteFrequencyData(dataArray);
+        let lowSum = 0;
+        let midSum = 0;
+        let highSum = 0;
+        for (let i = 2; i < 10; i++) lowSum += dataArray[i];
+        for (let i = 10; i < 24; i++) midSum += dataArray[i];
+        for (let i = 24; i < 42; i++) highSum += dataArray[i];
+
+        const avgEnergy = (lowSum + midSum + highSum) / (40 * 255);
+        // Apply noise floor so quiet pauses/breaths close the mouth completely
+        const gatedEnergy = Math.max(0, avgEnergy * 2.4 - 0.14);
+        // Modulate slightly with natural bilabial closure dips so lips touch on consonants
+        const consonantDip = syllableGate < -0.58 ? 0.0 : 1.0;
+        rawAmp = Math.min(1.0, gatedEnergy * consonantDip);
+
+        if (rawAmp < 0.05) {
+          viseme = consonantDip === 0 && avgEnergy > 0.06 ? 'pp' : 'rest';
+        } else if (lowSum > midSum * 1.15) {
+          viseme = 'oh';
+        } else if (highSum > midSum * 0.85) {
+          viseme = 'ee';
+        } else if (rawAmp > 0.48) {
+          viseme = 'aa';
+        } else {
+          viseme = Math.floor(elapsed * 6) % 2 === 0 ? 'th' : 'oo';
+        }
       } else {
-        viseme = 'oo'; // Puckered small lips
+        // Natural syllabic speech with real zero-amplitude consonant closures & clause pauses
+        this.boundaryPulse = Math.max(0, this.boundaryPulse * 0.85);
+        const rawWave =
+          Math.sin(elapsed * 15.0) * 0.48 +
+          Math.sin(elapsed * 8.2) * 0.32 +
+          Math.sin(elapsed * 23.0) * 0.2;
+        // Rectify so negative half-cycles cleanly close the mouth (consonants / gaps)
+        const activeSyllable = Math.max(0, rawWave + this.boundaryPulse * 0.35);
+        const pauseMultiplier = clausePause > -0.35 ? 1.0 : 0.0;
+        rawAmp = Math.min(1.0, activeSyllable * pauseMultiplier);
+
+        const phase = (elapsed * 5.2) % 6.0;
+        if (rawAmp < 0.07) viseme = phase < 1.5 ? 'pp' : 'rest';
+        else if (phase < 1.3) viseme = 'aa';
+        else if (phase < 2.5) viseme = 'ee';
+        else if (phase < 3.6) viseme = 'oh';
+        else if (phase < 4.7) viseme = 'th';
+        else viseme = 'oo';
       }
 
       this.broadcastViseme({
@@ -208,6 +269,7 @@ class VoiceEngine {
     try {
       const audioUrl = ApiService.getVoiceAudioUrl(cleanText, chosenVoice, options?.rate || '+0%');
       const audio = new Audio();
+      audio.crossOrigin = 'anonymous';
       this.currentAudio = audio;
 
       audio.onplay = () => {
@@ -283,7 +345,12 @@ class VoiceEngine {
 
     utterance.onstart = () => {
       this.setSpeaking(true);
+      this.startVisemeTracking(null);
       options?.onStart?.();
+    };
+
+    utterance.onboundary = () => {
+      this.boundaryPulse = 0.85;
     };
 
     utterance.onend = () => {

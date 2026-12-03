@@ -42,6 +42,7 @@ import { ApiService } from '../services/api';
 import { convertBlobToWav, getStudioMicrophoneStream } from '../utils/audio';
 import { voiceEngine, DEFAULT_VOICES } from '../services/voiceEngine';
 import { AudioVisualizer } from './AudioVisualizer';
+import { TalkingHeadAvatar } from './TalkingHeadAvatar';
 
 interface LiveInterviewRoomProps {
   session: InterviewSessionData;
@@ -380,14 +381,17 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
     });
   };
 
-  // Update state whenever current question changes
+  // Update state whenever current question changes — wait 1s then automatically speak
   useEffect(() => {
+    let autoSpeakTimer: ReturnType<typeof setTimeout> | null = null;
     if (currentQuestion && currentQuestion.id) {
-      if (speakingQuestionIdRef.current !== currentQuestion.id) {
-        speakingQuestionIdRef.current = currentQuestion.id;
-        if (currentQuestion.question_text) {
-          speakQuestionText(currentQuestion.question_text);
-        }
+      if (speakingQuestionIdRef.current !== currentQuestion.id && currentQuestion.question_text) {
+        const qId = currentQuestion.id;
+        const qText = currentQuestion.question_text;
+        autoSpeakTimer = setTimeout(() => {
+          speakingQuestionIdRef.current = qId;
+          speakQuestionText(qText);
+        }, 1000);
       }
       const isCoding = Boolean(
         currentQuestion.coding_metadata?.is_coding ||
@@ -405,6 +409,9 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
       setCppExecutionResult(null);
       setSelectedTestCaseIdx(0);
     }
+    return () => {
+      if (autoSpeakTimer) clearTimeout(autoSpeakTimer);
+    };
   }, [currentQuestion?.id]);
 
   const transcribeRecordedAudio = async (blob: Blob) => {
@@ -906,19 +913,25 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
               </div>
             )}
 
-            {/* Top-Right PiP AI Interviewer Card (Reference Image Style) */}
-            <div className="absolute top-4 right-4 w-36 sm:w-48 aspect-video rounded-xl overflow-hidden border-2 border-white/85 shadow-xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 flex flex-col justify-between p-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-semibold text-indigo-100/90 px-1.5 py-0.5 rounded-md bg-black/20">
+            {/* Top-Right PiP 3D WebGL TalkingHead AI Interviewer Card */}
+            <div className="absolute top-4 right-4 w-44 sm:w-56 aspect-video rounded-xl overflow-hidden border-2 border-white/85 shadow-xl bg-gradient-to-br from-indigo-950 via-slate-900 to-violet-950">
+              <TalkingHeadAvatar
+                isSpeaking={isSpeakingQuestion}
+                isListening={isRecording}
+              />
+
+              <div className="absolute top-2 inset-x-2 flex items-center justify-between pointer-events-none">
+                <span className="text-[10px] font-semibold text-indigo-100/95 px-2 py-0.5 rounded-full bg-slate-900/55 backdrop-blur-md border border-white/10">
                   {isSpeakingQuestion ? 'Speaking...' : isRecording ? 'Listening' : 'Ready'}
                 </span>
                 <div className={`w-6 h-6 rounded-full bg-white/95 flex items-center justify-center text-indigo-600 shadow-xs ${isSpeakingQuestion ? 'animate-pulse' : ''}`}>
                   <Volume2 className="w-3.5 h-3.5" />
                 </div>
               </div>
-              <div className="px-2 py-0.5 rounded-full bg-slate-900/55 backdrop-blur-md text-white text-[10px] font-medium flex items-center gap-1.5 w-fit">
-                <span className="w-3.5 h-3.5 rounded-full bg-violet-400 flex items-center justify-center text-[8px] font-bold">AI</span>
-                <span>PRISM Interviewer</span>
+
+              <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-slate-900/55 backdrop-blur-md text-white text-[10px] font-medium flex items-center gap-1.5 pointer-events-none border border-white/10">
+                <span className="w-3.5 h-3.5 rounded-full bg-indigo-500 flex items-center justify-center text-[8px] font-bold">AI</span>
+                <span>PRISM 3D</span>
               </div>
             </div>
 
