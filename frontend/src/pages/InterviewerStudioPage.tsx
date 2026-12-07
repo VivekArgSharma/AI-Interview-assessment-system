@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { parseUtcDate } from '../utils/date';
 import {
   Briefcase,
   Code2,
@@ -1523,7 +1524,7 @@ Key responsibilities:
                   >
                     <div>
                       <h4 className="text-sm font-bold text-neutral-900">{sub.candidate_name}</h4>
-                      <p className="text-xs text-neutral-500">{sub.candidate_email} • {new Date(sub.completed_at).toLocaleDateString()}</p>
+                      <p className="text-xs text-neutral-500">{sub.candidate_email} • {parseUtcDate(sub.completed_at)?.toLocaleDateString() || 'Recent'}</p>
                       <p className="text-xs text-neutral-600 mt-1 italic max-w-md">{sub.summary}</p>
                     </div>
 

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ApiService } from '../services/api';
 import { AuditLogItem } from '../types';
+import { parseUtcDate } from '../utils/date';
 
 export const AdminPrivacyPage: React.FC = () => {
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
@@ -191,7 +192,7 @@ export const AdminPrivacyPage: React.FC = () => {
               {auditLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-neutral-50/60 font-mono text-[11px]">
                   <td className="py-3 px-4 text-neutral-500 whitespace-nowrap">
-                    {new Date(log.created_at).toLocaleString()}
+                    {parseUtcDate(log.created_at)?.toLocaleString() || '—'}
                   </td>
                   <td className="py-3 px-4 font-semibold text-neutral-900">{log.actor}</td>
                   <td className="py-3 px-4">

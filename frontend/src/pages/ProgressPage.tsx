@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { parseUtcDate } from '../utils/date';
 import {
   TrendingUp,
   Award,
@@ -335,7 +336,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({
                 {history.map((s) => (
                   <tr key={s.id} className="hover:bg-neutral-100/30 transition-colors">
                     <td className="py-3.5 px-4 font-mono text-[11px] text-neutral-500">
-                      {s.started_at ? new Date(s.started_at).toLocaleDateString() : 'Recent'}
+                      {parseUtcDate(s.started_at)?.toLocaleDateString() || 'Recent'}
                     </td>
                     <td className="py-3.5 px-4 font-bold text-neutral-900">{s.track_name}</td>
                     <td className="py-3.5 px-4 capitalize text-neutral-600">{s.difficulty}</td>

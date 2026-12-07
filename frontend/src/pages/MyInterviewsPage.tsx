@@ -15,6 +15,7 @@ import {
 import { SessionHistoryItem } from '../types';
 import { ApiService } from '../services/api';
 import { MultimodalReplayTimeline } from '../components/MultimodalReplayTimeline';
+import { parseUtcDate } from '../utils/date';
 
 interface MyInterviewsPageProps {
   onStartNewPractice: () => void;
@@ -29,6 +30,7 @@ export const MyInterviewsPage: React.FC<MyInterviewsPageProps> = ({
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedReplayReport, setSelectedReplayReport] = useState<any | null>(null);
   const [loadingReplayId, setLoadingReplayId] = useState<string | null>(null);
+  const [replayError, setReplayError] = useState<string | null>(null);
 
   useEffect(() => {
     loadSessions();
@@ -48,22 +50,13 @@ export const MyInterviewsPage: React.FC<MyInterviewsPageProps> = ({
 
   const handleOpenReplay = async (sessionId: string) => {
     setLoadingReplayId(sessionId);
+    setReplayError(null);
     try {
       const rep = await ApiService.getSessionReport(sessionId);
       setSelectedReplayReport(rep);
-    } catch (e) {
+    } catch (e: any) {
       console.error('Failed to load session report for replay:', e);
-      // Fallback preview
-      setSelectedReplayReport({
-        session_id: sessionId,
-        track_name: 'Practice Session',
-        overall_score: 4.2,
-        duration_minutes: 15,
-        qa_history: [],
-        delivery_summary: { average_wpm: 138, total_filler_words: 2 },
-        video_summary: { eye_contact_percentage: 86.4, looking_away_count: 2 },
-        criteria_breakdown: []
-      });
+      setReplayError(e?.message || 'Could not load replay report for this session yet.');
     } finally {
       setLoadingReplayId(null);
     }
@@ -115,6 +108,15 @@ export const MyInterviewsPage: React.FC<MyInterviewsPageProps> = ({
           </div>
         </div>
 
+        {replayError && (
+          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xs text-xs text-rose-800 flex items-center justify-between">
+            <span>{replayError}</span>
+            <button onClick={() => setReplayError(null)} className="text-rose-600 hover:text-rose-900 font-bold ml-4">
+              Dismiss
+            </button>
+          </div>
+        )}
+
         {isLoading ? (
           <div className="p-16 text-center text-neutral-500 bg-white border border-neutral-200 rounded-xs">
             <Loader2 className="w-8 h-8 text-neutral-900 animate-spin mx-auto mb-3" />
@@ -141,13 +143,6 @@ export const MyInterviewsPage: React.FC<MyInterviewsPageProps> = ({
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {history.map((s, idx) => {
-              const parseUtcDate = (iso?: string | null): Date | null => {
-                if (!iso) return null;
-                const hasTz = /([zZ]|[+-]\d{2}:?\d{2})$/.test(iso);
-                const d = new Date(hasTz ? iso : `${iso}Z`);
-                return Number.isNaN(d.getTime()) ? null : d;
-              };
-
               const startDate = parseUtcDate(s.started_at);
               const endDate = parseUtcDate(s.completed_at);
 

@@ -1060,15 +1060,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                   </p>
                 </div>
                 <button
-                  onClick={() => {
-                    setVideoEnabled(true);
-                    navigator.mediaDevices?.getUserMedia({ video: { width: 640, height: 480 } })
-                      .then((stream) => {
-                        setVideoStream(stream);
-                        if (videoRef.current) videoRef.current.srcObject = stream;
-                      })
-                      .catch(() => {});
-                  }}
+                  onClick={() => setVideoEnabled(true)}
                   className="px-4 py-2 rounded-xs bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-semibold transition-colors"
                 >
                   Enable Camera & Eye Tracking
