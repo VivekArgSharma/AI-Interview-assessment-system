@@ -1,5 +1,6 @@
 import logging
 import json
+from pathlib import Path
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File, Form, Query
 from fastapi.responses import FileResponse, Response
@@ -122,11 +123,16 @@ def get_interview_history(
     results = []
     for s in sessions:
         score = s.report.content_score if s.report else None
+        display_track_name = (
+            "PRISM Guide Demo Showcase"
+            if s.mode == "demo_showcase"
+            else (s.track.name if s.track else "Interview")
+        )
         results.append(
             SessionHistoryItem(
                 id=s.id,
                 track_id=s.track_id,
-                track_name=s.track.name if s.track else "Interview",
+                track_name=display_track_name,
                 difficulty=s.difficulty,
                 status=s.status,
                 content_score=score,
@@ -321,10 +327,29 @@ async def submit_answer_audio(
     transcriber = AudioTranscriber.get_instance()
     extractor = AudioFeatureExtractor()
 
-    # Transcribe via Whisper
-    trans_res = transcriber.transcribe(audio_bytes, filename=file.filename or "recording.wav")
-    raw_transcript = trans_res["transcript"]
-    if edited_transcript:
+    raw_transcript = ""
+    audio_duration_sec = 5.0
+    analysis_dict = None
+
+    try:
+        trans_res = transcriber.transcribe(audio_bytes, filename=file.filename or "recording.wav")
+        raw_transcript = trans_res.get("transcript", "")
+        audio_duration_sec = float(trans_res.get("duration_seconds", 5.0))
+        analysis = extractor.analyze(
+            audio_16k=trans_res["audio_16k"],
+            sample_rate=trans_res["sample_rate"],
+            transcript=raw_transcript or (edited_transcript or "")
+        )
+        analysis_dict = analysis.model_dump()
+    except Exception as audio_err:
+        logger.warning(f"Audio transcribe/extract fallback in submit_answer_audio: {audio_err}")
+        if not edited_transcript or len(edited_transcript.strip()) < 5:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Could not decode spoken audio ({str(audio_err)[:120]}). Please retry or edit text."
+            )
+
+    if edited_transcript and len(edited_transcript.strip()) >= 5:
         final_transcript = edited_transcript.strip()
     else:
         refinement = LLMQuestionGenerator.refine_asr_transcript(raw_transcript)
@@ -336,15 +361,12 @@ async def submit_answer_audio(
             detail=f"Recognized speech ('{final_transcript}') was too short. Please speak clearly or retry."
         )
 
-    # Extract audio metrics against raw spoken transcript to preserve filler/cadence fidelity
-    analysis = extractor.analyze(
-        audio_16k=trans_res["audio_16k"],
-        sample_rate=trans_res["sample_rate"],
-        transcript=raw_transcript or final_transcript
-    )
-
-    # Save uploaded audio file locally
-    storage_key = AudioStorageService.save_audio(f"ans_{session_id[:8]}_{question_id[:8]}", audio_bytes)
+    # Save uploaded audio file locally (non-fatal if storage fails)
+    try:
+        storage_key = AudioStorageService.save_audio(f"ans_{session_id[:8]}_{question_id[:8]}", audio_bytes)
+    except Exception as st_err:
+        logger.warning(f"Audio save skipped: {st_err}")
+        storage_key = None
 
     # Parse optional video metrics
     v_dict = None
@@ -354,18 +376,24 @@ async def submit_answer_audio(
         except Exception:
             pass
 
-    result = manager.submit_answer(
-        db=db,
-        session_id=session_id,
-        user=user,
-        question_id=question_id,
-        transcript=final_transcript,
-        audio_analysis=analysis.model_dump(),
-        audio_duration_seconds=trans_res["duration_seconds"],
-        audio_storage_key=storage_key,
-        is_edited=bool(edited_transcript),
-        video_metrics=v_dict
-    )
+    try:
+        result = manager.submit_answer(
+            db=db,
+            session_id=session_id,
+            user=user,
+            question_id=question_id,
+            transcript=final_transcript,
+            audio_analysis=analysis_dict,
+            audio_duration_seconds=audio_duration_sec,
+            audio_storage_key=storage_key,
+            is_edited=bool(edited_transcript),
+            video_metrics=v_dict
+        )
+    except HTTPException:
+        raise
+    except Exception as mgr_err:
+        logger.error(f"submit_answer failed: {mgr_err}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Answer evaluation failed: {str(mgr_err)}")
 
     return AnswerResponse(
         answer_id=result["answer_id"],
@@ -507,10 +535,19 @@ def get_session_report(
         for r in session.recommendations
     ]
 
+    video_path = Path("storage") / "video" / f"{session.id}.webm"
+    video_url = f"/api/v1/interviews/{session.id}/video" if video_path.exists() else None
+    gaze_timeline = (session.configuration or {}).get("gaze_timeline", [])
+    report_track_name = (
+        "PRISM Guide Demo Showcase"
+        if session.mode == "demo_showcase"
+        else (session.track.name if session.track else "Interview")
+    )
+
     return SessionReportResponse(
         session_id=session.id,
         track_id=session.track_id,
-        track_name=session.track.name if session.track else "Interview",
+        track_name=report_track_name,
         difficulty=session.difficulty,
         duration_minutes=session.duration_minutes,
         started_at=session.started_at,
@@ -525,10 +562,53 @@ def get_session_report(
         improvement_areas=report.improvement_areas or [],
         criteria_breakdown=criteria_breakdown,
         qa_history=qa_history,
-        recommendations=recommendations
+        recommendations=recommendations,
+        video_url=video_url,
+        gaze_timeline=gaze_timeline,
+        score_configuration=score_config
     )
 
-# ----------------- Video Telemetry Endpoint -----------------
+# ----------------- Video Recording & Telemetry Endpoints -----------------
+
+@router.post("/interviews/{session_id}/video")
+async def upload_session_video(
+    session_id: str,
+    file: UploadFile = File(...),
+    gaze_timeline: Optional[str] = Form(None),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    session = manager._get_session_with_ownership(db, session_id, user)
+    video_dir = Path("storage") / "video"
+    video_dir.mkdir(parents=True, exist_ok=True)
+    video_path = video_dir / f"{session.id}.webm"
+
+    video_bytes = await file.read()
+    if video_bytes:
+        video_path.write_bytes(video_bytes)
+
+    if gaze_timeline:
+        try:
+            parsed_gaze = json.loads(gaze_timeline)
+            cfg = dict(session.configuration or {})
+            cfg["gaze_timeline"] = parsed_gaze
+            session.configuration = cfg
+            db.commit()
+        except Exception:
+            pass
+
+    return {
+        "status": "uploaded",
+        "video_url": f"/api/v1/interviews/{session.id}/video",
+        "size_bytes": len(video_bytes)
+    }
+
+@router.get("/interviews/{session_id}/video")
+def get_session_video(session_id: str):
+    video_path = Path("storage") / "video" / f"{session_id}.webm"
+    if not video_path.exists():
+        raise HTTPException(status_code=404, detail="Recorded video not found for this session.")
+    return FileResponse(path=str(video_path), media_type="video/webm", content_disposition_type="inline")
 
 @router.post("/interviews/{session_id}/video-telemetry")
 def record_video_telemetry(

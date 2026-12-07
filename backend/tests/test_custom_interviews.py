@@ -65,3 +65,34 @@ def test_start_custom_interview_by_invite():
     assert data["total_stages"] >= 3
     assert "current_question" in data
     assert data["current_question"]["question_text"] is not None
+
+def test_demo_showcase_end_to_end():
+    """Verify 1-question Guide Demo Showcase can start, submit answer, end session, and generate a report."""
+    start_res = client.post("/api/v1/custom-interviews/start-demo")
+    assert start_res.status_code == 200
+    session = start_res.json()
+    session_id = session["id"]
+    question_id = session["current_question"]["id"]
+    assert session["total_stages"] == 1
+
+    ans_res = client.post(
+        f"/api/v1/interviews/{session_id}/answers",
+        json={
+            "question_id": question_id,
+            "transcript": "Hello, I am demonstrating the AI interview platform to my project guide today.",
+            "is_edited": False,
+        },
+    )
+    assert ans_res.status_code == 200
+    assert ans_res.json()["next_action"] == "completed"
+
+    end_res = client.post(f"/api/v1/interviews/{session_id}/end")
+    assert end_res.status_code == 200
+    assert "report_id" in end_res.json()
+
+    rep_res = client.get(f"/api/v1/interviews/{session_id}/report")
+    assert rep_res.status_code == 200
+    rep = rep_res.json()
+    assert rep["session_id"] == session_id
+    assert len(rep["qa_history"]) == 1
+    assert "demonstrating the AI interview platform" in rep["qa_history"][0]["transcript"]

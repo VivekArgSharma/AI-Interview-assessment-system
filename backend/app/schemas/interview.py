@@ -157,6 +157,9 @@ class SessionReportResponse(BaseModel):
     criteria_breakdown: List[Dict[str, Any]] = []
     qa_history: List[Dict[str, Any]] = []
     recommendations: List[Dict[str, Any]] = []
+    video_url: Optional[str] = None
+    gaze_timeline: List[Dict[str, Any]] = []
+    score_configuration: Optional[Dict[str, Any]] = None
 
 # ----------------- Progress & History -----------------
 

@@ -159,19 +159,19 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
   return (
     <div className="max-w-4xl mx-auto py-4 space-y-5">
       {/* Session Progress Header */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
+      <div className="bg-white border border-neutral-200 rounded-xs p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs uppercase font-mono font-bold tracking-wider text-slate-700">
+              <span className="text-xs uppercase font-mono font-bold tracking-wider text-neutral-700">
                 {session.roleName || session.track_name || 'Interview'} Track
               </span>
-              <span className="text-slate-400">&bull;</span>
-              <span className="text-xs text-slate-500 font-mono">
+              <span className="text-neutral-400">&bull;</span>
+              <span className="text-xs text-neutral-500 font-mono">
                 Question {currentIndex + 1} of {records.length || 1}
               </span>
             </div>
-            <h2 className="text-xl font-bold text-slate-900 mt-1">Interview Workspace</h2>
+            <h2 className="text-xl font-bold text-neutral-900 mt-1">Interview Workspace</h2>
           </div>
 
           {/* Navigation Pills - Square */}
@@ -183,12 +183,12 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
                 <button
                   key={rec.question?.id || idx}
                   onClick={() => onNavigateQuestion(idx)}
-                  className={`w-8 h-8 rounded-xl flex items-center justify-center font-mono text-xs font-semibold cursor-pointer transition-colors ${
+                  className={`w-8 h-8 rounded-xs flex items-center justify-center font-mono text-xs font-semibold cursor-pointer transition-colors ${
                     isCurrent
-                      ? 'bg-slate-900 text-white border border-slate-900 shadow-xs'
+                      ? 'bg-neutral-900 text-white border border-neutral-900 shadow-xs'
                       : hasAssessed
                       ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100'
-                      : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-100'
+                      : 'bg-white text-neutral-700 border border-neutral-300 hover:bg-neutral-100'
                   }`}
                   title={`Question ${idx + 1}${hasAssessed ? ' (Assessed)' : ''}`}
                 >
@@ -200,9 +200,9 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
         </div>
 
         {/* Progress Bar - Square */}
-        <div className="w-full bg-slate-200 h-1.5 rounded-xl overflow-hidden mt-4">
+        <div className="w-full bg-neutral-200 h-1.5 rounded-xs overflow-hidden mt-4">
           <div
-            className="h-full bg-slate-900 transition-all duration-300"
+            className="h-full bg-neutral-900 transition-all duration-300"
             style={{
               width: `${((currentIndex + 1) / Math.max(1, records.length)) * 100}%`,
             }}
@@ -212,7 +212,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
 
       {/* Error Alert */}
       {errorMessage && (
-        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl flex items-start gap-3 text-sm">
+        <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xs flex items-start gap-3 text-sm">
           <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-600" />
           <div>
             <span className="font-semibold">Error:</span> {errorMessage}
@@ -221,39 +221,39 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
       )}
 
       {/* Question Card */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 relative shadow-xs">
+      <div className="bg-white border border-neutral-200 rounded-xs p-6 relative shadow-xs">
         <div className="flex items-start justify-between gap-4 mb-3">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold font-mono">
+            <span className="px-2.5 py-0.5 rounded-xs bg-neutral-100 text-neutral-800 border border-neutral-300 text-xs font-semibold font-mono">
               Q{currentIndex + 1}
             </span>
-            <span className="text-xs text-slate-500 font-medium uppercase font-mono">Technical Prompt</span>
+            <span className="text-xs text-neutral-500 font-medium uppercase font-mono">Technical Prompt</span>
           </div>
 
           <button
             onClick={() => setShowConcepts(!showConcepts)}
-            className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 cursor-pointer transition-colors font-medium"
+            className="flex items-center gap-1.5 text-xs text-neutral-600 hover:text-neutral-900 cursor-pointer transition-colors font-medium"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             <span>{showConcepts ? 'Hide Rubric Focus' : 'View Rubric Focus'}</span>
           </button>
         </div>
 
-        <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+        <h3 className="text-lg sm:text-xl font-bold text-neutral-900 leading-relaxed">
           {question.question}
         </h3>
 
         {/* Collapsible Rubric Guidance */}
         {showConcepts && (
-          <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
-            <div className="font-semibold text-slate-900 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-slate-700" />
+          <div className="mt-4 p-4 rounded-xs bg-neutral-50 border border-neutral-200 text-xs text-neutral-700 space-y-2">
+            <div className="font-semibold text-neutral-900 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-neutral-700" />
               Target Evaluation Rubric Dimensions:
             </div>
-            <ul className="list-disc list-inside space-y-1 text-slate-600">
+            <ul className="list-disc list-inside space-y-1 text-neutral-600">
               {question.rubric.map((r) => (
                 <li key={r.id}>
-                  <strong className="text-slate-900">{r.title}:</strong> {r.description}
+                  <strong className="text-neutral-900">{r.title}:</strong> {r.description}
                 </li>
               ))}
             </ul>
@@ -262,16 +262,16 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
       </div>
 
       {/* Mode Selector Tabs & Input Area */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+      <div className="bg-white border border-neutral-200 rounded-xs p-6 space-y-5 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
+          <div className="flex items-center gap-1 bg-neutral-100 p-1 rounded-xs border border-neutral-200">
             <button
               type="button"
               onClick={() => onUpdateMode(currentIndex, 'text')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold uppercase tracking-wider cursor-pointer transition-all border ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xs text-xs font-semibold uppercase tracking-wider cursor-pointer transition-all border ${
                 currentMode === 'text'
-                  ? 'bg-white text-slate-900 border-slate-300 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 border-transparent'
+                  ? 'bg-white text-neutral-900 border-neutral-300 shadow-xs'
+                  : 'text-neutral-600 hover:text-neutral-900 border-transparent'
               }`}
             >
               <Keyboard className="w-3.5 h-3.5" />
@@ -281,10 +281,10 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
             <button
               type="button"
               onClick={() => onUpdateMode(currentIndex, 'audio')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold uppercase tracking-wider cursor-pointer transition-all border ${
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xs text-xs font-semibold uppercase tracking-wider cursor-pointer transition-all border ${
                 currentMode === 'audio'
-                  ? 'bg-white text-slate-900 border-slate-300 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 border-transparent'
+                  ? 'bg-white text-neutral-900 border-neutral-300 shadow-xs'
+                  : 'text-neutral-600 hover:text-neutral-900 border-transparent'
               }`}
             >
               <Mic className="w-3.5 h-3.5" />
@@ -294,11 +294,11 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
 
           {/* Quick-fill sample answers - Always accessible and interactive */}
           <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 hidden sm:inline font-mono">Demo inputs:</span>
+            <span className="text-xs text-neutral-500 hidden sm:inline font-mono">Demo inputs:</span>
             <button
               onClick={() => handleLoadSample('strong')}
               type="button"
-              className="cursor-pointer text-xs px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-800 border border-slate-300 transition-colors font-mono font-medium shadow-xs"
+              className="cursor-pointer text-xs px-2.5 py-1.5 rounded-xs bg-white hover:bg-neutral-100 active:bg-neutral-200 text-neutral-800 border border-neutral-300 transition-colors font-mono font-medium shadow-xs"
               title="Click to fill a strong complete answer"
             >
               Fill Strong Answer
@@ -306,7 +306,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
             <button
               onClick={() => handleLoadSample('partial')}
               type="button"
-              className="cursor-pointer text-xs px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-800 border border-slate-300 transition-colors font-mono font-medium shadow-xs"
+              className="cursor-pointer text-xs px-2.5 py-1.5 rounded-xs bg-white hover:bg-neutral-100 active:bg-neutral-200 text-neutral-800 border border-neutral-300 transition-colors font-mono font-medium shadow-xs"
               title="Click to fill a partial/brief answer"
             >
               Fill Partial Answer
@@ -327,7 +327,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
         {/* Mode B: Typed Text Answer Interface */}
         {currentMode === 'text' && (
           <div className="space-y-2">
-            <label htmlFor="answer-input" className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+            <label htmlFor="answer-input" className="text-xs font-bold uppercase tracking-wider text-neutral-700 block">
               Typed Response
             </label>
             <textarea
@@ -336,20 +336,20 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
               onChange={(e) => onUpdateAnswer(currentIndex, e.target.value)}
               placeholder="Type your structured answer here. Be specific and explain mechanisms, trade-offs, and examples..."
               rows={7}
-              className="w-full bg-slate-50/50 border border-slate-300 focus:bg-white focus:border-slate-900 focus:ring-1 focus:ring-slate-900 rounded-xl p-4 text-sm text-slate-900 placeholder-slate-400 resize-y leading-relaxed outline-none transition-all font-sans"
+              className="w-full bg-neutral-50/50 border border-neutral-300 focus:bg-white focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 rounded-xs p-4 text-sm text-neutral-900 placeholder-neutral-400 resize-y leading-relaxed outline-none transition-all font-sans"
             />
           </div>
         )}
 
         {/* Answer Character Counter and Footnote */}
-        <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-200">
+        <div className="flex items-center justify-between text-xs text-neutral-500 pt-2 border-t border-neutral-200">
           <div>
             <span className="font-mono">{answer.length} characters</span>
             {answer.length > 0 && answer.length < 5 && (
               <span className="text-amber-700 ml-2 font-medium">Min 5 characters required</span>
             )}
           </div>
-          <div className="text-[11px] font-mono text-slate-500">
+          <div className="text-[11px] font-mono text-neutral-500">
             {currentMode === 'audio'
               ? 'Mode: Spoken (Whisper Tiny + VAD baseline)'
               : 'Mode: Typed Text (Sentence-BERT baseline)'}
@@ -357,12 +357,12 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
         </div>
 
         {/* Actions Row - Square buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-neutral-200">
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => onNavigateQuestion(Math.max(0, currentIndex - 1))}
               disabled={currentIndex === 0}
-              className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors"
+              className="px-4 py-2.5 rounded-xs border border-neutral-300 text-neutral-700 hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Previous
@@ -371,7 +371,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
             {assessment && (
               <button
                 onClick={() => onViewReport(currentIndex)}
-                className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors"
+                className="px-4 py-2.5 rounded-xs bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors"
               >
                 <FileCheck2 className="w-4 h-4" />
                 View Assessment Report
@@ -383,7 +383,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
             <button
               onClick={() => onSubmitAnswer(currentIndex)}
               disabled={isAssessing || !isAnswerValid}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs uppercase tracking-wider shadow-xs transition-colors"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-xs bg-neutral-900 hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs uppercase tracking-wider shadow-xs transition-colors"
             >
               {isAssessing ? (
                 <>
@@ -407,7 +407,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
             {assessment && !isLastQuestion && (
               <button
                 onClick={() => onNavigateQuestion(currentIndex + 1)}
-                className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors"
+                className="px-4 py-2.5 rounded-xs bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors"
               >
                 <span>Next</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -417,7 +417,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
             {assessment && isLastQuestion && (
               <button
                 onClick={onFinishSession}
-                className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors"
+                className="px-4 py-2.5 rounded-xs bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors"
               >
                 <span>Finish Session</span>
                 <CheckCircle2 className="w-3.5 h-3.5" />

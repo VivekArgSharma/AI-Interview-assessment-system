@@ -475,29 +475,29 @@ export const RepoGroundedStudio: React.FC = () => {
           SECTION 1: ONBOARDING & RESUME INGESTION (SPACED OUT & CLEAN)
          ========================================================================= */}
       {!hasIngested ? (
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-12 max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
+        <div className="bg-white rounded-3xl border border-neutral-200/90 shadow-sm p-8 sm:p-12 max-w-4xl mx-auto space-y-8 animate-in fade-in duration-300">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-semibold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-100 text-neutral-900 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Step 1 of 2: Ingestion & AST Grounding</span>
             </div>
-            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-3xl font-extrabold text-neutral-900 tracking-tight">
               Ingest Your Resume to Generate Grounded Interview Probing
             </h2>
-            <p className="text-sm text-slate-500 leading-relaxed">
+            <p className="text-sm text-neutral-500 leading-relaxed">
               Upload your actual Resume PDF or paste your technical background. Our system uses <strong>Tree-Sitter AST parsing</strong> and <strong>pgvector code embeddings</strong> to synthesize the exact deep architectural questions companies ask in real senior engineering interviews.
             </p>
           </div>
 
           {/* Ingestion Method Tabs */}
           <div className="flex justify-center">
-            <div className="inline-flex bg-slate-100/90 p-1.5 rounded-2xl border border-slate-200/80">
+            <div className="inline-flex bg-neutral-100/90 p-1.5 rounded-xs border border-neutral-200/80">
               <button
                 onClick={() => setUploadTab('pdf')}
-                className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                className={`px-5 py-2.5 rounded-xs text-xs font-bold transition-all flex items-center gap-2 ${
                   uploadTab === 'pdf'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-neutral-900 shadow-xs'
+                    : 'text-neutral-600 hover:text-neutral-900'
                 }`}
               >
                 <Upload className="w-3.5 h-3.5" />
@@ -506,10 +506,10 @@ export const RepoGroundedStudio: React.FC = () => {
 
               <button
                 onClick={() => setUploadTab('text')}
-                className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                className={`px-5 py-2.5 rounded-xs text-xs font-bold transition-all flex items-center gap-2 ${
                   uploadTab === 'text'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-neutral-900 shadow-xs'
+                    : 'text-neutral-600 hover:text-neutral-900'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -518,10 +518,10 @@ export const RepoGroundedStudio: React.FC = () => {
 
               <button
                 onClick={() => setUploadTab('sample')}
-                className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                className={`px-5 py-2.5 rounded-xs text-xs font-bold transition-all flex items-center gap-2 ${
                   uploadTab === 'sample'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-neutral-900 shadow-xs'
+                    : 'text-neutral-600 hover:text-neutral-900'
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5" />
@@ -531,7 +531,7 @@ export const RepoGroundedStudio: React.FC = () => {
           </div>
 
           {uploadError && (
-            <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-4 rounded-xl flex items-center gap-2">
+            <div className="bg-red-50 border border-red-200 text-red-700 text-xs p-4 rounded-xs flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>{uploadError}</span>
             </div>
@@ -542,7 +542,7 @@ export const RepoGroundedStudio: React.FC = () => {
             <div className="space-y-6">
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-indigo-200 hover:border-indigo-400 bg-indigo-50/20 hover:bg-indigo-50/40 rounded-2xl p-10 text-center cursor-pointer transition-all space-y-4"
+                className="border-2 border-dashed border-neutral-300 hover:border-neutral-700 bg-neutral-100/20 hover:bg-neutral-100/40 rounded-xs p-10 text-center cursor-pointer transition-all space-y-4"
               >
                 <input
                   type="file"
@@ -551,44 +551,44 @@ export const RepoGroundedStudio: React.FC = () => {
                   accept=".pdf,.docx,.txt"
                   className="hidden"
                 />
-                <div className="w-14 h-14 bg-indigo-600 text-white rounded-2xl mx-auto flex items-center justify-center shadow-md shadow-indigo-200">
+                <div className="w-14 h-14 bg-neutral-900 text-white rounded-xs mx-auto flex items-center justify-center shadow-md shadow-neutral-300">
                   <Upload className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="text-base font-bold text-slate-800">
+                  <h4 className="text-base font-bold text-neutral-800">
                     Click to browse or drag & drop your Resume PDF
                   </h4>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-neutral-400 mt-1">
                     Supports PDF, DOCX, or TXT up to 10MB
                   </p>
                 </div>
                 {selectedFileName && (
-                  <span className="inline-block bg-white border border-indigo-200 text-indigo-800 text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
+                  <span className="inline-block bg-white border border-neutral-300 text-neutral-950 text-xs font-semibold px-3 py-1 rounded-full shadow-xs">
                     Selected: {selectedFileName}
                   </span>
                 )}
               </div>
 
               {/* Optional Accompanying Code */}
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
+              <div className="bg-neutral-50 border border-neutral-200 rounded-xs p-5 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                    <Code2 className="w-3.5 h-3.5 text-indigo-600" />
+                  <span className="text-xs font-bold text-neutral-700 flex items-center gap-1.5">
+                    <Code2 className="w-3.5 h-3.5 text-neutral-900" />
                     <span>Optional: Accompanying Project Code or GitHub Snippet</span>
                   </span>
-                  <span className="text-[11px] text-slate-400">Tree-Sitter AST & pgvector</span>
+                  <span className="text-[11px] text-neutral-400">Tree-Sitter AST & pgvector</span>
                 </div>
                 <textarea
                   rows={4}
                   value={accompanyingCode}
                   onChange={(e) => setAccompanyingCode(e.target.value)}
                   placeholder="Paste Python, TypeScript, or JavaScript code from your repository (e.g. your cache manager, message consumer, or rate limiter)..."
-                  className="w-full text-xs font-mono bg-white border border-slate-200 rounded-xl p-3 text-slate-800 outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs font-mono bg-white border border-neutral-200 rounded-xs p-3 text-neutral-800 outline-none focus:ring-1 focus:ring-neutral-700"
                 />
               </div>
 
               {isUploading && (
-                <div className="text-center py-4 text-xs font-semibold text-indigo-600 flex items-center justify-center gap-2">
+                <div className="text-center py-4 text-xs font-semibold text-neutral-900 flex items-center justify-center gap-2">
                   <RefreshCw className="w-4 h-4 animate-spin" />
                   <span>Extracting resume text via pypdf & generating grounded questions...</span>
                 </div>
@@ -600,7 +600,7 @@ export const RepoGroundedStudio: React.FC = () => {
           {uploadTab === 'text' && (
             <div className="space-y-6">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-slate-700 block">
+                <label className="text-xs font-bold text-neutral-700 block">
                   Paste Resume or Profile Summary (Experience, Skills, Bullet Points)
                 </label>
                 <textarea
@@ -608,14 +608,14 @@ export const RepoGroundedStudio: React.FC = () => {
                   value={rawResumeText}
                   onChange={(e) => setRawResumeText(e.target.value)}
                   placeholder="Paste your resume experience bullets here (e.g. 'Architected distributed caching layer with Redis handling 40,000 req/sec with 99.8% hit rate...')"
-                  className="w-full text-xs font-sans bg-slate-50 border border-slate-200 rounded-2xl p-4 text-slate-800 outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs font-sans bg-neutral-50 border border-neutral-200 rounded-xs p-4 text-neutral-800 outline-none focus:ring-1 focus:ring-neutral-700"
                 />
               </div>
 
               {/* Optional Accompanying Code */}
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-2">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <Code2 className="w-3.5 h-3.5 text-indigo-600" />
+              <div className="bg-neutral-50 border border-neutral-200 rounded-xs p-5 space-y-2">
+                <span className="text-xs font-bold text-neutral-700 flex items-center gap-1.5">
+                  <Code2 className="w-3.5 h-3.5 text-neutral-900" />
                   <span>Optional: Accompanying Source Code (for Tree-Sitter AST)</span>
                 </span>
                 <textarea
@@ -623,7 +623,7 @@ export const RepoGroundedStudio: React.FC = () => {
                   value={accompanyingCode}
                   onChange={(e) => setAccompanyingCode(e.target.value)}
                   placeholder="Paste Python, TypeScript, or JavaScript code..."
-                  className="w-full text-xs font-mono bg-white border border-slate-200 rounded-xl p-3 text-slate-800 outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="w-full text-xs font-mono bg-white border border-neutral-200 rounded-xs p-3 text-neutral-800 outline-none focus:ring-1 focus:ring-neutral-700"
                 />
               </div>
 
@@ -631,7 +631,7 @@ export const RepoGroundedStudio: React.FC = () => {
                 <button
                   onClick={handleTextResumeSubmit}
                   disabled={isUploading || !rawResumeText.trim()}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-6 py-3 rounded-xl transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
+                  className="bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-bold px-6 py-3 rounded-xs transition-all shadow-sm flex items-center gap-2 disabled:opacity-50"
                 >
                   {isUploading ? (
                     <>
@@ -651,15 +651,15 @@ export const RepoGroundedStudio: React.FC = () => {
 
           {/* Tab 3: Curated Sample Profile */}
           {uploadTab === 'sample' && (
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center space-y-5">
+            <div className="bg-neutral-50 border border-neutral-200 rounded-xs p-8 text-center space-y-5">
               <div className="max-w-md mx-auto space-y-2">
-                <div className="w-12 h-12 bg-indigo-100 text-indigo-700 rounded-2xl mx-auto flex items-center justify-center font-bold">
+                <div className="w-12 h-12 bg-neutral-100 text-neutral-900 rounded-xs mx-auto flex items-center justify-center font-bold">
                   <BookOpen className="w-6 h-6" />
                 </div>
-                <h4 className="text-base font-bold text-slate-900">
+                <h4 className="text-base font-bold text-neutral-900">
                   Staff Engineer Resume & Distributed Cache Engine
                 </h4>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-neutral-500 leading-relaxed">
                   Instantly loads a representative resume profile with claims on Redis stampede locks, TTL jitter, and asynchronous order pipelines, paired with real Python Tree-Sitter AST code.
                 </p>
               </div>
@@ -667,7 +667,7 @@ export const RepoGroundedStudio: React.FC = () => {
               <button
                 onClick={handleLoadSampleProfile}
                 disabled={isUploading}
-                className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-6 py-3 rounded-xl transition-all shadow-sm inline-flex items-center gap-2 disabled:opacity-50"
+                className="bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold px-6 py-3 rounded-xs transition-all shadow-sm inline-flex items-center gap-2 disabled:opacity-50"
               >
                 {isUploading ? (
                   <>
@@ -690,14 +690,14 @@ export const RepoGroundedStudio: React.FC = () => {
            ========================================================================= */
         <div className="space-y-8 animate-in fade-in duration-300">
           {/* Candidate Ingested Header Card */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-white rounded-xs border border-neutral-200 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-700 flex items-center justify-center font-bold shadow-xs">
+              <div className="w-12 h-12 rounded-xs bg-neutral-100 border border-neutral-100 text-neutral-900 flex items-center justify-center font-bold shadow-xs">
                 <UserCheck className="w-6 h-6" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-extrabold text-base text-slate-900">
+                  <h3 className="font-extrabold text-base text-neutral-900">
                     {candidateProfile?.name}
                   </h3>
                   <span className="bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
@@ -706,7 +706,7 @@ export const RepoGroundedStudio: React.FC = () => {
                   {candidateProfile?.llmProvider && (
                     <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 shadow-2xs ${
                       candidateProfile.llmTier === 'primary_pollinations'
-                        ? 'bg-violet-50 text-violet-700 border-violet-200'
+                        ? 'bg-neutral-100 text-neutral-900 border-neutral-300'
                         : candidateProfile.llmTier === 'fallback_ollama'
                         ? 'bg-amber-50 text-amber-800 border-amber-200'
                         : 'bg-blue-50 text-blue-700 border-blue-200'
@@ -719,7 +719,7 @@ export const RepoGroundedStudio: React.FC = () => {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5 font-mono">
+                <p className="text-xs text-neutral-500 mt-0.5 font-mono">
                   Source: {candidateProfile?.filename} • {candidateProfile?.claims.length} claims extracted
                 </p>
               </div>
@@ -728,7 +728,7 @@ export const RepoGroundedStudio: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setHasIngested(false)}
-                className="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-all"
+                className="text-xs font-semibold text-neutral-600 hover:text-neutral-900 bg-neutral-100 hover:bg-neutral-200 px-3.5 py-2 rounded-xs transition-all"
               >
                 Upload Different Resume
               </button>
@@ -737,14 +737,14 @@ export const RepoGroundedStudio: React.FC = () => {
 
           {/* Detected Skills Strip */}
           {candidateProfile?.skills && candidateProfile.skills.length > 0 && (
-            <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 flex items-center gap-3 flex-wrap">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="bg-neutral-50/80 rounded-xs border border-neutral-200/80 p-4 flex items-center gap-3 flex-wrap">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                 Detected Technical Focus:
               </span>
               {candidateProfile.skills.map((skill, idx) => (
                 <span
                   key={idx}
-                  className="bg-white border border-slate-200 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-lg shadow-2xs font-mono"
+                  className="bg-white border border-neutral-200 text-neutral-700 text-xs font-medium px-2.5 py-1 rounded-xs shadow-2xs font-mono"
                 >
                   {skill}
                 </span>
@@ -757,10 +757,10 @@ export const RepoGroundedStudio: React.FC = () => {
             {/* Left Column (5 Cols): Generated Probing Questions from Resume */}
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
                   Targeted Interview Questions ({candidateProfile?.questions.length})
                 </span>
-                <span className="text-[11px] font-mono text-indigo-600 font-semibold">
+                <span className="text-[11px] font-mono text-neutral-900 font-semibold">
                   Tree-Sitter Grounded
                 </span>
               </div>
@@ -775,32 +775,32 @@ export const RepoGroundedStudio: React.FC = () => {
                       setAssessmentResult(null);
                       setCandidateAnswer('');
                     }}
-                    className={`w-full text-left p-4 rounded-2xl border transition-all ${
+                    className={`w-full text-left p-4 rounded-xs border transition-all ${
                       selectedQuestionId === q.question_id
-                        ? 'border-indigo-600 bg-indigo-50/50 shadow-xs ring-1 ring-indigo-500/20'
-                        : 'border-slate-200/90 hover:border-slate-300 bg-white'
+                        ? 'border-neutral-900 bg-neutral-100/50 shadow-xs ring-1 ring-neutral-700/20'
+                        : 'border-neutral-200/90 hover:border-neutral-300 bg-white'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono mb-1.5">
-                      <span className="font-bold text-indigo-700">{q.category}</span>
+                      <span className="font-bold text-neutral-900">{q.category}</span>
                       <div className="flex items-center gap-1.5">
                         {q.generation_source && (
                           <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded ${
                             q.generation_source.includes('pollinations')
-                              ? 'bg-violet-100 text-violet-700'
+                              ? 'bg-neutral-100 text-neutral-900'
                               : q.generation_source.includes('ollama')
                               ? 'bg-amber-100 text-amber-800'
-                              : 'bg-slate-100 text-slate-600'
+                              : 'bg-neutral-100 text-neutral-600'
                           }`}>
                             {q.generation_source.includes('pollinations') ? 'Pollinations' : q.generation_source.includes('ollama') ? 'Ollama' : 'AST Grounded'}
                           </span>
                         )}
-                        <span className="text-slate-400 text-[10px]">{q.line_range}</span>
+                        <span className="text-neutral-400 text-[10px]">{q.line_range}</span>
                       </div>
                     </div>
-                    <h4 className="font-bold text-xs text-slate-900 leading-snug">{q.title}</h4>
+                    <h4 className="font-bold text-xs text-neutral-900 leading-snug">{q.title}</h4>
                     {q.source_claim && (
-                      <p className="text-[11px] text-slate-500 mt-2 line-clamp-2 italic bg-white/70 p-1.5 rounded border border-slate-100 font-sans">
+                      <p className="text-[11px] text-neutral-500 mt-2 line-clamp-2 italic bg-white/70 p-1.5 rounded border border-neutral-100 font-sans">
                         “{q.source_claim}”
                       </p>
                     )}
@@ -809,12 +809,12 @@ export const RepoGroundedStudio: React.FC = () => {
               </div>
 
               {/* AST Telemetry Pill */}
-              <div className="p-4 rounded-2xl bg-indigo-950 text-white text-xs space-y-2 border border-indigo-900 shadow-xs">
-                <div className="flex items-center gap-2 text-indigo-300 font-bold">
+              <div className="p-4 rounded-xs bg-neutral-950 text-white text-xs space-y-2 border border-neutral-950 shadow-xs">
+                <div className="flex items-center gap-2 text-neutral-300 font-bold">
                   <Cpu className="w-4 h-4 text-emerald-400" />
                   <span>pgvector Code Embeddings Active</span>
                 </div>
-                <p className="text-[11px] text-indigo-200 leading-relaxed">
+                <p className="text-[11px] text-neutral-300 leading-relaxed">
                   Your questions are grounded in 384-dimensional dense vectors indexed with HNSW cosine similarity. Generic answers lacking architectural numbers or trade-offs will trigger anti-cheat evasion alerts.
                 </p>
               </div>
@@ -825,23 +825,23 @@ export const RepoGroundedStudio: React.FC = () => {
               {activeQuestion ? (
                 <>
                   {/* Active Question Box */}
-                  <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-4">
+                  <div className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-7 shadow-xs space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full border border-indigo-100">
+                      <span className="bg-neutral-100 text-neutral-900 text-xs font-bold px-3 py-1 rounded-full border border-neutral-100">
                         {activeQuestion.category}
                       </span>
-                      <span className="text-xs font-mono text-slate-400">
+                      <span className="text-xs font-mono text-neutral-400">
                         Anti-Cheat Verification: Enabled
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-extrabold text-slate-900 leading-snug">
+                    <h3 className="text-lg font-extrabold text-neutral-900 leading-snug">
                       {activeQuestion.question_text}
                     </h3>
 
                     {activeQuestion.source_claim && (
-                      <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs text-slate-700">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                      <div className="bg-neutral-50 border border-neutral-200/80 rounded-xs p-3 text-xs text-neutral-700">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-0.5">
                           Referenced from your resume:
                         </span>
                         <p className="italic font-medium">"{activeQuestion.source_claim}"</p>
@@ -850,14 +850,14 @@ export const RepoGroundedStudio: React.FC = () => {
 
                     {/* Required Constructs */}
                     <div className="pt-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-1.5">
                         Expected Technical Primitives to Defend:
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {activeQuestion.key_code_constructs.map((c, i) => (
                           <span
                             key={i}
-                            className="bg-slate-100 text-slate-800 text-xs font-mono font-medium px-2.5 py-1 rounded-lg border border-slate-200"
+                            className="bg-neutral-100 text-neutral-800 text-xs font-mono font-medium px-2.5 py-1 rounded-xs border border-neutral-200"
                           >
                             {c}
                           </span>
@@ -867,14 +867,14 @@ export const RepoGroundedStudio: React.FC = () => {
                   </div>
 
                   {/* Live Camera & Eye Contact Tracking HUD */}
-                  <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs space-y-4">
-                    <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div className="bg-white rounded-3xl border border-neutral-200 p-6 shadow-xs space-y-4">
+                    <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
                       <div className="flex items-center gap-2">
-                        <Video className="w-4 h-4 text-indigo-600" />
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                        <Video className="w-4 h-4 text-neutral-900" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-neutral-800">
                           Live Video & Eye Contact Tracking
                         </span>
-                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-xs bg-neutral-100 text-neutral-900 border border-neutral-300">
                           Active 15% Score Weight
                         </span>
                       </div>
@@ -891,10 +891,10 @@ export const RepoGroundedStudio: React.FC = () => {
                               startCamera();
                             }
                           }}
-                          className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-lg border transition-colors ${
+                          className={`px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-xs border transition-colors ${
                             videoEnabled
-                              ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
-                              : 'bg-indigo-600 text-white border-indigo-600'
+                              ? 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700 border-neutral-300'
+                              : 'bg-neutral-900 text-white border-neutral-900'
                           }`}
                         >
                           {videoEnabled ? 'Disable Camera' : 'Turn On Camera'}
@@ -903,7 +903,7 @@ export const RepoGroundedStudio: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-                      <div className="sm:col-span-5 h-44 bg-slate-900 rounded-2xl overflow-hidden relative border border-slate-200 flex items-center justify-center">
+                      <div className="sm:col-span-5 h-44 bg-neutral-900 rounded-xs overflow-hidden relative border border-neutral-200 flex items-center justify-center">
                         {videoStream && videoEnabled ? (
                           <>
                             <video
@@ -916,12 +916,12 @@ export const RepoGroundedStudio: React.FC = () => {
                             {/* Reticle Overlay */}
                             <div className="absolute inset-4 pointer-events-none border border-dashed border-white/20 flex flex-col justify-between p-1">
                               <div className="flex justify-between items-start">
-                                <div className="w-2.5 h-2.5 border-t-2 border-l-2 border-indigo-400" />
-                                <div className="w-2.5 h-2.5 border-t-2 border-r-2 border-indigo-400" />
+                                <div className="w-2.5 h-2.5 border-t-2 border-l-2 border-neutral-700" />
+                                <div className="w-2.5 h-2.5 border-t-2 border-r-2 border-neutral-700" />
                               </div>
                               <div className="flex justify-between items-end">
-                                <div className="w-2.5 h-2.5 border-b-2 border-l-2 border-indigo-400" />
-                                <div className="w-2.5 h-2.5 border-b-2 border-r-2 border-indigo-400" />
+                                <div className="w-2.5 h-2.5 border-b-2 border-l-2 border-neutral-700" />
+                                <div className="w-2.5 h-2.5 border-b-2 border-r-2 border-neutral-700" />
                               </div>
                             </div>
 
@@ -947,22 +947,22 @@ export const RepoGroundedStudio: React.FC = () => {
                             </div>
 
                             {/* Bottom HUD bar */}
-                            <div className="absolute bottom-1.5 inset-x-1.5 px-2.5 py-1 rounded bg-slate-950/85 text-white text-[10px] font-mono flex items-center justify-between border border-white/10">
+                            <div className="absolute bottom-1.5 inset-x-1.5 px-2.5 py-1 rounded bg-neutral-950/85 text-white text-[10px] font-mono flex items-center justify-between border border-white/10">
                               <span>Framing: {Math.round(framingStability * 100)}%</span>
-                              <span className="text-indigo-300 font-bold">Confidence: {Math.round(visualConfidenceScore)}%</span>
+                              <span className="text-neutral-300 font-bold">Confidence: {Math.round(visualConfidenceScore)}%</span>
                             </div>
                           </>
                         ) : (
                           <div className="text-center p-4">
-                            <Camera className="w-7 h-7 text-slate-500 mx-auto mb-1" />
-                            <p className="text-xs font-bold text-slate-300">Camera Off</p>
+                            <Camera className="w-7 h-7 text-neutral-500 mx-auto mb-1" />
+                            <p className="text-xs font-bold text-neutral-300">Camera Off</p>
                             <button
                               type="button"
                               onClick={() => {
                                 setVideoEnabled(true);
                                 startCamera();
                               }}
-                              className="mt-2 px-3 py-1 bg-indigo-600 text-white rounded text-xs font-bold"
+                              className="mt-2 px-3 py-1 bg-neutral-900 text-white rounded text-xs font-bold"
                             >
                               Allow Camera
                             </button>
@@ -970,20 +970,20 @@ export const RepoGroundedStudio: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="sm:col-span-7 space-y-2 text-xs text-slate-600">
-                        <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                          <span className="font-semibold text-slate-800">Camera Eye Contact Rate:</span>
-                          <span className="font-mono font-bold text-indigo-600">{Math.round(eyeContactRatio * 100)}%</span>
+                      <div className="sm:col-span-7 space-y-2 text-xs text-neutral-600">
+                        <div className="flex items-center justify-between bg-neutral-50 p-2.5 rounded-xs border border-neutral-200">
+                          <span className="font-semibold text-neutral-800">Camera Eye Contact Rate:</span>
+                          <span className="font-mono font-bold text-neutral-900">{Math.round(eyeContactRatio * 100)}%</span>
                         </div>
-                        <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                          <span className="font-semibold text-slate-800">Visual Composure Index:</span>
+                        <div className="flex items-center justify-between bg-neutral-50 p-2.5 rounded-xs border border-neutral-200">
+                          <span className="font-semibold text-neutral-800">Visual Composure Index:</span>
                           <span className="font-mono font-bold text-emerald-600">{Math.round(visualConfidenceScore)} / 100</span>
                         </div>
-                        <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                          <span className="font-semibold text-slate-800">Off-Screen Gaze Breaks:</span>
-                          <span className="font-mono text-slate-700">{lookingAwayCount} times ({lookingAwayDurationSec.toFixed(1)}s)</span>
+                        <div className="flex items-center justify-between bg-neutral-50 p-2.5 rounded-xs border border-neutral-200">
+                          <span className="font-semibold text-neutral-800">Off-Screen Gaze Breaks:</span>
+                          <span className="font-mono text-neutral-700">{lookingAwayCount} times ({lookingAwayDurationSec.toFixed(1)}s)</span>
                         </div>
-                        <p className="text-[11px] text-slate-400 font-sans italic">
+                        <p className="text-[11px] text-neutral-400 font-sans italic">
                           Look directly at the webcam lens while delivering your architecture defense to project conviction.
                         </p>
                       </div>
@@ -991,23 +991,23 @@ export const RepoGroundedStudio: React.FC = () => {
                   </div>
 
                   {/* Candidate Answer Workspace */}
-                  <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-4">
+                  <div className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-7 shadow-xs space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
                         Your Spoken or Written Defense
                       </span>
 
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleLoadSampleAnswer('generic_ai')}
-                          className="text-[11px] font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1 rounded-lg border border-amber-200 transition-all"
+                          className="text-[11px] font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-1 rounded-xs border border-amber-200 transition-all"
                           title="Tests anti-cheat detection on canned ChatGPT responses"
                         >
                           Try Generic AI Answer
                         </button>
                         <button
                           onClick={() => handleLoadSampleAnswer('authentic_defense')}
-                          className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-200 transition-all"
+                          className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-xs border border-emerald-200 transition-all"
                           title="Tests high-fidelity authentic engineering defense"
                         >
                           Try Senior Defense
@@ -1021,7 +1021,7 @@ export const RepoGroundedStudio: React.FC = () => {
                         value={candidateAnswer}
                         onChange={(e) => setCandidateAnswer(e.target.value)}
                         placeholder="Speak or type your architectural defense here. Explain why you structured your caching, concurrency, or idempotency this way, and defend the trade-offs..."
-                        className="w-full text-xs font-sans p-4 border border-slate-200 rounded-2xl bg-slate-50/50 text-slate-900 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none leading-relaxed transition-all"
+                        className="w-full text-xs font-sans p-4 border border-neutral-200 rounded-xs bg-neutral-50/50 text-neutral-900 focus:bg-white focus:ring-2 focus:ring-neutral-700 focus:border-neutral-700 outline-none leading-relaxed transition-all"
                       />
                       {isRecording && (
                         <div className="absolute top-4 right-4 flex items-center gap-1.5 bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-full animate-pulse shadow-sm">
@@ -1037,7 +1037,7 @@ export const RepoGroundedStudio: React.FC = () => {
                         {!isRecording ? (
                           <button
                             onClick={handleStartRecording}
-                            className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shadow-xs"
+                            className="bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-semibold px-4 py-2.5 rounded-xs flex items-center gap-2 transition-all shadow-xs"
                           >
                             <Radio className="w-3.5 h-3.5 text-red-400" />
                             <span>Record Spoken Defense</span>
@@ -1045,7 +1045,7 @@ export const RepoGroundedStudio: React.FC = () => {
                         ) : (
                           <button
                             onClick={handleStopRecording}
-                            className="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shadow-xs"
+                            className="bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xs flex items-center gap-2 transition-all shadow-xs"
                           >
                             <span>Stop Recording</span>
                           </button>
@@ -1055,7 +1055,7 @@ export const RepoGroundedStudio: React.FC = () => {
                       <button
                         onClick={handleRunEvaluation}
                         disabled={isEvaluating || !candidateAnswer.trim()}
-                        className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-6 py-2.5 rounded-xl flex items-center gap-2 transition-all shadow-sm disabled:opacity-50"
+                        className="bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-bold px-6 py-2.5 rounded-xs flex items-center gap-2 transition-all shadow-sm disabled:opacity-50"
                       >
                         {isEvaluating ? (
                           <>
@@ -1074,25 +1074,25 @@ export const RepoGroundedStudio: React.FC = () => {
 
                   {/* Assessment Results Section */}
                   {assessmentResult && (
-                    <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6 animate-in fade-in duration-200">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                        <h4 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                          <ShieldCheck className="w-5 h-5 text-indigo-600" />
+                    <div className="bg-white rounded-3xl border border-neutral-200 p-6 sm:p-7 shadow-xs space-y-6 animate-in fade-in duration-200">
+                      <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
+                        <h4 className="font-extrabold text-base text-neutral-900 flex items-center gap-2">
+                          <ShieldCheck className="w-5 h-5 text-neutral-900" />
                           <span>Evaluation Diagnostic & Anti-Cheat Telemetry</span>
                         </h4>
-                        <span className="text-xs font-mono text-slate-400">
+                        <span className="text-xs font-mono text-neutral-400">
                           Question ID: {assessmentResult.question_id}
                         </span>
                       </div>
 
                       {/* Primary Diagnostic Metrics Grid */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                        <div className="p-4 rounded-xs border border-neutral-200 bg-neutral-50/60">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-1">
                             Grounding Fidelity
                           </span>
                           <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-extrabold text-slate-900">
+                            <span className="text-3xl font-extrabold text-neutral-900">
                               {assessmentResult.grounding_fidelity_score}%
                             </span>
                             <span
@@ -1108,13 +1108,13 @@ export const RepoGroundedStudio: React.FC = () => {
                         </div>
 
                         <div
-                          className={`p-4 rounded-2xl border ${
+                          className={`p-4 rounded-xs border ${
                             assessmentResult.anti_cheat_analysis.ai_evasion_risk === 'Low'
                               ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
                               : 'bg-red-50/70 border-red-200 text-red-950'
                           }`}
                         >
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block mb-1">
                             Anti-Cheat Risk
                           </span>
                           <span
@@ -1128,27 +1128,27 @@ export const RepoGroundedStudio: React.FC = () => {
                           </span>
                         </div>
 
-                        <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                        <div className="p-4 rounded-xs border border-neutral-200 bg-neutral-50/60">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-1">
                             Trade-off Defense
                           </span>
                           <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-extrabold text-slate-900">
+                            <span className="text-3xl font-extrabold text-neutral-900">
                               {assessmentResult.architectural_defense_score}
                             </span>
-                            <span className="text-xs text-slate-400 font-medium">/ 100</span>
+                            <span className="text-xs text-neutral-400 font-medium">/ 100</span>
                           </div>
                         </div>
 
-                        <div className="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/60">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 block mb-1">
+                        <div className="p-4 rounded-xs border border-neutral-300 bg-neutral-100/60">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-900 block mb-1">
                             Video & Eye Contact (15%)
                           </span>
                           <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-extrabold text-indigo-950 font-mono">
+                            <span className="text-3xl font-extrabold text-neutral-950 font-mono">
                               {Math.round(eyeContactRatio * 100)}%
                             </span>
-                            <span className="text-xs text-indigo-700 font-bold">
+                            <span className="text-xs text-neutral-900 font-bold">
                               {eyeContactRatio >= 0.75 ? '✓ Composed' : '⚠️ Gaze Drift'}
                             </span>
                           </div>
@@ -1157,7 +1157,7 @@ export const RepoGroundedStudio: React.FC = () => {
 
                       {/* Anti-Cheat Detailed Explanation */}
                       <div
-                        className={`p-4 rounded-2xl border text-xs leading-relaxed ${
+                        className={`p-4 rounded-xs border text-xs leading-relaxed ${
                           assessmentResult.anti_cheat_analysis.ai_evasion_risk === 'Low'
                             ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
                             : 'bg-red-50 border-red-200 text-red-950'
@@ -1182,14 +1182,14 @@ export const RepoGroundedStudio: React.FC = () => {
                       {/* Missing Primitives / Deficits */}
                       {assessmentResult.pinpointed_deficits.length > 0 && (
                         <div className="space-y-2">
-                          <span className="text-xs font-bold text-slate-900 block">
+                          <span className="text-xs font-bold text-neutral-900 block">
                             Pinpointed Code Deficits ({assessmentResult.pinpointed_deficits.length}):
                           </span>
                           <div className="space-y-2">
                             {assessmentResult.pinpointed_deficits.map((d, i) => (
                               <div
                                 key={i}
-                                className="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs flex items-start gap-2.5"
+                                className="bg-amber-50 border border-amber-200 p-3 rounded-xs text-xs flex items-start gap-2.5"
                               >
                                 <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
                                 <div>
@@ -1206,10 +1206,10 @@ export const RepoGroundedStudio: React.FC = () => {
 
                       {/* AI-Voiced Exemplar Audio Player */}
                       {assessmentResult.exemplar_defense && (
-                        <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-2xl p-5 space-y-4 border border-indigo-900 shadow-md">
+                        <div className="bg-gradient-to-r from-neutral-900 to-neutral-950 text-white rounded-xs p-5 space-y-4 border border-neutral-950 shadow-md">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
-                              <Volume2 className="w-4 h-4 text-indigo-400" />
+                              <Volume2 className="w-4 h-4 text-neutral-700" />
                               <span className="font-bold text-sm text-white">
                                 AI-Voiced Exemplar Defense (~140 WPM Pacing)
                               </span>
@@ -1218,17 +1218,17 @@ export const RepoGroundedStudio: React.FC = () => {
                             <div className="flex items-center gap-2">
                               <button
                                 onClick={() => setPlaybackSpeed(playbackSpeed === 1.0 ? 1.1 : 1.0)}
-                                className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 transition-all"
+                                className="text-[11px] font-mono px-2.5 py-1 rounded-xs bg-white/10 hover:bg-white/20 text-neutral-300 transition-all"
                               >
                                 {playbackSpeed}x Speed
                               </button>
 
                               <button
                                 onClick={playExemplarWithPacing}
-                                className={`text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-2 transition-all shadow-sm ${
+                                className={`text-xs font-bold px-4 py-2 rounded-xs flex items-center gap-2 transition-all shadow-sm ${
                                   isPlayingExemplar
                                     ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                                    : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                                    : 'bg-neutral-900 hover:bg-neutral-700 text-white'
                                 }`}
                               >
                                 {isPlayingExemplar ? (
@@ -1247,14 +1247,14 @@ export const RepoGroundedStudio: React.FC = () => {
                           </div>
 
                           {/* Synchronous Highlight Tracking */}
-                          <div className="space-y-2 text-xs text-slate-300 leading-relaxed bg-black/40 p-4 rounded-xl border border-white/5">
+                          <div className="space-y-2 text-xs text-neutral-300 leading-relaxed bg-black/40 p-4 rounded-xs border border-white/5">
                             {assessmentResult.exemplar_defense.speech_segments.map((seg, idx) => (
                               <span
                                 key={idx}
                                 className={`transition-all duration-200 inline-block mr-2 ${
                                   activeSegmentIndex === idx
-                                    ? 'bg-indigo-500/50 text-white font-semibold rounded px-2 py-0.5 border border-indigo-400/60'
-                                    : 'text-slate-300'
+                                    ? 'bg-neutral-700/50 text-white font-semibold rounded px-2 py-0.5 border border-neutral-700/60'
+                                    : 'text-neutral-300'
                                 }`}
                               >
                                 {seg.text}
@@ -1267,7 +1267,7 @@ export const RepoGroundedStudio: React.FC = () => {
                   )}
                 </>
               ) : (
-                <div className="p-12 text-center text-slate-400 bg-white rounded-3xl border border-slate-200">
+                <div className="p-12 text-center text-neutral-400 bg-white rounded-3xl border border-neutral-200">
                   Select a probing question from the left panel to begin.
                 </div>
               )}

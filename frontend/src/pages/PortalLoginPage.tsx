@@ -99,21 +99,21 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
     <div className="widescreen-container py-12 font-sans space-y-10 min-h-[85vh] flex flex-col justify-center">
       {/* Header */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-4 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs">
+        <div className="inline-flex items-center gap-2 px-4 py-1 bg-neutral-100 border border-neutral-300 text-neutral-900 text-xs font-bold uppercase tracking-wider rounded-xs shadow-xs">
           <Sparkles className="w-3.5 h-3.5" />
           <span>Multimodal AI Interview Platform</span>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-neutral-900 tracking-tight">
           Select Your Role to Continue
         </h1>
-        <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
+        <p className="text-sm sm:text-base text-neutral-600 leading-relaxed max-w-2xl mx-auto">
           Choose whether you are an <strong>Interviewer</strong> creating assessments and setting questions with model answers,
           or a <strong>Candidate</strong> practicing or taking an assessment via invite link.
         </p>
       </div>
 
       {error && (
-        <div className="max-w-xl mx-auto w-full bg-rose-50 border border-rose-200 text-rose-700 text-xs p-4 rounded-xl flex items-center gap-2.5">
+        <div className="max-w-xl mx-auto w-full bg-rose-50 border border-rose-200 text-rose-700 text-xs p-4 rounded-xs flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -124,49 +124,49 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
         {/* =========================================================================
             CHOICE 1: INTERVIEWER / EXAMINER
            ========================================================================= */}
-        <div className="bg-white rounded-xl border-2 border-slate-200 hover:border-indigo-500 shadow-sm transition-all p-8 sm:p-10 flex flex-col justify-between space-y-8 relative overflow-hidden group">
+        <div className="bg-white rounded-xs border-2 border-neutral-200 hover:border-neutral-700 shadow-sm transition-all p-8 sm:p-10 flex flex-col justify-between space-y-8 relative overflow-hidden group">
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <div className="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs">
-                <Briefcase className="w-6 h-6 text-indigo-400" />
+              <div className="w-12 h-12 rounded-xs bg-neutral-900 text-white flex items-center justify-center shadow-xs">
+                <Briefcase className="w-6 h-6 text-neutral-700" />
               </div>
-              <span className="bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-xl">
+              <span className="bg-neutral-100 text-neutral-700 border border-neutral-200 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-xs">
                 Interviewer / Examiner Portal
               </span>
             </div>
 
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">
+              <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 group-hover:text-neutral-900 transition-colors">
                 Interviewer & Examiner Studio
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+              <p className="text-xs sm:text-sm text-neutral-600 mt-2 leading-relaxed">
                 Design custom interviews, set questions with model correct answers, generate candidate invite links, and review AI Sentence-BERT semantic evaluations.
               </p>
             </div>
 
-            <div className="space-y-3 pt-2 text-xs text-slate-700">
+            <div className="space-y-3 pt-2 text-xs text-neutral-700">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-neutral-900 shrink-0" />
                 <span>Author custom questions and ideal model answers</span>
               </div>
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-neutral-900 shrink-0" />
                 <span>Automated Sentence-BERT semantic similarity scoring</span>
               </div>
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-neutral-900 shrink-0" />
                 <span>Generate shareable candidate invite codes & links</span>
               </div>
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-neutral-900 shrink-0" />
                 <span>Track candidate submissions, WPM, and speech pacing</span>
               </div>
             </div>
           </div>
 
           {/* Action Track Buttons */}
-          <div className="space-y-3 pt-6 border-t border-slate-200">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+          <div className="space-y-3 pt-6 border-t border-neutral-200">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">
               Choose Track to Author:
             </span>
 
@@ -174,18 +174,18 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
               <button
                 onClick={() => handleLaunchRole('recruiter', 'tech')}
                 disabled={isLoading}
-                className="bg-slate-900 hover:bg-indigo-600 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xs"
+                className="bg-neutral-900 hover:bg-neutral-900 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xs"
               >
-                <Code2 className="w-4 h-4 text-indigo-400" />
+                <Code2 className="w-4 h-4 text-neutral-700" />
                 <span>Tech Track</span>
               </button>
 
               <button
                 onClick={() => handleLaunchRole('recruiter', 'sales')}
                 disabled={isLoading}
-                className="bg-slate-900 hover:bg-indigo-600 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xs"
+                className="bg-neutral-900 hover:bg-neutral-900 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xs"
               >
-                <TrendingUp className="w-4 h-4 text-indigo-400" />
+                <TrendingUp className="w-4 h-4 text-neutral-700" />
                 <span>Sales Track</span>
               </button>
             </div>
@@ -193,7 +193,7 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
             <button
               onClick={() => handleLaunchRole('recruiter', 'tech')}
               disabled={isLoading}
-              className="w-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs uppercase tracking-wider py-3 px-5 rounded-xl transition-all flex items-center justify-between group/btn disabled:opacity-50"
+              className="w-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-neutral-800 font-bold text-xs uppercase tracking-wider py-3 px-5 rounded-xs transition-all flex items-center justify-between group/btn disabled:opacity-50"
             >
               <span>Enter Interviewer Studio (Sarah Jenkins)</span>
               <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
@@ -204,30 +204,30 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
         {/* =========================================================================
             CHOICE 2: CANDIDATE / APPLICANT
            ========================================================================= */}
-        <div className="bg-white rounded-xl border-2 border-slate-200 hover:border-indigo-500 shadow-sm transition-all p-8 sm:p-10 flex flex-col justify-between space-y-8 relative overflow-hidden group">
+        <div className="bg-white rounded-xs border-2 border-neutral-200 hover:border-neutral-700 shadow-sm transition-all p-8 sm:p-10 flex flex-col justify-between space-y-8 relative overflow-hidden group">
           <div className="space-y-6">
             <div className="flex items-center justify-between">
-              <div className="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
+              <div className="w-12 h-12 rounded-xs bg-neutral-900 text-white flex items-center justify-center shadow-xs">
                 <GraduationCap className="w-6 h-6" />
               </div>
-              <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-xl">
+              <span className="bg-neutral-100 text-neutral-900 border border-neutral-300 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-xs">
                 Candidate / Applicant Portal
               </span>
             </div>
 
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 group-hover:text-indigo-700 transition-colors">
+              <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 group-hover:text-neutral-900 transition-colors">
                 Candidate Workspace & Practice Hub
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+              <p className="text-xs sm:text-sm text-neutral-600 mt-2 leading-relaxed">
                 Take an assessment created by your interviewer via invite code/link, practice live interactive mock scenarios, and inspect AI speech coach feedback.
               </p>
             </div>
 
             {/* Quick Invite Code Ingestion Box */}
-            <form onSubmit={handleInviteSubmit} className="p-4 bg-indigo-50/50 border border-indigo-200 rounded-xl space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-950 flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-indigo-600" />
+            <form onSubmit={handleInviteSubmit} className="p-4 bg-neutral-100/50 border border-neutral-300 rounded-xs space-y-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-950 flex items-center gap-1.5">
+                <KeyRound className="w-3.5 h-3.5 text-neutral-900" />
                 <span>Have an Interview Link or Code?</span>
               </span>
               <div className="flex gap-2">
@@ -236,37 +236,37 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
                   value={inviteCodeInput}
                   onChange={(e) => setInviteCodeInput(e.target.value)}
                   placeholder="e.g. TECH-101 or paste link"
-                  className="flex-1 bg-white border border-slate-300 text-xs px-3 py-2 rounded-xl font-mono focus:border-indigo-500 focus:outline-none"
+                  className="flex-1 bg-white border border-neutral-300 text-xs px-3 py-2 rounded-xs font-mono focus:border-neutral-700 focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={!inviteCodeInput.trim()}
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shrink-0 disabled:opacity-50"
+                  className="px-4 py-2 bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-wider rounded-xs shrink-0 disabled:opacity-50"
                 >
                   Start →
                 </button>
               </div>
             </form>
 
-            <div className="space-y-3 pt-1 text-xs text-slate-700">
+            <div className="space-y-3 pt-1 text-xs text-neutral-700">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-neutral-900 shrink-0" />
                 <span>Take custom interviewer assessments with live voice or text</span>
               </div>
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-neutral-900 shrink-0" />
                 <span>Side-by-side answer comparisons with model exemplar answers</span>
               </div>
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-neutral-900 shrink-0" />
                 <span>Hear exemplar delivery in realistic human AI voice (~140 WPM)</span>
               </div>
             </div>
           </div>
 
           {/* Action Track Buttons */}
-          <div className="space-y-3 pt-6 border-t border-slate-200">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+          <div className="space-y-3 pt-6 border-t border-neutral-200">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">
               Choose Track to Practice:
             </span>
 
@@ -274,18 +274,18 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
               <button
                 onClick={() => handleLaunchRole('candidate', 'tech')}
                 disabled={isLoading}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xs"
+                className="bg-neutral-900 hover:bg-neutral-900 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xs"
               >
-                <Code2 className="w-4 h-4 text-indigo-200" />
+                <Code2 className="w-4 h-4 text-neutral-300" />
                 <span>Tech Track</span>
               </button>
 
               <button
                 onClick={() => handleLaunchRole('candidate', 'sales')}
                 disabled={isLoading}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xs"
+                className="bg-neutral-900 hover:bg-neutral-900 text-white font-bold text-xs uppercase tracking-wider py-3 px-4 rounded-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 shadow-xs"
               >
-                <TrendingUp className="w-4 h-4 text-indigo-200" />
+                <TrendingUp className="w-4 h-4 text-neutral-300" />
                 <span>Sales Track</span>
               </button>
             </div>
@@ -293,7 +293,7 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
             <button
               onClick={() => handleLaunchRole('candidate', 'tech')}
               disabled={isLoading}
-              className="w-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 font-bold text-xs uppercase tracking-wider py-3 px-5 rounded-xl transition-all flex items-center justify-between group/btn disabled:opacity-50"
+              className="w-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 text-neutral-800 font-bold text-xs uppercase tracking-wider py-3 px-5 rounded-xs transition-all flex items-center justify-between group/btn disabled:opacity-50"
             >
               <span>Enter Candidate Practice Hub (Alex Chen)</span>
               <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
@@ -306,7 +306,7 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
       <div className="text-center pt-2">
         <button
           onClick={() => setShowCustomLogin(!showCustomLogin)}
-          className="text-xs text-slate-500 hover:text-indigo-600 transition-colors inline-flex items-center gap-1.5 font-medium"
+          className="text-xs text-neutral-500 hover:text-neutral-900 transition-colors inline-flex items-center gap-1.5 font-medium"
         >
           <span>Need custom email login? Click here</span>
           <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showCustomLogin ? 'rotate-180' : ''}`} />
@@ -314,19 +314,19 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
       </div>
 
       {showCustomLogin && (
-        <form onSubmit={handleCustomSubmit} className="max-w-md mx-auto w-full bg-white p-6 border border-slate-300 rounded-xl shadow-sm space-y-4">
-          <div className="flex border-b border-slate-200 pb-2 gap-4">
+        <form onSubmit={handleCustomSubmit} className="max-w-md mx-auto w-full bg-white p-6 border border-neutral-300 rounded-xs shadow-sm space-y-4">
+          <div className="flex border-b border-neutral-200 pb-2 gap-4">
             <button
               type="button"
               onClick={() => setActiveTab('candidate')}
-              className={`text-xs font-bold uppercase pb-1 ${activeTab === 'candidate' ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-slate-400'}`}
+              className={`text-xs font-bold uppercase pb-1 ${activeTab === 'candidate' ? 'text-neutral-900 border-b-2 border-neutral-900' : 'text-neutral-400'}`}
             >
               Candidate
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('recruiter')}
-              className={`text-xs font-bold uppercase pb-1 ${activeTab === 'recruiter' ? 'text-indigo-600 border-b-2 border-indigo-600' : 'text-slate-400'}`}
+              className={`text-xs font-bold uppercase pb-1 ${activeTab === 'recruiter' ? 'text-neutral-900 border-b-2 border-neutral-900' : 'text-neutral-400'}`}
             >
               Interviewer
             </button>
@@ -336,7 +336,7 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email address"
-            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500"
+            className="w-full text-xs px-3 py-2 border border-neutral-300 rounded-xs focus:outline-none focus:border-neutral-700"
             required
           />
           <input
@@ -344,13 +344,13 @@ export const PortalLoginPage: React.FC<PortalLoginPageProps> = ({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
-            className="w-full text-xs px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-indigo-500"
+            className="w-full text-xs px-3 py-2 border border-neutral-300 rounded-xs focus:outline-none focus:border-neutral-700"
             required
           />
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors"
+            className="w-full py-2.5 bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-wider rounded-xs transition-colors"
           >
             Sign In
           </button>

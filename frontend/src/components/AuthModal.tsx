@@ -76,11 +76,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 font-sans">
-      <div className="bg-white border border-slate-200 rounded-xl w-full max-w-md p-6 sm:p-8 shadow-2xl relative text-slate-900 space-y-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/60 backdrop-blur-xs p-4 font-sans">
+      <div className="bg-white border border-neutral-200 rounded-xs w-full max-w-md p-6 sm:p-8 shadow-2xl relative text-neutral-900 space-y-6">
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-slate-400 hover:text-slate-800 transition-colors"
+          className="absolute top-5 right-5 text-neutral-400 hover:text-neutral-800 transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
@@ -88,24 +88,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {currentUser ? (
           <div className="space-y-6">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
+              <div className="w-12 h-12 rounded-xs bg-neutral-100 border border-neutral-300 flex items-center justify-center text-neutral-900">
                 <UserIcon className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">{currentUser.display_name}</h3>
-                <p className="text-xs text-slate-500 font-semibold">{currentUser.email}</p>
+                <h3 className="text-base font-bold text-neutral-900">{currentUser.display_name}</h3>
+                <p className="text-xs text-neutral-500 font-semibold">{currentUser.email}</p>
               </div>
             </div>
 
-            <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl text-xs space-y-3 text-slate-700">
+            <div className="bg-neutral-50 border border-neutral-200 p-4 rounded-xs text-xs space-y-3 text-neutral-700">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-600">Account Status:</span>
-                <span className="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-xl uppercase tracking-wider text-[10px]">
+                <span className="font-bold text-neutral-600">Account Status:</span>
+                <span className="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-xs uppercase tracking-wider text-[10px]">
                   {currentUser.account_status}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-600">Audio Consent:</span>
+                <span className="font-bold text-neutral-600">Audio Consent:</span>
                 <button
                   type="button"
                   onClick={async () => {
@@ -118,7 +118,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       setError(e?.message || 'Failed to update consent.');
                     }
                   }}
-                  className={`text-[11px] px-2.5 py-1 rounded-xl border font-bold uppercase tracking-wider transition-colors ${
+                  className={`text-[11px] px-2.5 py-1 rounded-xs border font-bold uppercase tracking-wider transition-colors ${
                     currentUser.consent_recording
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                       : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
@@ -130,8 +130,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
 
             {/* Privacy & Recording Retention Controls */}
-            <div className="border-t border-slate-200 pt-4 space-y-3">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+            <div className="border-t border-neutral-200 pt-4 space-y-3">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">
                 Privacy & Data Retention
               </span>
               <button
@@ -151,7 +151,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     setIsLoading(false);
                   }
                 }}
-                className="w-full py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                className="w-full py-2.5 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 text-xs font-bold uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-1.5"
               >
                 <span>Delete All My Voice Recordings</span>
               </button>
@@ -183,14 +183,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex-1 py-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors"
+                className="flex-1 py-2.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold uppercase tracking-wider rounded-xs transition-colors"
               >
                 Sign Out
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors"
+                className="flex-1 py-2.5 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 text-xs font-bold uppercase tracking-wider rounded-xs transition-colors"
               >
                 Close
               </button>
@@ -199,16 +199,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         ) : (
           <div className="space-y-5">
             <div className="text-center">
-              <h3 className="text-lg font-bold text-slate-900 tracking-tight">
+              <h3 className="text-lg font-bold text-neutral-900 tracking-tight">
                 {isRegister ? 'Create Candidate Account' : 'Candidate Sign In'}
               </h3>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-neutral-500 mt-1">
                 Access your personalized interview history, reports, and progress tracking.
               </p>
             </div>
 
             {error && (
-              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2">
+              <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -217,47 +217,47 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <form onSubmit={handleSubmit} className="space-y-4">
               {isRegister && (
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Full Name</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">Full Name</label>
                   <div className="relative">
-                    <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+                    <UserIcon className="w-4 h-4 text-neutral-400 absolute left-3 top-3.5" />
                     <input
                       type="text"
                       required
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       placeholder="Jane Doe"
-                      className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 outline-none"
+                      className="w-full bg-white border border-neutral-300 rounded-xs pl-9 pr-3 py-2.5 text-xs text-neutral-900 placeholder-neutral-400 focus:border-neutral-700 outline-none"
                     />
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Email Address</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">Email Address</label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+                  <Mail className="w-4 h-4 text-neutral-400 absolute left-3 top-3.5" />
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="candidate@example.com"
-                    className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 outline-none"
+                    className="w-full bg-white border border-neutral-300 rounded-xs pl-9 pr-3 py-2.5 text-xs text-neutral-900 placeholder-neutral-400 focus:border-neutral-700 outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Password</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-700 mb-1">Password</label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
+                  <Lock className="w-4 h-4 text-neutral-400 absolute left-3 top-3.5" />
                   <input
                     type="password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:border-indigo-500 outline-none"
+                    className="w-full bg-white border border-neutral-300 rounded-xs pl-9 pr-3 py-2.5 text-xs text-neutral-900 placeholder-neutral-400 focus:border-neutral-700 outline-none"
                   />
                 </div>
               </div>
@@ -269,9 +269,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     id="consent"
                     checked={consentRecording}
                     onChange={(e) => setConsentRecording(e.target.checked)}
-                    className="mt-0.5 rounded-xl border-slate-300 text-indigo-600 focus:ring-0"
+                    className="mt-0.5 rounded-xs border-neutral-300 text-neutral-900 focus:ring-0"
                   />
-                  <label htmlFor="consent" className="text-xs text-slate-600 leading-snug">
+                  <label htmlFor="consent" className="text-xs text-neutral-600 leading-snug">
                     I consent to voice audio recording and automated AI speech analysis for assessment coaching.
                   </label>
                 </div>
@@ -280,7 +280,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-2 mt-2 shadow-xs"
+                className="w-full py-3 bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 mt-2 shadow-xs"
               >
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -292,14 +292,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </form>
 
-            <div className="pt-4 border-t border-slate-200 flex flex-col gap-2">
+            <div className="pt-4 border-t border-neutral-200 flex flex-col gap-2">
               <button
                 type="button"
                 onClick={handleDemoLogin}
                 disabled={isLoading}
-                className="w-full py-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-2 shadow-xs"
+                className="w-full py-2.5 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-neutral-800 text-xs font-bold uppercase tracking-wider rounded-xs transition-colors flex items-center justify-center gap-2 shadow-xs"
               >
-                <Shield className="w-4 h-4 text-indigo-600" />
+                <Shield className="w-4 h-4 text-neutral-900" />
                 <span>Instant Sign In (Demo Account)</span>
               </button>
 
@@ -309,7 +309,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setIsRegister(!isRegister);
                   setError(null);
                 }}
-                className="text-xs text-indigo-600 hover:underline text-center font-bold pt-1"
+                className="text-xs text-neutral-900 hover:underline text-center font-bold pt-1"
               >
                 {isRegister ? 'Already have an account? Sign In' : "Don't have an account? Register here"}
               </button>

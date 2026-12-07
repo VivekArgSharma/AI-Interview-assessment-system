@@ -245,7 +245,8 @@ export class ApiService {
       headers: this.getHeaders(),
     });
     if (!res.ok) {
-      throw new Error('Failed to end interview session');
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.detail || 'Failed to end interview session');
     }
     return res.json();
   }
@@ -305,6 +306,27 @@ export class ApiService {
         method: 'POST',
         headers: this.getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(metrics),
+      });
+      if (!res.ok) return null;
+      return res.json();
+    } catch {
+      return null;
+    }
+  }
+
+  static async uploadSessionVideo(
+    sessionId: string,
+    videoBlob: Blob,
+    gazeTimeline: Array<{ t: number; direct: boolean; ratio: number }>
+  ): Promise<any> {
+    try {
+      const formData = new FormData();
+      formData.append('file', videoBlob, `${sessionId}.webm`);
+      formData.append('gaze_timeline', JSON.stringify(gazeTimeline));
+      const res = await fetch(`${API_BASE_URL}/interviews/${sessionId}/video`, {
+        method: 'POST',
+        headers: this.getHeaders(),
+        body: formData,
       });
       if (!res.ok) return null;
       return res.json();
@@ -919,6 +941,18 @@ export class ApiService {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.detail || 'Failed to start interview by invite code.');
+    }
+    return res.json();
+  }
+
+  static async startDemoInterview(): Promise<any> {
+    const res = await fetch(`${API_BASE_URL}/custom-interviews/start-demo`, {
+      method: 'POST',
+      headers: this.getHeaders({ 'Content-Type': 'application/json' }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to start live demo interview.');
     }
     return res.json();
   }

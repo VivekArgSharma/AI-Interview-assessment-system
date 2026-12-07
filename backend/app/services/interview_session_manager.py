@@ -288,7 +288,8 @@ class InterviewSessionManager:
         most_uncertain_dim = aigp_metrics.get("most_uncertain_dimension") or (current_stage.get("title") if current_stage else "Technical Depth")
         weak_scores = [a["score"] for a in stage_assessments if a["score"] <= 1]
         should_followup = bool(
-            session.follow_up_count_current_stage == 0
+            session.mode != "demo_showcase"
+            and session.follow_up_count_current_stage == 0
             and question.question_type in ["initial", "standard"]
             and (aigp_metrics.get("requires_active_probe") or len(weak_scores) >= 1 or len(clean_transcript.split()) < 15)
         )
@@ -355,7 +356,7 @@ class InterviewSessionManager:
             .order_by(Question.sequence_number)
             .all()
         )
-        has_custom_preseeded = len(custom_q_list) >= 1 and session.mode == "custom_interview"
+        has_custom_preseeded = len(custom_q_list) >= 1 and session.mode in ("custom_interview", "demo_showcase")
 
         effective_total_stages = len(custom_q_list) if has_custom_preseeded else len(stages)
 

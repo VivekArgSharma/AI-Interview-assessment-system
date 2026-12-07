@@ -515,18 +515,18 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
   return (
     <div className="widescreen-container py-8 space-y-10 font-sans">
       {/* Top Banner / Role Switcher */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white border border-neutral-200 rounded-xs p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="flex items-center gap-2.5 mb-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 bg-neutral-100 text-neutral-900 border border-neutral-300 rounded-xs">
               Interviewer & Examiner Studio
             </span>
-            <span className="text-xs text-slate-500 font-medium">Custom Question Authoring & Semantic Scoring</span>
+            <span className="text-xs text-neutral-500 font-medium">Custom Question Authoring & Semantic Scoring</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
             Create Custom Interview & Generate Candidate Link
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1 max-w-3xl">
+          <p className="text-xs sm:text-sm text-neutral-600 mt-1 max-w-3xl">
             Choose between <strong>Tech</strong> and <strong>Sales</strong> tracks. Author your questions and model correct answers.
             Our Sentence-BERT engine will automatically derive semantic meaning and score candidate responses against your standards.
           </p>
@@ -535,7 +535,7 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
         <div className="shrink-0 flex items-center gap-3">
           <button
             onClick={onSwitchToCandidate}
-            className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold uppercase tracking-wider rounded-xl border border-slate-300 transition-colors flex items-center gap-2"
+            className="px-5 py-2.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold uppercase tracking-wider rounded-xs border border-neutral-300 transition-colors flex items-center gap-2"
           >
             <span>Switch to Candidate Mode</span>
             <ArrowRight className="w-4 h-4" />
@@ -547,31 +547,31 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <button
           onClick={() => handleTrackChange('tech')}
-          className={`p-6 rounded-xl border text-left transition-all flex items-start gap-4 ${
+          className={`p-6 rounded-xs border text-left transition-all flex items-start gap-4 ${
             selectedTrack === 'tech'
-              ? 'bg-white border-indigo-500 ring-2 ring-indigo-500/20 shadow-sm'
-              : 'bg-white border-slate-200 hover:border-slate-300'
+              ? 'bg-white border-neutral-700 ring-2 ring-neutral-700/20 shadow-sm'
+              : 'bg-white border-neutral-200 hover:border-neutral-300'
           }`}
         >
           <div
-            className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+            className={`w-12 h-12 rounded-xs flex items-center justify-center shrink-0 ${
               selectedTrack === 'tech'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-slate-100 text-slate-600'
+                ? 'bg-neutral-900 text-white'
+                : 'bg-neutral-100 text-neutral-600'
             }`}
           >
             <Code2 className="w-6 h-6" />
           </div>
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-slate-900">Technical Track (Software Engineering)</span>
+              <span className="text-base font-bold text-neutral-900">Technical Track (Software Engineering)</span>
               {selectedTrack === 'tech' && (
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-xl bg-indigo-100 text-indigo-800 uppercase">
+                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-xs bg-neutral-100 text-neutral-950 uppercase">
                   Active
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-neutral-500 leading-relaxed">
               Distributed systems, idempotency keys, race conditions, architecture trade-offs, and debugging triage.
             </p>
           </div>
@@ -579,31 +579,31 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
 
         <button
           onClick={() => handleTrackChange('sales')}
-          className={`p-6 rounded-xl border text-left transition-all flex items-start gap-4 ${
+          className={`p-6 rounded-xs border text-left transition-all flex items-start gap-4 ${
             selectedTrack === 'sales'
-              ? 'bg-white border-indigo-500 ring-2 ring-indigo-500/20 shadow-sm'
-              : 'bg-white border-slate-200 hover:border-slate-300'
+              ? 'bg-white border-neutral-700 ring-2 ring-neutral-700/20 shadow-sm'
+              : 'bg-white border-neutral-200 hover:border-neutral-300'
           }`}
         >
           <div
-            className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${
+            className={`w-12 h-12 rounded-xs flex items-center justify-center shrink-0 ${
               selectedTrack === 'sales'
-                ? 'bg-indigo-600 text-white'
-                : 'bg-slate-100 text-slate-600'
+                ? 'bg-neutral-900 text-white'
+                : 'bg-neutral-100 text-neutral-600'
             }`}
           >
             <TrendingUp className="w-6 h-6" />
           </div>
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-base font-bold text-slate-900">Sales Track (Consultative Negotiation)</span>
+              <span className="text-base font-bold text-neutral-900">Sales Track (Consultative Negotiation)</span>
               {selectedTrack === 'sales' && (
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-xl bg-indigo-100 text-indigo-800 uppercase">
+                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-xs bg-neutral-100 text-neutral-950 uppercase">
                   Active
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-xs text-neutral-500 leading-relaxed">
               Price objection handling, value proposition framing, executive de-escalation, and mutual closing plans.
             </p>
           </div>
@@ -612,7 +612,7 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
 
       {/* Generated Link Card Notification */}
       {createdInterview && (
-        <div className="bg-emerald-50 border-2 border-emerald-500 rounded-xl p-6 sm:p-8 shadow-sm space-y-4 animate-in fade-in">
+        <div className="bg-emerald-50 border-2 border-emerald-500 rounded-xs p-6 sm:p-8 shadow-sm space-y-4 animate-in fade-in">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
@@ -625,25 +625,25 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
                 </p>
               </div>
             </div>
-            <span className="text-xs font-mono font-bold px-3 py-1 bg-emerald-200 text-emerald-900 rounded-xl uppercase">
+            <span className="text-xs font-mono font-bold px-3 py-1 bg-emerald-200 text-emerald-900 rounded-xs uppercase">
               {createdInterview.track} Track
             </span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
             {/* Invite Code Box */}
-            <div className="p-4 bg-white border border-emerald-200 rounded-xl flex items-center justify-between">
+            <div className="p-4 bg-white border border-emerald-200 rounded-xs flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
                   Candidate 6-Character Invite Code
                 </span>
-                <span className="text-2xl font-mono font-extrabold text-slate-900 tracking-wider">
+                <span className="text-2xl font-mono font-extrabold text-neutral-900 tracking-wider">
                   {createdInterview.invite_code}
                 </span>
               </div>
               <button
                 onClick={() => handleCopy(createdInterview.invite_code, 'code')}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl flex items-center gap-1.5 transition-colors"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider rounded-xs flex items-center gap-1.5 transition-colors"
               >
                 {copiedCode ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedCode ? 'Copied!' : 'Copy Code'}</span>
@@ -651,12 +651,12 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
             </div>
 
             {/* Direct Link Box */}
-            <div className="p-4 bg-white border border-emerald-200 rounded-xl flex items-center justify-between">
+            <div className="p-4 bg-white border border-emerald-200 rounded-xs flex items-center justify-between">
               <div className="overflow-hidden mr-3">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
                   Direct Shareable Link
                 </span>
-                <span className="text-xs font-mono font-semibold text-slate-700 truncate block">
+                <span className="text-xs font-mono font-semibold text-neutral-700 truncate block">
                   {window.location.origin}/?invite={createdInterview.invite_code}
                 </span>
               </div>
@@ -664,7 +664,7 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
                 onClick={() =>
                   handleCopy(`${window.location.origin}/?invite=${createdInterview.invite_code}`, 'link')
                 }
-                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl flex items-center gap-1.5 transition-colors shrink-0"
+                className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-xs flex items-center gap-1.5 transition-colors shrink-0"
               >
                 {copiedLink ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
                 <span>{copiedLink ? 'Copied!' : 'Copy Link'}</span>
@@ -675,33 +675,33 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
       )}
 
       {errorMsg && (
-        <div className="p-4 bg-rose-50 border border-rose-300 text-rose-800 rounded-xl text-xs flex items-center gap-3">
+        <div className="p-4 bg-rose-50 border border-rose-300 text-rose-800 rounded-xs text-xs flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
           <span className="font-semibold">{errorMsg}</span>
         </div>
       )}
 
       {/* AI JD-to-Rubric & Skill Radar Generator */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border border-indigo-500/30 rounded-xl p-6 sm:p-8 shadow-md text-white space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="bg-gradient-to-r from-neutral-900 via-neutral-850 to-neutral-900 border border-neutral-700/30 rounded-xs p-6 sm:p-8 shadow-md text-white space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-neutral-800">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-xl bg-indigo-600 text-white font-mono">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-xs bg-neutral-900 text-white font-mono">
                 AI Recruiter Magic
               </span>
-              <span className="text-xs text-slate-400 font-mono">1-Click Synthesis</span>
+              <span className="text-xs text-neutral-400 font-mono">1-Click Synthesis</span>
             </div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-indigo-400" />
+              <Sparkles className="w-4 h-4 text-neutral-700" />
               <span>Job Description (JD) to Interview Rubric & Competency Radar</span>
             </h3>
-            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+            <p className="text-xs text-neutral-300 max-w-2xl leading-relaxed">
               Paste any raw Job Description below. Our LLM agent extracts core competencies, establishes target benchmark radar polygons, and auto-generates balanced verbal questions, live C++ bug-fix drills, and algorithmic LeetCode challenges in 3 seconds.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block w-full md:w-auto">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block w-full md:w-auto">
               Sample Templates:
             </span>
             <button
@@ -715,7 +715,7 @@ Key responsibilities:
 - Optimize high-throughput PostgreSQL and Redis caching layers.
 - Triage critical production memory leaks, iterator invalidation bugs, and latency spikes.`);
               }}
-              className="text-[10px] font-mono px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 transition-colors"
+              className="text-[10px] font-mono px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 transition-colors"
             >
               Staff Backend (Stripe)
             </button>
@@ -730,7 +730,7 @@ Key responsibilities:
 - Overcome aggressive procurement price objections and executive hesitation.
 - Partner with technical solutions architects to de-escalate competitive bake-offs.`);
               }}
-              className="text-[10px] font-mono px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 transition-colors"
+              className="text-[10px] font-mono px-2.5 py-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700 transition-colors"
             >
               Enterprise AE (Datadog)
             </button>
@@ -743,11 +743,11 @@ Key responsibilities:
             onChange={(e) => setJdText(e.target.value)}
             rows={4}
             placeholder="Paste Job Description text here (e.g. Senior Backend Engineer with Distributed Systems, C++, High Concurrency, Microservices...)..."
-            className="w-full text-xs font-mono bg-slate-950 border border-slate-700 rounded-xl p-3.5 text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none resize-none"
+            className="w-full text-xs font-mono bg-neutral-950 border border-neutral-700 rounded-xs p-3.5 text-neutral-200 placeholder-neutral-500 focus:border-neutral-700 focus:outline-none resize-none"
           />
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-neutral-400">
               {targetCompetencies.length > 0 && (
                 <span className="text-emerald-400 font-bold font-mono">
                   ✓ {targetCompetencies.length} Benchmark Competency Targets Established for Spider Radar
@@ -759,7 +759,7 @@ Key responsibilities:
               type="button"
               onClick={handleGenerateFromJD}
               disabled={isGeneratingFromJd || !jdText.trim()}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-xs shrink-0"
+              className="px-6 py-3 bg-neutral-900 hover:bg-neutral-900 disabled:opacity-50 text-white rounded-xs text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-xs shrink-0"
             >
               {isGeneratingFromJd ? (
                 <>
@@ -777,7 +777,7 @@ Key responsibilities:
         </div>
 
         {jdSuccessMsg && (
-          <div className="p-3 bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 rounded-xl text-xs flex items-center gap-2 font-mono">
+          <div className="p-3 bg-emerald-950/60 border border-emerald-500/50 text-emerald-300 rounded-xs text-xs flex items-center gap-2 font-mono">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>{jdSuccessMsg}</span>
           </div>
@@ -786,24 +786,24 @@ Key responsibilities:
 
       {/* Main Authoring Form */}
       <form onSubmit={handleCreateInterview} className="space-y-8">
-        <div className="bg-white border border-slate-200 rounded-xl p-8 space-y-6 shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+        <div className="bg-white border border-neutral-200 rounded-xs p-8 space-y-6 shadow-xs">
+          <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 uppercase tracking-tight">
+              <h2 className="text-lg font-bold text-neutral-900 uppercase tracking-tight">
                 1. Assessment Metadata & Track Configuration
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-neutral-500">
                 Define the role title and duration. Candidates will see this when entering their invite code.
               </p>
             </div>
-            <span className="text-xs font-mono px-3 py-1 bg-slate-100 text-slate-700 border border-slate-200 uppercase font-bold">
+            <span className="text-xs font-mono px-3 py-1 bg-neutral-100 text-neutral-700 border border-neutral-200 uppercase font-bold">
               Track: {selectedTrack}
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="md:col-span-2 space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+              <label className="text-xs font-bold uppercase tracking-wider text-neutral-700 block">
                 Interview Title / Role Name
               </label>
               <input
@@ -811,19 +811,19 @@ Key responsibilities:
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Senior Cloud & Concurrency Assessment"
-                className="w-full px-4 py-3 border border-slate-300 rounded-xl text-xs font-semibold focus:border-indigo-500 focus:outline-none"
+                className="w-full px-4 py-3 border border-neutral-300 rounded-xs text-xs font-semibold focus:border-neutral-700 focus:outline-none"
                 required
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+              <label className="text-xs font-bold uppercase tracking-wider text-neutral-700 block">
                 Expected Duration
               </label>
               <select
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                className="w-full px-4 py-3 border border-slate-300 rounded-xl text-xs font-semibold focus:border-indigo-500 focus:outline-none bg-white"
+                className="w-full px-4 py-3 border border-neutral-300 rounded-xs text-xs font-semibold focus:border-neutral-700 focus:outline-none bg-white"
               >
                 <option value={10}>10 Minutes (Quick Screen)</option>
                 <option value={15}>15 Minutes (Standard Technical)</option>
@@ -838,21 +838,21 @@ Key responsibilities:
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 uppercase tracking-tight">
+              <h2 className="text-lg font-bold text-neutral-900 uppercase tracking-tight">
                 2. Set Questions & Model Correct Answers ({questions.length})
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-neutral-500">
                 Type the question and the exact correct answer standard. The candidate's response will be semantically matched with Sentence-BERT.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold px-3 py-1 bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="text-xs font-mono font-bold px-3 py-1 bg-neutral-100 text-neutral-700 border border-neutral-200">
                 {questions.length} {questions.length === 1 ? 'Question' : 'Questions'}
               </span>
               <button
                 type="button"
                 onClick={() => handleAddQuestion(selectedTrack === 'tech' ? 'coding_bug_fix' : 'verbal')}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+                className="px-4 py-2 bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-wider rounded-xs shadow-xs transition-colors flex items-center gap-1.5"
                 title="Add another question to this assessment"
               >
                 <Plus className="w-4 h-4" />
@@ -865,11 +865,11 @@ Key responsibilities:
             {questions.map((q, idx) => (
               <div
                 key={q.id}
-                className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs space-y-5 hover:border-indigo-400 transition-colors relative"
+                className="bg-white border border-neutral-200 rounded-xs p-6 sm:p-8 shadow-xs space-y-5 hover:border-neutral-700 transition-colors relative"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-3 gap-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-neutral-200 pb-3 gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="w-7 h-7 bg-slate-900 text-white font-mono font-bold text-xs flex items-center justify-center rounded-xl">
+                    <span className="w-7 h-7 bg-neutral-900 text-white font-mono font-bold text-xs flex items-center justify-center rounded-xs">
                       {idx + 1}
                     </span>
                     <input
@@ -877,21 +877,21 @@ Key responsibilities:
                       value={q.stage}
                       onChange={(e) => handleQuestionChange(idx, 'stage', e.target.value)}
                       placeholder="Stage / Category name"
-                      className="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 border border-indigo-200 rounded-xl focus:outline-none"
+                      className="text-xs font-bold text-neutral-900 bg-neutral-100 px-3 py-1 border border-neutral-300 rounded-xs focus:outline-none"
                     />
                   </div>
 
                   <div className="flex items-center gap-2">
                     {/* Track-dependent question format selector */}
                     {selectedTrack === 'tech' && (
-                      <div className="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-slate-100 p-0.5">
+                      <div className="flex items-center border border-neutral-300 rounded-xs overflow-hidden bg-neutral-100 p-0.5">
                         <button
                           type="button"
                           onClick={() => handleQuestionTypeChange(idx, 'verbal')}
                           className={`px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 transition-colors ${
                             q.question_type === 'verbal'
-                              ? 'bg-white text-indigo-700 shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900'
+                              ? 'bg-white text-neutral-900 shadow-xs'
+                              : 'text-neutral-600 hover:text-neutral-900'
                           }`}
                         >
                           <MessageSquare className="w-3 h-3" />
@@ -902,8 +902,8 @@ Key responsibilities:
                           onClick={() => handleQuestionTypeChange(idx, 'coding_bug_fix')}
                           className={`px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 transition-colors ${
                             q.question_type === 'coding_bug_fix'
-                              ? 'bg-indigo-600 text-white shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900'
+                              ? 'bg-neutral-900 text-white shadow-xs'
+                              : 'text-neutral-600 hover:text-neutral-900'
                           }`}
                         >
                           <Terminal className="w-3 h-3" />
@@ -914,8 +914,8 @@ Key responsibilities:
                           onClick={() => handleQuestionTypeChange(idx, 'coding_leetcode')}
                           className={`px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 transition-colors ${
                             q.question_type === 'coding_leetcode'
-                              ? 'bg-slate-900 text-white shadow-xs'
-                              : 'text-slate-600 hover:text-slate-900'
+                              ? 'bg-neutral-900 text-white shadow-xs'
+                              : 'text-neutral-600 hover:text-neutral-900'
                           }`}
                         >
                           <Code className="w-3 h-3" />
@@ -928,7 +928,7 @@ Key responsibilities:
                       <button
                         type="button"
                         onClick={() => handleRemoveQuestion(idx)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors ml-2"
+                        className="p-1.5 text-neutral-400 hover:text-rose-600 transition-colors ml-2"
                         title="Remove question"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -944,7 +944,7 @@ Key responsibilities:
                   <div className="space-y-5">
                     {/* Question Prompt */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block">
+                      <label className="text-xs font-bold uppercase tracking-wider text-neutral-700 block">
                         Question Text (What the candidate is asked)
                       </label>
                       <textarea
@@ -952,7 +952,7 @@ Key responsibilities:
                         value={q.question_text}
                         onChange={(e) => handleQuestionChange(idx, 'question_text', e.target.value)}
                         placeholder="Enter the scenario or technical prompt..."
-                        className="w-full px-4 py-3 border border-slate-300 rounded-xl text-xs font-medium focus:border-indigo-500 focus:outline-none leading-relaxed min-h-[100px]"
+                        className="w-full px-4 py-3 border border-neutral-300 rounded-xs text-xs font-medium focus:border-neutral-700 focus:outline-none leading-relaxed min-h-[100px]"
                         required
                       />
                     </div>
@@ -960,11 +960,11 @@ Key responsibilities:
                     {/* Model Correct Answer */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Model Correct Answer (Semantic Standard)</span>
                         </label>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-neutral-400">
                           Sentence-BERT cosine similarity target
                         </span>
                       </div>
@@ -973,14 +973,14 @@ Key responsibilities:
                         value={q.correct_answer}
                         onChange={(e) => handleQuestionChange(idx, 'correct_answer', e.target.value)}
                         placeholder="Type the ideal candidate response, trade-offs, and architectural solutions..."
-                        className="w-full px-4 py-3 bg-indigo-50/20 border border-indigo-200 rounded-xl text-xs font-medium focus:border-indigo-500 focus:outline-none leading-relaxed text-slate-900 min-h-[120px]"
+                        className="w-full px-4 py-3 bg-neutral-100/20 border border-neutral-300 rounded-xs text-xs font-medium focus:border-neutral-700 focus:outline-none leading-relaxed text-neutral-900 min-h-[120px]"
                         required
                       />
                     </div>
 
                     {/* Key Concepts */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
+                      <label className="text-xs font-bold uppercase tracking-wider text-neutral-600 block">
                         Required Key Concepts (Comma-separated keywords)
                       </label>
                       <input
@@ -988,7 +988,7 @@ Key responsibilities:
                         value={q.key_concepts_text}
                         onChange={(e) => handleQuestionChange(idx, 'key_concepts_text', e.target.value)}
                         placeholder="e.g. idempotency key, Redis SETNX, atomic check, TTL"
-                        className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs font-mono text-slate-700 focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 border border-neutral-300 rounded-xs text-xs font-mono text-neutral-700 focus:border-neutral-700 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1002,11 +1002,11 @@ Key responsibilities:
                     {/* Problem Statement & Bug Description */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                          <Terminal className="w-4 h-4 text-indigo-600" />
+                        <label className="text-xs font-bold uppercase tracking-wider text-neutral-800 flex items-center gap-2">
+                          <Terminal className="w-4 h-4 text-neutral-900" />
                           <span>Bug Fix Problem Description & Symptoms (Candidate Instructions)</span>
                         </label>
-                        <span className="text-[10px] font-mono px-2 py-0.5 bg-indigo-100 text-indigo-800 font-bold border border-indigo-200">
+                        <span className="text-[10px] font-mono px-2 py-0.5 bg-neutral-100 text-neutral-950 font-bold border border-neutral-300">
                           GCC 15 • C++20
                         </span>
                       </div>
@@ -1015,7 +1015,7 @@ Key responsibilities:
                         value={q.question_text}
                         onChange={(e) => handleQuestionChange(idx, 'question_text', e.target.value)}
                         placeholder="Explain what the function does, what bug exists (e.g. iterator invalidation, off-by-one, memory leak), and what the candidate must fix..."
-                        className="w-full px-4 py-3 border border-slate-300 rounded-xl text-xs font-medium focus:border-indigo-500 focus:outline-none leading-relaxed min-h-[100px]"
+                        className="w-full px-4 py-3 border border-neutral-300 rounded-xs text-xs font-medium focus:border-neutral-700 focus:outline-none leading-relaxed min-h-[100px]"
                         required
                       />
                     </div>
@@ -1023,20 +1023,20 @@ Key responsibilities:
                     {/* SIDE-BY-SIDE CODE WINDOWS: BUGGED CODE vs CORRECT WORKING CODE */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                        <span className="text-xs font-bold uppercase tracking-wider text-neutral-900">
                           Side-by-Side Code Windows: Buggy Starter vs. Correct Reference
                         </span>
-                        <span className="text-[11px] text-slate-500 font-medium">
+                        <span className="text-[11px] text-neutral-500 font-medium">
                           Candidate sees the buggy code on left; test cases validate against the correct logic.
                         </span>
                       </div>
 
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         {/* WINDOW 1: Buggy / Flawed Code */}
-                        <div className="border border-rose-300 rounded-xl bg-slate-950 overflow-hidden shadow-xs flex flex-col">
+                        <div className="border border-rose-300 rounded-xs bg-neutral-950 overflow-hidden shadow-xs flex flex-col">
                           <div className="px-4 py-2.5 bg-rose-950/70 border-b border-rose-800/60 flex items-center justify-between text-xs font-mono">
                             <div className="flex items-center gap-2 text-rose-300 font-bold">
-                              <span className="w-2.5 h-2.5 bg-rose-500 rounded-xl inline-block animate-pulse" />
+                              <span className="w-2.5 h-2.5 bg-rose-500 rounded-xs inline-block animate-pulse" />
                               <span className="uppercase">1. Buggy Code (Given to Candidate)</span>
                             </div>
                             <span className="text-[10px] text-rose-300/80 font-sans">Contains bug</span>
@@ -1047,16 +1047,16 @@ Key responsibilities:
                             onChange={(e) => handleQuestionChange(idx, 'starter_code', e.target.value)}
                             placeholder="// Paste buggy C++ code here..."
                             spellCheck={false}
-                            className="w-full bg-slate-950 text-rose-200 font-mono text-xs p-4 focus:outline-none resize-y leading-relaxed min-h-[380px]"
+                            className="w-full bg-neutral-950 text-rose-200 font-mono text-xs p-4 focus:outline-none resize-y leading-relaxed min-h-[380px]"
                             required
                           />
                         </div>
 
                         {/* WINDOW 2: Correct / Working Reference Code */}
-                        <div className="border border-emerald-300 rounded-xl bg-slate-950 overflow-hidden shadow-xs flex flex-col">
+                        <div className="border border-emerald-300 rounded-xs bg-neutral-950 overflow-hidden shadow-xs flex flex-col">
                           <div className="px-4 py-2.5 bg-emerald-950/70 border-b border-emerald-800/60 flex items-center justify-between text-xs font-mono">
                             <div className="flex items-center gap-2 text-emerald-300 font-bold">
-                              <span className="w-2.5 h-2.5 bg-emerald-500 rounded-xl inline-block" />
+                              <span className="w-2.5 h-2.5 bg-emerald-500 rounded-xs inline-block" />
                               <span className="uppercase">2. Correct Reference Code (Model Solution)</span>
                             </div>
                             <span className="text-[10px] text-emerald-300/80 font-sans">Working target</span>
@@ -1067,7 +1067,7 @@ Key responsibilities:
                             onChange={(e) => handleQuestionChange(idx, 'correct_answer', e.target.value)}
                             placeholder="// Paste clean fixed working C++ code here..."
                             spellCheck={false}
-                            className="w-full bg-slate-950 text-emerald-300 font-mono text-xs p-4 focus:outline-none resize-y leading-relaxed min-h-[380px]"
+                            className="w-full bg-neutral-950 text-emerald-300 font-mono text-xs p-4 focus:outline-none resize-y leading-relaxed min-h-[380px]"
                             required
                           />
                         </div>
@@ -1075,22 +1075,22 @@ Key responsibilities:
                     </div>
 
                     {/* Test Cases Manager for Bug Fix */}
-                    <div className="space-y-3 pt-2 p-5 bg-slate-50 border border-slate-200 rounded-xl">
+                    <div className="space-y-3 pt-2 p-5 bg-neutral-50 border border-neutral-200 rounded-xs">
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="text-xs font-bold uppercase tracking-wider text-slate-900 block">
+                          <span className="text-xs font-bold uppercase tracking-wider text-neutral-900 block">
                             Automated Test Cases for Bug Fix (stdin → stdout)
                           </span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-neutral-500">
                             Candidate's fixed solution must pass these input/output checks.
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleAddTestCase(idx)}
-                          className="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold uppercase tracking-wider border border-slate-300 rounded-xl flex items-center gap-1.5 shadow-xs transition-colors"
+                          className="px-3.5 py-1.5 bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-bold uppercase tracking-wider border border-neutral-300 rounded-xs flex items-center gap-1.5 shadow-xs transition-colors"
                         >
-                          <Plus className="w-3.5 h-3.5 text-indigo-600" />
+                          <Plus className="w-3.5 h-3.5 text-neutral-900" />
                           <span>Add Test Case</span>
                         </button>
                       </div>
@@ -1099,16 +1099,16 @@ Key responsibilities:
                         {(q.test_cases || []).map((tc, tcIdx) => (
                           <div
                             key={tc.id || tcIdx}
-                            className="p-4 bg-white border border-slate-200 rounded-xl grid grid-cols-1 md:grid-cols-12 gap-3 items-start"
+                            className="p-4 bg-white border border-neutral-200 rounded-xs grid grid-cols-1 md:grid-cols-12 gap-3 items-start"
                           >
                             <div className="md:col-span-1 flex items-center gap-1 pt-2">
-                              <span className="text-xs font-mono font-bold text-slate-500">
+                              <span className="text-xs font-mono font-bold text-neutral-500">
                                 #{tcIdx + 1}
                               </span>
                             </div>
 
                             <div className="md:col-span-5 space-y-1">
-                              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">
+                              <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-600 block">
                                 Input (stdin)
                               </label>
                               <textarea
@@ -1118,12 +1118,12 @@ Key responsibilities:
                                   handleTestCaseChange(idx, tcIdx, 'input', e.target.value)
                                 }
                                 placeholder="e.g. 5 10\n5 12 8 15 20"
-                                className="w-full px-3 py-2 font-mono text-xs border border-slate-300 rounded-xl focus:border-indigo-500 focus:outline-none"
+                                className="w-full px-3 py-2 font-mono text-xs border border-neutral-300 rounded-xs focus:border-neutral-700 focus:outline-none"
                               />
                             </div>
 
                             <div className="md:col-span-5 space-y-1">
-                              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">
+                              <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-600 block">
                                 Expected Output (stdout)
                               </label>
                               <textarea
@@ -1133,7 +1133,7 @@ Key responsibilities:
                                   handleTestCaseChange(idx, tcIdx, 'expected_output', e.target.value)
                                 }
                                 placeholder="e.g. 12 15 20"
-                                className="w-full px-3 py-2 font-mono text-xs border border-slate-300 rounded-xl focus:border-indigo-500 focus:outline-none"
+                                className="w-full px-3 py-2 font-mono text-xs border border-neutral-300 rounded-xs focus:border-neutral-700 focus:outline-none"
                               />
                             </div>
 
@@ -1142,7 +1142,7 @@ Key responsibilities:
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveTestCase(idx, tcIdx)}
-                                  className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors"
+                                  className="p-1.5 text-neutral-400 hover:text-rose-600 transition-colors"
                                   title="Delete test case"
                                 >
                                   <Trash2 className="w-4 h-4" />
@@ -1156,7 +1156,7 @@ Key responsibilities:
 
                     {/* Key Concepts */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
+                      <label className="text-xs font-bold uppercase tracking-wider text-neutral-600 block">
                         Required Key Concepts (Comma-separated keywords)
                       </label>
                       <input
@@ -1164,7 +1164,7 @@ Key responsibilities:
                         value={q.key_concepts_text}
                         onChange={(e) => handleQuestionChange(idx, 'key_concepts_text', e.target.value)}
                         placeholder="e.g. iterator invalidation, vector erase, bounds check, memory safety"
-                        className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs font-mono text-slate-700 focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 border border-neutral-300 rounded-xs text-xs font-mono text-neutral-700 focus:border-neutral-700 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1178,11 +1178,11 @@ Key responsibilities:
                     {/* LeetCode Problem Statement & Constraints */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-                          <Code className="w-4 h-4 text-indigo-600" />
+                        <label className="text-xs font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
+                          <Code className="w-4 h-4 text-neutral-900" />
                           <span>LeetCode Problem Statement, Constraints & Target Complexity</span>
                         </label>
-                        <span className="text-[10px] font-mono px-2 py-0.5 bg-slate-900 text-white font-bold">
+                        <span className="text-[10px] font-mono px-2 py-0.5 bg-neutral-900 text-white font-bold">
                           LeetCode Style Challenge
                         </span>
                       </div>
@@ -1191,7 +1191,7 @@ Key responsibilities:
                         value={q.question_text}
                         onChange={(e) => handleQuestionChange(idx, 'question_text', e.target.value)}
                         placeholder="Type the full problem description, example inputs/outputs, constraints, and asymptotic complexity goals:&#10;&#10;e.g. Given an integer array nums, find the contiguous subarray with the largest sum and return its sum.&#10;&#10;Constraints:&#10;• 1 <= nums.length <= 10^5&#10;• Target: O(N) time and O(1) auxiliary space."
-                        className="w-full px-4 py-3 border border-slate-300 rounded-xl text-xs font-medium focus:border-indigo-500 focus:outline-none leading-relaxed min-h-[140px]"
+                        className="w-full px-4 py-3 border border-neutral-300 rounded-xs text-xs font-medium focus:border-neutral-700 focus:outline-none leading-relaxed min-h-[140px]"
                         required
                       />
                     </div>
@@ -1199,10 +1199,10 @@ Key responsibilities:
                     {/* Candidate Starter Code (Boilerplate / Function Signature) */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                        <label className="text-xs font-bold uppercase tracking-wider text-neutral-800">
                           Candidate Starter Code (C++ Boilerplate & Function Signature)
                         </label>
-                        <span className="text-[10px] text-slate-500">
+                        <span className="text-[10px] text-neutral-500">
                           What candidate begins with in their editor
                         </span>
                       </div>
@@ -1212,7 +1212,7 @@ Key responsibilities:
                         onChange={(e) => handleQuestionChange(idx, 'starter_code', e.target.value)}
                         placeholder="#include <iostream>&#10;#include <vector>&#10;&#10;// Write signature here..."
                         spellCheck={false}
-                        className="w-full px-4 py-3 bg-slate-950 text-emerald-400 font-mono text-xs border border-slate-800 rounded-xl focus:border-indigo-500 focus:outline-none leading-relaxed min-h-[240px]"
+                        className="w-full px-4 py-3 bg-neutral-950 text-emerald-400 font-mono text-xs border border-neutral-800 rounded-xs focus:border-neutral-700 focus:outline-none leading-relaxed min-h-[240px]"
                         required
                       />
                     </div>
@@ -1220,11 +1220,11 @@ Key responsibilities:
                     {/* Optimal Reference Working Solution */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold uppercase tracking-wider text-indigo-700 flex items-center gap-1.5">
+                        <label className="text-xs font-bold uppercase tracking-wider text-neutral-900 flex items-center gap-1.5">
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Optimal Reference Working Solution (C++20 Model Answer)</span>
                         </label>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-neutral-400">
                           Used for candidate report comparison
                         </span>
                       </div>
@@ -1234,28 +1234,28 @@ Key responsibilities:
                         onChange={(e) => handleQuestionChange(idx, 'correct_answer', e.target.value)}
                         placeholder="#include <iostream>&#10;// Full working C++ solution..."
                         spellCheck={false}
-                        className="w-full px-4 py-3 bg-slate-900 border border-slate-700 text-amber-300 font-mono text-xs rounded-xl focus:border-indigo-500 focus:outline-none leading-relaxed min-h-[280px]"
+                        className="w-full px-4 py-3 bg-neutral-900 border border-neutral-700 text-amber-300 font-mono text-xs rounded-xs focus:border-neutral-700 focus:outline-none leading-relaxed min-h-[280px]"
                         required
                       />
                     </div>
 
                     {/* LeetCode Automated Test Cases Manager */}
-                    <div className="space-y-3 pt-2 p-5 bg-slate-50 border border-slate-200 rounded-xl">
+                    <div className="space-y-3 pt-2 p-5 bg-neutral-50 border border-neutral-200 rounded-xs">
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="text-xs font-bold uppercase tracking-wider text-slate-900 block">
+                          <span className="text-xs font-bold uppercase tracking-wider text-neutral-900 block">
                             LeetCode Test Cases (stdin → stdout)
                           </span>
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-neutral-500">
                             Candidate's solution will be executed against each input with a 4-second runtime limit.
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleAddTestCase(idx)}
-                          className="px-3.5 py-1.5 bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold uppercase tracking-wider border border-slate-300 rounded-xl flex items-center gap-1.5 shadow-xs transition-colors"
+                          className="px-3.5 py-1.5 bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-bold uppercase tracking-wider border border-neutral-300 rounded-xs flex items-center gap-1.5 shadow-xs transition-colors"
                         >
-                          <Plus className="w-3.5 h-3.5 text-indigo-600" />
+                          <Plus className="w-3.5 h-3.5 text-neutral-900" />
                           <span>Add Test Case</span>
                         </button>
                       </div>
@@ -1264,16 +1264,16 @@ Key responsibilities:
                         {(q.test_cases || []).map((tc, tcIdx) => (
                           <div
                             key={tc.id || tcIdx}
-                            className="p-4 bg-white border border-slate-200 rounded-xl grid grid-cols-1 md:grid-cols-12 gap-3 items-start"
+                            className="p-4 bg-white border border-neutral-200 rounded-xs grid grid-cols-1 md:grid-cols-12 gap-3 items-start"
                           >
                             <div className="md:col-span-1 flex items-center gap-1 pt-2">
-                              <span className="text-xs font-mono font-bold text-slate-500">
+                              <span className="text-xs font-mono font-bold text-neutral-500">
                                 #{tcIdx + 1}
                               </span>
                             </div>
 
                             <div className="md:col-span-5 space-y-1">
-                              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">
+                              <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-600 block">
                                 Input (stdin)
                               </label>
                               <textarea
@@ -1283,12 +1283,12 @@ Key responsibilities:
                                   handleTestCaseChange(idx, tcIdx, 'input', e.target.value)
                                 }
                                 placeholder="e.g. 9\n-2 1 -3 4 -1 2 1 -5 4"
-                                className="w-full px-3 py-2 font-mono text-xs border border-slate-300 rounded-xl focus:border-indigo-500 focus:outline-none"
+                                className="w-full px-3 py-2 font-mono text-xs border border-neutral-300 rounded-xs focus:border-neutral-700 focus:outline-none"
                               />
                             </div>
 
                             <div className="md:col-span-5 space-y-1">
-                              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-600 block">
+                              <label className="text-[10px] font-bold uppercase tracking-wider text-neutral-600 block">
                                 Expected Output (stdout)
                               </label>
                               <textarea
@@ -1298,7 +1298,7 @@ Key responsibilities:
                                   handleTestCaseChange(idx, tcIdx, 'expected_output', e.target.value)
                                 }
                                 placeholder="e.g. 6"
-                                className="w-full px-3 py-2 font-mono text-xs border border-slate-300 rounded-xl focus:border-indigo-500 focus:outline-none"
+                                className="w-full px-3 py-2 font-mono text-xs border border-neutral-300 rounded-xs focus:border-neutral-700 focus:outline-none"
                               />
                             </div>
 
@@ -1307,7 +1307,7 @@ Key responsibilities:
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveTestCase(idx, tcIdx)}
-                                  className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors"
+                                  className="p-1.5 text-neutral-400 hover:text-rose-600 transition-colors"
                                   title="Delete test case"
                                 >
                                   <Trash2 className="w-4 h-4" />
@@ -1321,7 +1321,7 @@ Key responsibilities:
 
                     {/* Key Concepts */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
+                      <label className="text-xs font-bold uppercase tracking-wider text-neutral-600 block">
                         Required Key Concepts (Comma-separated keywords)
                       </label>
                       <input
@@ -1329,7 +1329,7 @@ Key responsibilities:
                         value={q.key_concepts_text}
                         onChange={(e) => handleQuestionChange(idx, 'key_concepts_text', e.target.value)}
                         placeholder="e.g. Kadane algorithm, dynamic programming, O(N) time, O(1) space"
-                        className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-xs font-mono text-slate-700 focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-4 py-2.5 border border-neutral-300 rounded-xs text-xs font-mono text-neutral-700 focus:border-neutral-700 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1339,12 +1339,12 @@ Key responsibilities:
           </div>
 
           {/* Prominent "+ Add More Questions" Section at Bottom of Questions List */}
-          <div className="bg-slate-50 border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-xl p-6 sm:p-8 text-center space-y-4 transition-colors">
+          <div className="bg-neutral-50 border-2 border-dashed border-neutral-300 hover:border-neutral-700 rounded-xs p-6 sm:p-8 text-center space-y-4 transition-colors">
             <div className="max-w-md mx-auto space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-900 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-900 block">
                 Add More Questions ({questions.length} Currently Configured)
               </span>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-neutral-500">
                 You can add as many verbal questions or C++ coding tests as you like. Candidates will complete them in sequential order.
               </p>
             </div>
@@ -1353,10 +1353,10 @@ Key responsibilities:
               <button
                 type="button"
                 onClick={() => handleAddQuestion('verbal')}
-                className="px-5 py-3 bg-white hover:bg-indigo-50 border border-slate-300 hover:border-indigo-500 text-slate-900 hover:text-indigo-700 text-xs font-bold uppercase tracking-wider rounded-xl flex items-center gap-2 shadow-xs transition-all"
+                className="px-5 py-3 bg-white hover:bg-neutral-100 border border-neutral-300 hover:border-neutral-700 text-neutral-900 hover:text-neutral-900 text-xs font-bold uppercase tracking-wider rounded-xs flex items-center gap-2 shadow-xs transition-all"
               >
-                <Plus className="w-4 h-4 text-indigo-600" />
-                <MessageSquare className="w-4 h-4 text-slate-500" />
+                <Plus className="w-4 h-4 text-neutral-900" />
+                <MessageSquare className="w-4 h-4 text-neutral-500" />
                 <span>+ Add Verbal Question</span>
               </button>
 
@@ -1365,9 +1365,9 @@ Key responsibilities:
                   <button
                     type="button"
                     onClick={() => handleAddQuestion('coding_bug_fix')}
-                    className="px-5 py-3 bg-white hover:bg-indigo-50 border border-slate-300 hover:border-indigo-500 text-slate-900 hover:text-indigo-700 text-xs font-bold uppercase tracking-wider rounded-xl flex items-center gap-2 shadow-xs transition-all"
+                    className="px-5 py-3 bg-white hover:bg-neutral-100 border border-neutral-300 hover:border-neutral-700 text-neutral-900 hover:text-neutral-900 text-xs font-bold uppercase tracking-wider rounded-xs flex items-center gap-2 shadow-xs transition-all"
                   >
-                    <Plus className="w-4 h-4 text-indigo-600" />
+                    <Plus className="w-4 h-4 text-neutral-900" />
                     <Terminal className="w-4 h-4 text-rose-600" />
                     <span>+ Add C++ Bug Fix Question</span>
                   </button>
@@ -1375,10 +1375,10 @@ Key responsibilities:
                   <button
                     type="button"
                     onClick={() => handleAddQuestion('coding_leetcode')}
-                    className="px-5 py-3 bg-white hover:bg-indigo-50 border border-slate-300 hover:border-indigo-500 text-slate-900 hover:text-indigo-700 text-xs font-bold uppercase tracking-wider rounded-xl flex items-center gap-2 shadow-xs transition-all"
+                    className="px-5 py-3 bg-white hover:bg-neutral-100 border border-neutral-300 hover:border-neutral-700 text-neutral-900 hover:text-neutral-900 text-xs font-bold uppercase tracking-wider rounded-xs flex items-center gap-2 shadow-xs transition-all"
                   >
-                    <Plus className="w-4 h-4 text-indigo-600" />
-                    <Code className="w-4 h-4 text-slate-900" />
+                    <Plus className="w-4 h-4 text-neutral-900" />
+                    <Code className="w-4 h-4 text-neutral-900" />
                     <span>+ Add C++ LeetCode Problem</span>
                   </button>
                 </>
@@ -1392,7 +1392,7 @@ Key responsibilities:
           <button
             type="submit"
             disabled={isCreating}
-            className="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm transition-colors flex items-center gap-2.5 disabled:opacity-50"
+            className="px-8 py-4 bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-wider rounded-xs shadow-sm transition-colors flex items-center gap-2.5 disabled:opacity-50"
           >
             {isCreating ? (
               <>
@@ -1410,32 +1410,32 @@ Key responsibilities:
       </form>
 
       {/* Previously Created Custom Interviews */}
-      <div className="bg-white border border-slate-200 rounded-xl p-8 space-y-6 shadow-xs">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+      <div className="bg-white border border-neutral-200 rounded-xs p-8 space-y-6 shadow-xs">
+        <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 uppercase tracking-tight">
+            <h2 className="text-lg font-bold text-neutral-900 uppercase tracking-tight">
               Active Created Interviews ({createdList.length})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-neutral-500">
               Copy invite links for candidates and inspect their semantic match scores and completed reports.
             </p>
           </div>
         </div>
 
         {isLoadingList ? (
-          <div className="p-12 text-center text-slate-500">
-            <Loader2 className="w-6 h-6 text-indigo-600 animate-spin mx-auto mb-2" />
+          <div className="p-12 text-center text-neutral-500">
+            <Loader2 className="w-6 h-6 text-neutral-900 animate-spin mx-auto mb-2" />
             <span className="text-xs font-bold uppercase">Loading created interviews...</span>
           </div>
         ) : createdList.length === 0 ? (
-          <div className="p-8 text-center text-slate-500 border border-dashed border-slate-300">
+          <div className="p-8 text-center text-neutral-500 border border-dashed border-neutral-300">
             <p className="text-xs">No custom interviews created yet for this track. Use the form above to build one.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider">
+                <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-600 font-bold uppercase tracking-wider">
                   <th className="py-3 px-4">Title</th>
                   <th className="py-3 px-4">Track</th>
                   <th className="py-3 px-4">Invite Code</th>
@@ -1444,39 +1444,39 @@ Key responsibilities:
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-neutral-200">
                 {createdList.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="py-4 px-4 font-bold text-slate-900 max-w-xs">
+                  <tr key={item.id} className="hover:bg-neutral-50/60 transition-colors">
+                    <td className="py-4 px-4 font-bold text-neutral-900 max-w-xs">
                       {item.title}
                     </td>
                     <td className="py-4 px-4">
-                      <span className="px-2.5 py-0.5 rounded-xl font-bold uppercase text-[10px] bg-indigo-50 text-indigo-800 border border-indigo-200">
+                      <span className="px-2.5 py-0.5 rounded-xs font-bold uppercase text-[10px] bg-neutral-100 text-neutral-950 border border-neutral-300">
                         {item.track}
                       </span>
                     </td>
-                    <td className="py-4 px-4 font-mono font-bold text-slate-800">
+                    <td className="py-4 px-4 font-mono font-bold text-neutral-800">
                       {item.invite_code}
                     </td>
-                    <td className="py-4 px-4 text-slate-600">
+                    <td className="py-4 px-4 text-neutral-600">
                       {item.questions_count} Stages
                     </td>
                     <td className="py-4 px-4">
-                      <span className="px-2 py-0.5 bg-slate-100 border border-slate-200 text-slate-800 font-mono font-bold">
+                      <span className="px-2 py-0.5 bg-neutral-100 border border-neutral-200 text-neutral-800 font-mono font-bold">
                         {item.submissions_count} completed
                       </span>
                     </td>
                     <td className="py-4 px-4 text-right space-x-2">
                       <button
                         onClick={() => handleCopy(`${window.location.origin}/?invite=${item.invite_code}`, 'link')}
-                        className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[10px] uppercase rounded-xl border border-slate-300"
+                        className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 font-bold text-[10px] uppercase rounded-xs border border-neutral-300"
                         title="Copy direct link"
                       >
                         Copy Link
                       </button>
                       <button
                         onClick={() => handleInspectSubmissions(item.role_id)}
-                        className="px-3 py-1.5 bg-slate-900 hover:bg-indigo-600 text-white font-bold text-[10px] uppercase rounded-xl transition-colors"
+                        className="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-900 text-white font-bold text-[10px] uppercase rounded-xs transition-colors"
                       >
                         Submissions ({item.submissions_count})
                       </button>
@@ -1491,27 +1491,27 @@ Key responsibilities:
 
       {/* Submissions Modal */}
       {submissionsModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-slate-300 max-w-3xl w-full p-8 space-y-6 shadow-xl max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div className="fixed inset-0 z-50 bg-neutral-900/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xs border border-neutral-300 max-w-3xl w-full p-8 space-y-6 shadow-xl max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
               <div>
-                <h3 className="text-base font-bold text-slate-900 uppercase">
+                <h3 className="text-base font-bold text-neutral-900 uppercase">
                   Candidate Submissions: {submissionsModal.title}
                 </h3>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-neutral-500">
                   Total Completed: {submissionsModal.total_submissions}
                 </span>
               </div>
               <button
                 onClick={() => setSubmissionsModal(null)}
-                className="text-slate-400 hover:text-slate-800 text-xs font-bold uppercase"
+                className="text-neutral-400 hover:text-neutral-800 text-xs font-bold uppercase"
               >
                 Close ✕
               </button>
             </div>
 
             {submissionsModal.submissions.length === 0 ? (
-              <div className="p-8 text-center text-slate-500 border border-dashed border-slate-300">
+              <div className="p-8 text-center text-neutral-500 border border-dashed border-neutral-300">
                 <p className="text-xs">No candidate has submitted this interview yet. Share the invite link with a candidate to receive submissions.</p>
               </div>
             ) : (
@@ -1519,18 +1519,18 @@ Key responsibilities:
                 {submissionsModal.submissions.map((sub: any, i: number) => (
                   <div
                     key={i}
-                    className="p-4 border border-slate-200 bg-slate-50 rounded-xl flex items-center justify-between"
+                    className="p-4 border border-neutral-200 bg-neutral-50 rounded-xs flex items-center justify-between"
                   >
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900">{sub.candidate_name}</h4>
-                      <p className="text-xs text-slate-500">{sub.candidate_email} • {new Date(sub.completed_at).toLocaleDateString()}</p>
-                      <p className="text-xs text-slate-600 mt-1 italic max-w-md">{sub.summary}</p>
+                      <h4 className="text-sm font-bold text-neutral-900">{sub.candidate_name}</h4>
+                      <p className="text-xs text-neutral-500">{sub.candidate_email} • {new Date(sub.completed_at).toLocaleDateString()}</p>
+                      <p className="text-xs text-neutral-600 mt-1 italic max-w-md">{sub.summary}</p>
                     </div>
 
                     <div className="flex items-center gap-4">
                       <div className="text-right">
-                        <span className="text-[10px] font-bold uppercase text-slate-400 block">Score</span>
-                        <span className="text-base font-bold text-slate-900 font-mono">
+                        <span className="text-[10px] font-bold uppercase text-neutral-400 block">Score</span>
+                        <span className="text-base font-bold text-neutral-900 font-mono">
                           {sub.content_score.toFixed(1)}% ({sub.overall_score.toFixed(1)}/5.0)
                         </span>
                       </div>
@@ -1541,7 +1541,7 @@ Key responsibilities:
                             setSubmissionsModal(null);
                             onViewReportById(sub.session_id);
                           }}
-                          className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs uppercase rounded-xl"
+                          className="px-3 py-2 bg-neutral-900 hover:bg-neutral-900 text-white font-bold text-xs uppercase rounded-xs"
                         >
                           View Report →
                         </button>

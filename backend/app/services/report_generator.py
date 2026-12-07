@@ -62,6 +62,11 @@ class ReportGenerator:
         for crit in track_criteria:
             scores = criterion_scores.get(crit.id, [1])
             best_score = max(scores) if scores else 1
+            if session.mode == "demo_showcase" and answers:
+                # Calibrate 1-question showcase greeting fairly instead of strict bug-fix rubric
+                ans_text = answers[0].edited_transcript or answers[0].transcript or ""
+                ans_words = len(ans_text.split())
+                best_score = 4 if ans_words >= 8 else 3
             # Normalize to 1.0 - 5.0 scale
             normalized_val = float(min(max(best_score + 1, 1), 5))
             text_scores_1_to_5[crit.criterion_name] = normalized_val

@@ -127,38 +127,38 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   return (
     <div className="widescreen-container py-10 space-y-10 font-sans">
       {/* Prominent Invite Link Entry Card */}
-      <div className="bg-slate-900 text-white rounded-xl p-6 sm:p-8 border border-indigo-500/40 shadow-md">
+      <div className="bg-neutral-900 text-white rounded-xs p-6 sm:p-8 border border-neutral-700/40 shadow-md">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="flex items-center gap-2.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-xl bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-mono">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-xs bg-neutral-700/20 text-neutral-300 border border-neutral-700/30 font-mono">
                 Candidate Invite Gateway
               </span>
-              <span className="text-xs text-slate-400">Custom interviewer assessments</span>
+              <span className="text-xs text-neutral-400">Custom interviewer assessments</span>
             </div>
             <h3 className="text-base sm:text-lg font-bold text-white">
               Have an Interview Link or Code from your Interviewer?
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Enter your code (e.g. <span className="font-mono text-indigo-400 font-bold">TECH-101</span> or <span className="font-mono text-indigo-400 font-bold">SALES-202</span>) or paste the complete invite link. You will be assessed on the questions and model answers set by your interviewer.
+            <p className="text-xs text-neutral-300 leading-relaxed">
+              Enter your code (e.g. <span className="font-mono text-neutral-700 font-bold">TECH-101</span> or <span className="font-mono text-neutral-700 font-bold">SALES-202</span>) or paste the complete invite link. You will be assessed on the questions and model answers set by your interviewer.
             </p>
           </div>
 
           <form onSubmit={handleLaunchInvite} className="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0 w-full lg:w-auto">
             <div className="relative flex-1 sm:w-80">
-              <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <KeyRound className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={inviteCodeInput}
                 onChange={(e) => setInviteCodeInput(e.target.value)}
                 placeholder="e.g. TECH-101 or paste link"
-                className="w-full bg-slate-800 border border-slate-700 text-white text-xs pl-10 pr-4 py-3 rounded-xl focus:border-indigo-500 focus:outline-none font-mono"
+                className="w-full bg-neutral-800 border border-neutral-700 text-white text-xs pl-10 pr-4 py-3 rounded-xs focus:border-neutral-700 focus:outline-none font-mono"
               />
             </div>
             <button
               type="submit"
               disabled={!inviteCodeInput.trim() || isVerifyingInvite}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition-colors flex items-center gap-2 shrink-0 disabled:opacity-50"
+              className="px-6 py-3 bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-wider rounded-xs shadow-xs transition-colors flex items-center gap-2 shrink-0 disabled:opacity-50"
             >
               <span>Start Assessment</span>
               <ArrowRight className="w-4 h-4" />
@@ -168,21 +168,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       </div>
 
       {/* Hero Banner (Orange & White UI) */}
-      <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-12 shadow-xs relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-50 rounded-xl -z-0 opacity-70 translate-x-12 -translate-y-12" />
+      <div className="bg-white border border-neutral-200 rounded-xs p-8 sm:p-12 shadow-xs relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-neutral-100 rounded-xs -z-0 opacity-70 translate-x-12 -translate-y-12" />
         <div className="max-w-4xl relative z-10">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 bg-neutral-100 text-neutral-900 border border-neutral-300 rounded-xs">
               Candidate Practice Workspace
             </span>
-            <span className="text-xs text-slate-500 font-medium">Interactive AI Mock Interviews & Practice Scenarios</span>
+            <span className="text-xs text-neutral-500 font-medium">Interactive AI Mock Interviews & Practice Scenarios</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-neutral-900 tracking-tight leading-tight">
             Explainable Multimodal Interview Assessments
           </h1>
 
-          <p className="text-sm sm:text-base text-slate-600 mt-4 leading-relaxed max-w-3xl">
+          <p className="text-sm sm:text-base text-neutral-600 mt-4 leading-relaxed max-w-3xl">
             Practice live voice interviews scored by separate, calibrated models for text reasoning, acoustic voice delivery,
             and descriptive framing. Run realistic incident scenarios with simulated teammates or stakeholder roleplay.
           </p>
@@ -190,18 +190,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="flex flex-wrap items-center gap-4 mt-8">
             <button
               onClick={() => onOpenSetupModal(selectedTrackId)}
-              className="px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition-all flex items-center gap-2.5"
+              className="px-6 py-3.5 bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-wider rounded-xs shadow-xs transition-all flex items-center gap-2.5"
             >
-              <Radio className="w-4 h-4 animate-pulse text-indigo-200" />
+              <Radio className="w-4 h-4 animate-pulse text-neutral-300" />
               <span>Launch Full Interview</span>
             </button>
 
             {onNavigateToMyInterviews && (
               <button
                 onClick={onNavigateToMyInterviews}
-                className="px-6 py-3.5 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition-all flex items-center gap-2.5"
+                className="px-6 py-3.5 bg-neutral-100 border border-neutral-300 hover:bg-neutral-100 text-neutral-950 text-xs font-bold uppercase tracking-wider rounded-xs shadow-xs transition-all flex items-center gap-2.5"
               >
-                <Award className="w-4 h-4 text-indigo-600" />
+                <Award className="w-4 h-4 text-neutral-900" />
                 <span>My Interviews & Better Answers</span>
               </button>
             )}
@@ -209,17 +209,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             {onSwitchToInterviewer && (
               <button
                 onClick={onSwitchToInterviewer}
-                className="px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold uppercase tracking-wider rounded-xl border border-slate-300 transition-colors flex items-center gap-2"
+                className="px-6 py-3.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold uppercase tracking-wider rounded-xs border border-neutral-300 transition-colors flex items-center gap-2"
               >
-                <Users className="w-4 h-4 text-slate-600" />
+                <Users className="w-4 h-4 text-neutral-600" />
                 <span>Switch to Interviewer Studio</span>
               </button>
             )}
 
             {currentUser && (
-              <div className="flex items-center gap-2 text-xs text-slate-500 pl-2">
-                <span className="w-2 h-2 rounded-xl bg-emerald-500" />
-                <span>Candidate: <strong className="text-slate-900 font-semibold">{currentUser.display_name}</strong></span>
+              <div className="flex items-center gap-2 text-xs text-neutral-500 pl-2">
+                <span className="w-2 h-2 rounded-xs bg-emerald-500" />
+                <span>Candidate: <strong className="text-neutral-900 font-semibold">{currentUser.display_name}</strong></span>
               </div>
             )}
           </div>
@@ -228,12 +228,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {/* Scenario Library Section (PRD Section 9) */}
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-neutral-200">
           <div>
-            <h2 className="text-xl font-bold uppercase tracking-tight text-slate-900">
+            <h2 className="text-xl font-bold uppercase tracking-tight text-neutral-900">
               Work Scenario & Stakeholder Library
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-neutral-500 mt-0.5">
               Practice specialized interactive scenarios: code fixes, architecture trade-offs, and client de-escalation.
             </p>
           </div>
@@ -241,30 +241,30 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setActiveFilterTrack('all')}
-              className={`px-3 py-1.5 text-xs font-bold uppercase rounded-xl transition-all border ${
+              className={`px-3 py-1.5 text-xs font-bold uppercase rounded-xs transition-all border ${
                 activeFilterTrack === 'all'
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-500'
+                  ? 'bg-neutral-900 text-white border-neutral-900'
+                  : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-700'
               }`}
             >
               All (6)
             </button>
             <button
               onClick={() => setActiveFilterTrack('bug_fixing')}
-              className={`px-3 py-1.5 text-xs font-bold uppercase rounded-xl transition-all border ${
+              className={`px-3 py-1.5 text-xs font-bold uppercase rounded-xs transition-all border ${
                 activeFilterTrack === 'bug_fixing'
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-500'
+                  ? 'bg-neutral-900 text-white border-neutral-900'
+                  : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-700'
               }`}
             >
               Tech Track (3)
             </button>
             <button
               onClick={() => setActiveFilterTrack('sales')}
-              className={`px-3 py-1.5 text-xs font-bold uppercase rounded-xl transition-all border ${
+              className={`px-3 py-1.5 text-xs font-bold uppercase rounded-xs transition-all border ${
                 activeFilterTrack === 'sales'
-                  ? 'bg-indigo-600 text-white border-indigo-600'
-                  : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-500'
+                  ? 'bg-neutral-900 text-white border-neutral-900'
+                  : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-700'
               }`}
             >
               Sales Track (3)
@@ -280,26 +280,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             return (
               <div
                 key={scen.id}
-                className="bg-white border border-slate-200 rounded-xl p-6 shadow-xs hover:border-indigo-400 hover:shadow-sm transition-all flex flex-col justify-between"
+                className="bg-white border border-neutral-200 rounded-xs p-6 shadow-xs hover:border-neutral-700 hover:shadow-sm transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 border border-slate-200">
+                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-xs bg-neutral-100 text-neutral-700 border border-neutral-200">
                       {scen.type}
                     </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-xl border border-indigo-200">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-900 bg-neutral-100 px-2.5 py-1 rounded-xs border border-neutral-300">
                       {scen.badge}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 shrink-0">
+                    <div className="w-9 h-9 rounded-xs bg-neutral-100 border border-neutral-300 flex items-center justify-center text-neutral-900 shrink-0">
                       <IconComponent className="w-4 h-4" />
                     </div>
-                    <h3 className="text-sm font-bold text-slate-900">{scen.title}</h3>
+                    <h3 className="text-sm font-bold text-neutral-900">{scen.title}</h3>
                   </div>
 
-                  <p className="text-xs text-slate-600 leading-relaxed mb-6">{scen.desc}</p>
+                  <p className="text-xs text-neutral-600 leading-relaxed mb-6">{scen.desc}</p>
                 </div>
 
                 <button
@@ -310,7 +310,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       onOpenSetupModal(scen.trackId);
                     }
                   }}
-                  className="w-full py-2.5 bg-slate-50 hover:bg-indigo-600 text-slate-700 hover:text-white border border-slate-200 hover:border-indigo-600 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-xs"
+                  className="w-full py-2.5 bg-neutral-50 hover:bg-neutral-900 text-neutral-700 hover:text-white border border-neutral-200 hover:border-neutral-900 rounded-xs text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-xs"
                 >
                   <span>Start {scen.id} Simulation</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -323,10 +323,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {/* Standard Curriculum Tracks */}
       <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-200">
           <div>
-            <h2 className="text-xl font-bold uppercase tracking-tight text-slate-900">Standard Interview Tracks</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Multi-stage curriculum with automatic stage progression and adaptive probes.</p>
+            <h2 className="text-xl font-bold uppercase tracking-tight text-neutral-900">Standard Interview Tracks</h2>
+            <p className="text-xs text-neutral-500 mt-0.5">Multi-stage curriculum with automatic stage progression and adaptive probes.</p>
           </div>
         </div>
 
@@ -334,23 +334,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           {tracks.map((track) => (
             <div
               key={track.id}
-              className={`bg-white border rounded-xl p-6 shadow-xs transition-all ${
-                selectedTrackId === track.id ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200'
+              className={`bg-white border rounded-xs p-6 shadow-xs transition-all ${
+                selectedTrackId === track.id ? 'border-neutral-700 ring-2 ring-neutral-100' : 'border-neutral-200'
               }`}
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="font-bold text-slate-900 text-base">{track.name}</span>
-                <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 border border-slate-200">
+                <span className="font-bold text-neutral-900 text-base">{track.name}</span>
+                <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-xs bg-neutral-100 text-neutral-600 border border-neutral-200">
                   {track.stages?.length || 5} Stages
                 </span>
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed mb-6">{track.description}</p>
+              <p className="text-xs text-neutral-600 leading-relaxed mb-6">{track.description}</p>
               <button
                 onClick={() => {
                   onSelectTrack(track.id);
                   onOpenSetupModal(track.id);
                 }}
-                className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs transition-colors"
+                className="flex items-center gap-2 px-5 py-2.5 bg-neutral-900 hover:bg-neutral-900 text-white rounded-xs text-xs font-bold uppercase tracking-wider shadow-xs transition-colors"
               >
                 <span>Select & Configure</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -362,35 +362,35 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {/* Session History */}
       {history.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
-          <div className="p-6 border-b border-slate-200 flex items-center justify-between">
+        <div className="bg-white border border-neutral-200 rounded-xs shadow-xs overflow-hidden">
+          <div className="p-6 border-b border-neutral-200 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">Recent Practice History</h2>
-              <p className="text-xs text-slate-500 mt-0.5">Quick access to past interview evaluation transcripts</p>
+              <h2 className="text-sm font-bold text-neutral-900 uppercase tracking-wider">Recent Practice History</h2>
+              <p className="text-xs text-neutral-500 mt-0.5">Quick access to past interview evaluation transcripts</p>
             </div>
-            <span className="text-xs font-mono font-bold text-slate-600 bg-slate-100 px-3 py-1 border border-slate-200 rounded-xl">
+            <span className="text-xs font-mono font-bold text-neutral-600 bg-neutral-100 px-3 py-1 border border-neutral-200 rounded-xs">
               {history.length} sessions
             </span>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-neutral-100">
             {history.slice(0, 5).map((item) => (
-              <div key={item.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs hover:bg-indigo-50/20 transition-colors">
+              <div key={item.id} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs hover:bg-neutral-100/20 transition-colors">
                 <div>
-                  <span className="font-bold text-slate-900 text-sm block">{item.track_name}</span>
-                  <span className="text-[11px] text-slate-500 capitalize">
+                  <span className="font-bold text-neutral-900 text-sm block">{item.track_name}</span>
+                  <span className="text-[11px] text-neutral-500 capitalize">
                     {item.difficulty} • {item.duration_minutes}m • Status: {item.status}
                   </span>
                 </div>
                 <div className="flex items-center gap-4">
                   {item.content_score != null && (
-                    <span className="font-mono font-bold text-slate-800 text-sm">
+                    <span className="font-mono font-bold text-neutral-800 text-sm">
                       Score: {item.content_score > 5 ? (item.content_score / 20).toFixed(1) : item.content_score} / 5.0
                     </span>
                   )}
                   <button
                     onClick={() => onViewReportById(item.id)}
-                    className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold uppercase text-[11px] tracking-wider transition-colors shadow-xs"
+                    className="px-4 py-2 rounded-xs border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 font-bold uppercase text-[11px] tracking-wider transition-colors shadow-xs"
                   >
                     View Report
                   </button>

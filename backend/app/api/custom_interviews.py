@@ -388,6 +388,7 @@ def start_custom_interview_by_invite(
     return {
         "id": session.id,
         "session_id": session.id,
+        "mode": "demo_showcase",
         "track_id": session.track_id,
         "track_name": track.name if track else ("Software Engineering" if track_norm == "tech" else "Sales"),
         "role_title": role.title,
@@ -407,6 +408,95 @@ def start_custom_interview_by_invite(
             "context_notes": first_q.context_notes,
             "expected_concepts": first_q.expected_concepts,
             "coding_metadata": first_q.coding_metadata
+        }
+    }
+
+
+@router.post("/start-demo")
+def start_guide_demo_interview(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Starts a 1-question live showcase interview for presenting the full multimodal
+    pipeline (3D WebGL Avatar, Camera Gaze Tracking, Whisper + Groq Dual-Transcript ASR,
+    Report & My Interviews history) to a project guide or examiner.
+    """
+    candidate_user = user
+    if not candidate_user or candidate_user.role != "candidate":
+        candidate_user = db.query(User).filter(User.role == "candidate").first()
+
+    track_id = "bug_fixing"
+    track = db.query(InterviewTrack).filter(InterviewTrack.id == track_id).first()
+    rubric = db.query(Rubric).filter(Rubric.track_id == track_id).first()
+
+    now = datetime.utcnow()
+    session = InterviewSession(
+        user_id=candidate_user.id if candidate_user else None,
+        track_id=track_id,
+        rubric_version_id=rubric.id if rubric else None,
+        mode="demo_showcase",
+        difficulty="beginner",
+        duration_minutes=5,
+        voice_preference="en-US-JennyNeural",
+        video_enabled=True,
+        status="in_progress",
+        current_stage="Guide Live Demo Introduction",
+        current_stage_index=0,
+        follow_up_count_current_stage=0,
+        started_at=now,
+        candidate_consent={"audio": True, "video": True, "retention_ttl": "24h"}
+    )
+    db.add(session)
+    db.flush()
+
+    demo_q = Question(
+        session_id=session.id,
+        question_text=(
+            "Hello! Welcome to the PRISM live demonstration. Please say hello, introduce yourself, "
+            "and briefly tell us what you are going to demonstrate in this project today."
+        ),
+        question_type="initial",
+        sequence_number=1,
+        interview_stage="Guide Live Demo Introduction",
+        context_notes="1-Question Live Multimodal Showcase (Camera + 3D Avatar + Dual-Transcript ASR)",
+        reference_answer=(
+            "Hello, I am going to demonstrate this multimodal AI interview assessment project, "
+            "featuring live webcam eye-contact tracking, 3D WebGL voice interaction, speech transcription, "
+            "and automated rubric scoring."
+        ),
+        expected_concepts=["hello", "demonstrate", "project", "interview", "multimodal"],
+        coding_metadata={}
+    )
+    db.add(demo_q)
+    db.commit()
+    db.refresh(session)
+    db.refresh(demo_q)
+
+    return {
+        "id": session.id,
+        "session_id": session.id,
+        "mode": "demo_showcase",
+        "track_id": session.track_id,
+        "track_name": "PRISM Guide Demo Showcase",
+        "role_title": "1-Question Live Demo",
+        "difficulty": session.difficulty,
+        "duration_minutes": session.duration_minutes,
+        "video_enabled": True,
+        "status": session.status,
+        "current_stage": session.current_stage,
+        "current_stage_index": 0,
+        "total_stages": 1,
+        "current_question": {
+            "id": demo_q.id,
+            "session_id": session.id,
+            "question_text": demo_q.question_text,
+            "question_type": demo_q.question_type,
+            "sequence_number": demo_q.sequence_number,
+            "interview_stage": demo_q.interview_stage,
+            "context_notes": demo_q.context_notes,
+            "expected_concepts": demo_q.expected_concepts,
+            "coding_metadata": demo_q.coding_metadata
         }
     }
 

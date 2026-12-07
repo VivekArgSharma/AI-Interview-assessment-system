@@ -224,16 +224,34 @@ export const App: React.FC = () => {
       setIsLoading(true);
       const report = await ApiService.getSessionReport(activeSession.id);
       setActiveReport(report);
-      setCurrentPage('session_report');
 
       // Refresh history
       const hist = await ApiService.getHistory().catch(() => []);
       setHistory(hist);
+
+      // Route straight to My Interviews with the completed report & replay timeline ready
+      setCurrentPage('my_interviews');
     } catch (err) {
       console.error('Failed to fetch session report:', err);
       setGlobalError('Failed to load completed session report.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleStartDemoInterview = async () => {
+    try {
+      setIsStartingSession(true);
+      setGlobalError(null);
+      const demoSession = await ApiService.startDemoInterview();
+      setActiveSession(demoSession);
+      setActiveRole('candidate');
+      setCurrentPage('live_interview');
+    } catch (err: any) {
+      console.error('Failed to start demo interview:', err);
+      setGlobalError(err?.message || 'Failed to launch 1-question demo interview.');
+    } finally {
+      setIsStartingSession(false);
     }
   };
 
@@ -276,7 +294,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen text-slate-900 flex flex-col font-sans selection:bg-indigo-100 selection:text-indigo-900 antialiased">
+    <div className="min-h-screen text-neutral-950 flex flex-col font-sans selection:bg-neutral-950 selection:text-white antialiased">
       {/* Hide workspace Navbar on the dedicated Landing Page */}
       {currentPage !== 'landing' && (
         <Navbar
@@ -318,8 +336,8 @@ export const App: React.FC = () => {
       <main className="flex-1 pb-16">
         {isLoading && !activeSession ? (
           <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
-            <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
-            <p className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
+            <Loader2 className="w-7 h-7 text-neutral-950 animate-spin" />
+            <p className="text-xs font-mono uppercase tracking-wider text-neutral-500 font-medium">
               Connecting to PRISM Assessment Engine & Modality Pipeline...
             </p>
           </div>
@@ -431,7 +449,10 @@ export const App: React.FC = () => {
             )}
 
             {currentPage === 'mock_practice' && (
-              <MockInterviewStudioPage />
+              <MockInterviewStudioPage
+                onStartDemoInterview={handleStartDemoInterview}
+                isStartingDemo={isStartingSession}
+              />
             )}
 
             {/* Recruiter Views */}
@@ -505,17 +526,17 @@ export const App: React.FC = () => {
         onUserChange={(u) => setCurrentUser(u)}
       />
 
-      {/* Clean SaaS Footer */}
-      <footer className="border-t border-slate-200/80 bg-white/80 backdrop-blur-md py-6 text-center text-xs text-slate-500">
+      {/* Clean Architectural Footer */}
+      <footer className="border-t border-neutral-200 bg-white py-5 text-center text-xs text-neutral-500">
         <div className="widescreen-container flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-slate-600 font-semibold">
-            <span className="font-extrabold text-slate-900">PRISM</span>
+          <div className="flex items-center gap-2 text-neutral-600 font-medium">
+            <span className="font-display font-bold text-neutral-950">prism</span>
             <span>•</span>
             <span>Multimodal Interview Intelligence Platform</span>
             <span>•</span>
-            <span className="text-indigo-600 font-semibold">AIGP + Anti-Cheat Guard</span>
+            <span className="font-mono text-[11px] text-neutral-900 font-semibold">AIGP + ANTI-CHEAT</span>
           </div>
-          <div className="text-[11px] text-slate-500 font-mono">
+          <div className="text-[11px] text-neutral-500 font-mono">
             5-Head Deep Ensemble • Calibrated Uncertainty [ci_low, ci_high] • Privacy-by-Default (24h TTL)
           </div>
         </div>

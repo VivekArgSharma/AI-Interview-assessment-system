@@ -1,27 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
-  --prism-bg: #F4F6FB;
+  --prism-bg: #FAFAFA;
   --prism-surface: #FFFFFF;
-  --prism-indigo: #4F46E5;
-  --prism-periwinkle: #6366F1;
-  --prism-soft-indigo: #EEF2FF;
-  --prism-border: rgba(226, 232, 240, 0.85);
+  --prism-ink: #0A0A0A;
+  --prism-muted: #737373;
+  --prism-border: #E5E5E5;
 }
 
 body {
   margin: 0;
-  background-color: #F4F6FB;
-  background-image:
-    radial-gradient(at 12% 8%, rgba(129, 140, 248, 0.14) 0px, transparent 48%),
-    radial-gradient(at 88% 4%, rgba(99, 102, 241, 0.10) 0px, transparent 42%);
-  background-attachment: fixed;
-  color: #0F172A;
+  background-color: #FAFAFA;
+  background-image: radial-gradient(#D4D4D4 0.75px, transparent 0.75px);
+  background-size: 24px 24px;
+  color: #0A0A0A;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 button,
@@ -34,56 +40,32 @@ button:disabled,
   cursor: not-allowed;
 }
 
-/* Smooth modern scrollbar */
+/* Precision minimal scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #F5F5F5;
 }
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-  border-radius: 9999px;
+  background: #D4D4D4;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #6366F1;
+  background: #0A0A0A;
 }
 
-/* Voice pulse & wave animations in indigo/periwinkle */
-@keyframes voiceRipple {
-  0% {
-    transform: scale(0.96);
-    opacity: 0.85;
-  }
-  50% {
-    transform: scale(1.12);
-    opacity: 0.3;
-  }
-  100% {
-    transform: scale(0.96);
-    opacity: 0.85;
-  }
+/* Signature Halftone Dot-Matrix Frame (Zettafleet inspired) */
+.halftone-frame {
+  background-color: #0A0A0A;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.28) 1.25px, transparent 1.25px),
+    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px, 8px 8px;
+  background-position: 0 0, 4px 4px;
 }
 
-.animate-voice-ripple {
-  animation: voiceRipple 2s ease-in-out infinite;
-}
-
-@keyframes pulseGlowIndigo {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.35);
-  }
-  50% {
-    box-shadow: 0 0 18px 4px rgba(99, 102, 241, 0.22);
-  }
-}
-
-.animate-pulse-indigo {
-  animation: pulseGlowIndigo 2.5s infinite;
-}
-
-/* Spacious SaaS container */
+/* Spacious architectural container */
 .widescreen-container {
   width: 100%;
   max-width: 1440px;
@@ -105,34 +87,34 @@ button:disabled,
   }
 }
 
-/* Elevated SaaS Cards & AI Gradient Surfaces */
+/* Crisp 1px Architectural Cards */
 .prism-card {
   background-color: #FFFFFF;
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  border-radius: 1rem;
-  box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  border: 1px solid #E5E5E5;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
 }
 
 .prism-card-hover {
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  border-radius: 1rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  border-radius: 2px;
 }
 .prism-card-hover:hover {
-  border-color: rgba(99, 102, 241, 0.45);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px -6px rgba(79, 70, 229, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+  border-color: #0A0A0A;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.08);
 }
 
 .prism-ai-surface {
-  background: linear-gradient(135deg, rgba(238, 242, 255, 0.95) 0%, rgba(224, 231, 255, 0.72) 55%, rgba(237, 233, 254, 0.85) 100%);
-  border: 1px solid rgba(165, 180, 252, 0.55);
+  background-color: #F5F5F5;
+  border: 1px solid #D4D4D4;
 }
 
 .glass-nav {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #E5E5E5;
 }
 
 /* Mirror webcam horizontally for natural self-view */

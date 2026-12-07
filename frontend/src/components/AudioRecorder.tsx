@@ -235,29 +235,29 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
     <div className="space-y-4">
       {/* Error alert */}
       {errorMessage && (
-        <div className="bg-red-50 border border-red-200 text-red-800 p-4 rounded-xl flex items-start gap-3 text-xs leading-relaxed">
+        <div className="bg-red-50 border border-red-200 text-red-800 p-4 rounded-xs flex items-start gap-3 text-xs leading-relaxed">
           <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
           <div>{errorMessage}</div>
         </div>
       )}
 
       {/* Recording Control Console */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 relative">
+      <div className="bg-white border border-neutral-200 rounded-xs p-6 relative">
         {/* Recording active indicator outline */}
         {isRecording && (
-          <div className="absolute inset-0 bg-red-50/30 pointer-events-none border-2 border-red-500 rounded-xl animate-pulse" />
+          <div className="absolute inset-0 bg-red-50/30 pointer-events-none border-2 border-red-500 rounded-xs animate-pulse" />
         )}
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
           {/* Status & Timer */}
           <div className="flex items-center gap-4">
             <div
-              className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all border ${
+              className={`w-12 h-12 rounded-xs flex items-center justify-center transition-all border ${
                 isRecording
                   ? 'bg-red-50 text-red-600 border-red-300'
                   : audioUrl
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                  : 'bg-slate-100 text-slate-700 border-slate-300'
+                  : 'bg-neutral-100 text-neutral-700 border-neutral-300'
               }`}
             >
               <Mic className="w-5 h-5" />
@@ -265,7 +265,7 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
 
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-slate-900">
+                <span className="text-sm font-bold text-neutral-900">
                   {isRecording
                     ? 'Recording Interview Response...'
                     : audioUrl
@@ -273,17 +273,17 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
                     : 'Spoken Answer Mode'}
                 </span>
                 {isRecording && (
-                  <span className="inline-block w-2.5 h-2.5 rounded-xl bg-red-500 animate-ping" />
+                  <span className="inline-block w-2.5 h-2.5 rounded-xs bg-red-500 animate-ping" />
                 )}
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-slate-500 mt-1 font-mono">
-                <Clock className="w-3.5 h-3.5 text-slate-400" />
+              <div className="flex items-center gap-2 text-xs text-neutral-500 mt-1 font-mono">
+                <Clock className="w-3.5 h-3.5 text-neutral-400" />
                 <span>
                   {formatTime(recordingSeconds)} / {formatTime(MAX_RECORDING_SECONDS)}
                 </span>
-                <span className="text-slate-300">&bull;</span>
-                <span className="text-slate-500">Whisper Tiny + VAD</span>
+                <span className="text-neutral-300">&bull;</span>
+                <span className="text-neutral-500">Whisper Tiny + VAD</span>
               </div>
             </div>
           </div>
@@ -296,7 +296,7 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
                   type="button"
                   onClick={startRecording}
                   disabled={isTranscribing || isSubmittingAssessment}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-xs uppercase tracking-wider shadow-xs transition-colors"
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xs bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-xs uppercase tracking-wider shadow-xs transition-colors"
                 >
                   <Mic className="w-4 h-4" />
                   <span>{audioUrl ? 'Record Again' : 'Record Answer'}</span>
@@ -306,7 +306,7 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isTranscribing || isSubmittingAssessment}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold uppercase tracking-wider transition-colors"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xs bg-white hover:bg-neutral-100 border border-neutral-300 text-neutral-700 text-xs font-semibold uppercase tracking-wider transition-colors"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Upload Audio</span>
@@ -323,7 +323,7 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
               <button
                 type="button"
                 onClick={stopRecording}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider shadow-xs"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xs bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider shadow-xs"
               >
                 <Square className="w-4 h-4 fill-white" />
                 <span>Stop Recording</span>
@@ -335,7 +335,7 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
                 type="button"
                 onClick={handleReset}
                 disabled={isTranscribing}
-                className="p-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-500 hover:text-slate-800 transition-colors"
+                className="p-2.5 rounded-xs bg-white hover:bg-neutral-100 border border-neutral-300 text-neutral-500 hover:text-neutral-800 transition-colors"
                 title="Clear and reset recording"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -357,9 +357,9 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
 
         {/* Audio Player Widget */}
         {audioUrl && !isRecording && (
-          <div className="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-slate-600 font-medium">
-              <Volume2 className="w-4 h-4 text-slate-700" />
+          <div className="mt-5 pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-neutral-600 font-medium">
+              <Volume2 className="w-4 h-4 text-neutral-700" />
               <span>Review Recorded Audio:</span>
             </div>
             <audio controls src={audioUrl} className="w-full sm:w-80 h-9" />
@@ -369,10 +369,10 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
 
       {/* Transcription Loading State */}
       {isTranscribing && (
-        <div className="bg-white border border-slate-300 rounded-xl p-6 text-center space-y-3">
-          <Loader2 className="w-7 h-7 animate-spin text-slate-800 mx-auto" />
-          <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wide">Transcribing & Analyzing Speech...</h4>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
+        <div className="bg-white border border-neutral-300 rounded-xs p-6 text-center space-y-3">
+          <Loader2 className="w-7 h-7 animate-spin text-neutral-800 mx-auto" />
+          <h4 className="text-sm font-bold text-neutral-900 uppercase tracking-wide">Transcribing & Analyzing Speech...</h4>
+          <p className="text-xs text-neutral-500 max-w-md mx-auto">
             Whisper is running speech-to-text inference while Voice Activity Detection (VAD) measures pause cadences and speaking rate.
           </p>
         </div>
@@ -380,18 +380,18 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
 
       {/* Transcript Review Card */}
       {transcript && !isTranscribing && (
-        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4 shadow-xs">
+        <div className="bg-white border border-neutral-200 rounded-xs p-6 space-y-4 shadow-xs">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <FileText className="w-4 h-4 text-slate-700" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900">Transcription Preview</h4>
+              <FileText className="w-4 h-4 text-neutral-700" />
+              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-900">Transcription Preview</h4>
 
               {isEdited ? (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-300">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-xs bg-amber-50 text-amber-800 border border-amber-300">
                   Edited by Candidate
                 </span>
               ) : (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-300">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-xs bg-neutral-100 text-neutral-700 border border-neutral-300">
                   Whisper Output
                 </span>
               )}
@@ -400,7 +400,7 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
             <button
               type="button"
               onClick={() => setIsEditingTranscript(!isEditingTranscript)}
-              className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-medium transition-colors"
+              className="flex items-center gap-1.5 text-xs text-neutral-600 hover:text-neutral-900 font-medium transition-colors"
             >
               <Edit3 className="w-3.5 h-3.5" />
               <span>{isEditingTranscript ? 'Lock Transcript' : 'Edit Transcript'}</span>
@@ -412,11 +412,11 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
               value={transcript}
               onChange={(e) => handleTranscriptChange(e.target.value)}
               rows={4}
-              className="w-full bg-slate-50 border border-slate-300 focus:bg-white focus:border-slate-900 rounded-xl p-3 text-xs text-slate-900 resize-y leading-relaxed outline-none"
+              className="w-full bg-neutral-50 border border-neutral-300 focus:bg-white focus:border-neutral-900 rounded-xs p-3 text-xs text-neutral-900 resize-y leading-relaxed outline-none"
               placeholder="Refine transcribed text before submitting..."
             />
           ) : (
-            <p className="text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-4 leading-relaxed font-mono">
+            <p className="text-xs text-neutral-800 bg-neutral-50 border border-neutral-200 rounded-xs p-4 leading-relaxed font-mono">
               "{transcript}"
             </p>
           )}
@@ -424,30 +424,30 @@ export const AudioRecorder: React.FC<AudioRecorderProps> = ({
           {/* Instant Speech Metrics Preview Chips */}
           {analysis && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs">
-              <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl">
-                <span className="text-[11px] text-slate-500 block uppercase font-mono">Speaking Pace</span>
-                <div className="text-base font-bold text-slate-900 font-mono mt-0.5">
-                  {analysis.words_per_minute} <span className="text-xs font-normal text-slate-500">WPM</span>
+              <div className="bg-neutral-50 border border-neutral-200 p-2.5 rounded-xs">
+                <span className="text-[11px] text-neutral-500 block uppercase font-mono">Speaking Pace</span>
+                <div className="text-base font-bold text-neutral-900 font-mono mt-0.5">
+                  {analysis.words_per_minute} <span className="text-xs font-normal text-neutral-500">WPM</span>
                 </div>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl">
-                <span className="text-[11px] text-slate-500 block uppercase font-mono">Speech Ratio</span>
-                <div className="text-base font-bold text-slate-900 font-mono mt-0.5">
+              <div className="bg-neutral-50 border border-neutral-200 p-2.5 rounded-xs">
+                <span className="text-[11px] text-neutral-500 block uppercase font-mono">Speech Ratio</span>
+                <div className="text-base font-bold text-neutral-900 font-mono mt-0.5">
                   {(analysis.speech_ratio * 100).toFixed(0)}%
                 </div>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl">
-                <span className="text-[11px] text-slate-500 block uppercase font-mono">Pauses (&ge;0.4s)</span>
-                <div className="text-base font-bold text-slate-900 font-mono mt-0.5">
+              <div className="bg-neutral-50 border border-neutral-200 p-2.5 rounded-xs">
+                <span className="text-[11px] text-neutral-500 block uppercase font-mono">Pauses (&ge;0.4s)</span>
+                <div className="text-base font-bold text-neutral-900 font-mono mt-0.5">
                   {analysis.pause_count}
                 </div>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl">
-                <span className="text-[11px] text-slate-500 block uppercase font-mono">Filler Words</span>
-                <div className="text-base font-bold text-slate-900 font-mono mt-0.5">
+              <div className="bg-neutral-50 border border-neutral-200 p-2.5 rounded-xs">
+                <span className="text-[11px] text-neutral-500 block uppercase font-mono">Filler Words</span>
+                <div className="text-base font-bold text-neutral-900 font-mono mt-0.5">
                   {analysis.filler_words.total_filler_count}
                 </div>
               </div>
