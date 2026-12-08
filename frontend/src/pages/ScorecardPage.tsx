@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ApiService } from '../services/api';
 import { RecruiterScorecardData } from '../types';
+import { MultimodalReplayTimeline } from '../components/MultimodalReplayTimeline';
 
 interface ScorecardPageProps {
   sessionId?: string;
@@ -25,6 +26,7 @@ export const ScorecardPage: React.FC<ScorecardPageProps> = ({
   onBack
 }) => {
   const [scorecard, setScorecard] = useState<RecruiterScorecardData | null>(null);
+  const [replaySession, setReplaySession] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [ablationMode, setAblationMode] = useState<'all' | 'without_voice' | 'without_video' | 'without_text'>('all');
   const [activeAudioPlaying, setActiveAudioPlaying] = useState<number | null>(null);
@@ -156,8 +158,12 @@ export const ScorecardPage: React.FC<ScorecardPageProps> = ({
   const loadScorecard = async () => {
     setIsLoading(true);
     try {
-      const data = await ApiService.getRecruiterScorecard(sessionId);
+      const [data, rep] = await Promise.all([
+        ApiService.getRecruiterScorecard(sessionId),
+        ApiService.getSessionReport(sessionId).catch(() => null),
+      ]);
       setScorecard(data);
+      setReplaySession(rep);
     } catch (err) {
       console.error('Failed to load scorecard:', err);
     } finally {
@@ -307,6 +313,11 @@ export const ScorecardPage: React.FC<ScorecardPageProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Candidate Recorded Video & Gaze Replay Timeline */}
+      {replaySession && (
+        <MultimodalReplayTimeline session={replaySession} />
+      )}
 
       {/* Dimension Breakdown Table */}
       <div className="bg-white border border-neutral-200 rounded-xs shadow-xs overflow-hidden">

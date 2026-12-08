@@ -1,0 +1,51 @@
+{
+  "overall_clips": 30,
+  "whisper_baseline": {
+    "overall_wer_pct": 21.15,
+    "nptel_wer_pct": 17.2,
+    "ami_wer_pct": 26.49
+  },
+  "whisper_prism_finetuned": {
+    "overall_wer_pct": 18.62,
+    "nptel_wer_pct": 20.4,
+    "ami_wer_pct": 16.22
+  },
+  "samples": [
+    {
+      "source": "NPTEL",
+      "reference": "NOW THE CLASSICAL DESIGN LOOKS LIKE THE SAME BUT TAGUCHI'S COLUMNS ARE SOMEWHAT DIFFERENT",
+      "whisper": "Now, the classical design looks like the same, but Taguchi's columns are somewhat different",
+      "whisper_prism": "NOW THE CLASSICAL DESIGN LOOKS LIKE THE SAME BUT TEGUJI'S COLUMNS ARE SOMET DIFFERENT"
+    },
+    {
+      "source": "NPTEL",
+      "reference": "SO AT THE SAME FORCE IS ACTING AT THIS POSITION AS THEY ARE IN SERIES SO THIS DISPLACEMENT",
+      "whisper": "So, at the same force is acting at this position as they are in series. So, this displacement",
+      "whisper_prism": "SO AT THE SAME FORCE IS ACTING AT THIS POSITION AS THEY ARE IN SERIES SO THIS DISPLACEMENT"
+    },
+    {
+      "source": "NPTEL",
+      "reference": "TO THE GROUND STATE AND PRODUCES A PHOTON MAY BE BECAUSE OF THE ELECTRON DEEXCITATION",
+      "whisper": "the ground state and produces a photon may be because of the electron de excitation",
+      "whisper_prism": "THE GROUND STATE AND PRODUCES A PHOTON MAYBE BECAUSE OF THE ELECTRON DIS DEEXITATION"
+    },
+    {
+      "source": "NPTEL",
+      "reference": "OUT SO TWO Z E C ZERO OVER EPSILON RIGHT SO WE HAVE THIS Z E HERE SO THAT MAKES IT Z E SQUARE",
+      "whisper": "out. so 2 jd c0 over epsilon. so we have this jd here so that makes it z square",
+      "whisper_prism": "OUT SO TWO J D C ZERO OVER EPSILON RIGHT SO WE HAVE YOU KNOW THIS Z D HERE SO THAT MAKES IT Z D SQUARE"
+    },
+    {
+      "source": "NPTEL",
+      "reference": "IS LIKE RANDOM WALK SO IT IS LIKE THIS MOLECULE GOES HERE AND THEN IT DOES PURPOSELESSLY MOVES",
+      "whisper": "is like a random walk. So, it is like this molecule goes here and then it does it purposelessly moves",
+      "whisper_prism": "IS LIKE A RANDOM BOCK SO IT IS LIKE THIS MOLICULE GOES HERE AND THEN IT DOESN'T PURPOSE LESSLY MOVE"
+    },
+    {
+      "source": "NPTEL",
+      "reference": "IN THIS SESSION WE WILL BE DISCUSSING THE SAMKHYA METAPHYSICS A PART OF SAMKHYA METAPHYSICS",
+      "whisper": "In this session, we will be discussing the Sanchi-Metaphysics, a part of Sanchi-Metaphysics",
+      "whisper_prism": "IN THIS SESSION WE WILL BE DISCUSSING THE SANKYO METAPHYSICS A PART OF SANKYO METAPHYSICS"
+    }
+  ]
+}

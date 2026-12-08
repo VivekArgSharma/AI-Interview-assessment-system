@@ -22,9 +22,12 @@ import {
   ChevronRight,
   Code,
   Terminal,
-  MessageSquare
+  MessageSquare,
+  PlayCircle,
+  X
 } from 'lucide-react';
 import { ApiService } from '../services/api';
+import { MultimodalReplayTimeline } from '../components/MultimodalReplayTimeline';
 
 interface InterviewerStudioPageProps {
   initialTrack?: 'tech' | 'sales';
@@ -235,7 +238,22 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
   const [createdList, setCreatedList] = useState<any[]>([]);
   const [isLoadingList, setIsLoadingList] = useState<boolean>(false);
   const [submissionsModal, setSubmissionsModal] = useState<any | null>(null);
+  const [replayReport, setReplayReport] = useState<any | null>(null);
+  const [loadingReplayId, setLoadingReplayId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleWatchSubmissionReplay = async (sessionId: string) => {
+    setLoadingReplayId(sessionId);
+    setErrorMsg(null);
+    try {
+      const rep = await ApiService.getSessionReport(sessionId);
+      setReplayReport(rep);
+    } catch (e: any) {
+      setErrorMsg(e?.message || 'Could not load video replay for this submission.');
+    } finally {
+      setLoadingReplayId(null);
+    }
+  };
 
   // JD-to-Rubric AI Generator State
   const [jdText, setJdText] = useState<string>('');
@@ -1528,13 +1546,26 @@ Key responsibilities:
                       <p className="text-xs text-neutral-600 mt-1 italic max-w-md">{sub.summary}</p>
                     </div>
 
-                    <div className="flex items-center gap-4">
-                      <div className="text-right">
+                    <div className="flex items-center gap-3">
+                      <div className="text-right mr-1">
                         <span className="text-[10px] font-bold uppercase text-neutral-400 block">Score</span>
                         <span className="text-base font-bold text-neutral-900 font-mono">
                           {sub.content_score.toFixed(1)}% ({sub.overall_score.toFixed(1)}/5.0)
                         </span>
                       </div>
+
+                      <button
+                        onClick={() => handleWatchSubmissionReplay(sub.session_id)}
+                        disabled={loadingReplayId === sub.session_id}
+                        className="px-3 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300 font-bold text-xs uppercase rounded-xs flex items-center gap-1.5 disabled:opacity-50"
+                      >
+                        {loadingReplayId === sub.session_id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <PlayCircle className="w-3.5 h-3.5" />
+                        )}
+                        <span>Watch Replay</span>
+                      </button>
 
                       {onViewReportById && (
                         <button
@@ -1542,7 +1573,7 @@ Key responsibilities:
                             setSubmissionsModal(null);
                             onViewReportById(sub.session_id);
                           }}
-                          className="px-3 py-2 bg-neutral-900 hover:bg-neutral-900 text-white font-bold text-xs uppercase rounded-xs"
+                          className="px-3 py-2 bg-neutral-900 hover:bg-neutral-800 text-white font-bold text-xs uppercase rounded-xs"
                         >
                           View Report →
                         </button>
@@ -1552,6 +1583,37 @@ Key responsibilities:
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Candidate Video & Gaze Replay Modal */}
+      {replayReport && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/60 backdrop-blur-xs p-4 sm:p-6 overflow-y-auto">
+          <div className="bg-white rounded-xs border border-neutral-200 shadow-2xl max-w-5xl w-full p-6 sm:p-8 space-y-6 my-auto max-h-[95vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-neutral-200">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-xs bg-neutral-100 text-neutral-950 font-mono">
+                    Recruiter Replay Review
+                  </span>
+                  <span className="text-xs text-neutral-500 font-mono">
+                    ID: {replayReport.session_id?.slice(0, 8)}...
+                  </span>
+                </div>
+                <h3 className="text-lg font-bold text-neutral-900 uppercase tracking-tight">
+                  {replayReport.track_name || 'Candidate Assessment'} • Video & Gaze Scrub Bar
+                </h3>
+              </div>
+              <button
+                onClick={() => setReplayReport(null)}
+                className="w-8 h-8 rounded-xs border border-neutral-200 hover:bg-neutral-100 flex items-center justify-center text-neutral-600 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <MultimodalReplayTimeline session={replayReport} />
           </div>
         </div>
       )}

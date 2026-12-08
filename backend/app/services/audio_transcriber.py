@@ -12,7 +12,7 @@ class AudioTranscriber:
     _instance: Optional["AudioTranscriber"] = None
 
     def __init__(self, model_name: Optional[str] = None):
-        self.model_name = model_name or os.getenv("WHISPER_MODEL", "small.en")
+        self.model_name = model_name or os.getenv("WHISPER_MODEL", "medium.en")
         self.model = None
         self.is_loaded = False
         self.load_error: Optional[str] = None
@@ -31,7 +31,7 @@ class AudioTranscriber:
             device = "cuda" if torch.cuda.is_available() else "cpu"
 
             candidates = [self.model_name]
-            for fallback in ["small.en", "base.en", "tiny"]:
+            for fallback in ["medium.en", "small.en", "base.en", "tiny"]:
                 if fallback not in candidates:
                     candidates.append(fallback)
 
