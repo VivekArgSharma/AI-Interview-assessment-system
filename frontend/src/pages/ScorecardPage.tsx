@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   BarChart3,
   Layers,
@@ -25,12 +25,15 @@ export const ScorecardPage: React.FC<ScorecardPageProps> = ({
   sessionId = 'prism-demo-session-s1',
   onBack
 }) => {
+  const [activeSessionId, setActiveSessionId] = useState<string>(sessionId);
+  const [availableSessions, setAvailableSessions] = useState<Array<{ id: string; label: string }>>([]);
   const [scorecard, setScorecard] = useState<RecruiterScorecardData | null>(null);
   const [replaySession, setReplaySession] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [ablationMode, setAblationMode] = useState<'all' | 'without_voice' | 'without_video' | 'without_text'>('all');
   const [activeAudioPlaying, setActiveAudioPlaying] = useState<number | null>(null);
   const [selectedQuestionIdx, setSelectedQuestionIdx] = useState<number>(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const fallbackQuestions = [
     {
@@ -152,15 +155,41 @@ export const ScorecardPage: React.FC<ScorecardPageProps> = ({
   const activeQuestion = questionsList[selectedQuestionIdx] || questionsList[0];
 
   useEffect(() => {
-    loadScorecard();
+    setActiveSessionId(sessionId);
   }, [sessionId]);
 
-  const loadScorecard = async () => {
+  useEffect(() => {
+    ApiService.getHistory()
+      .then((hist) => {
+        const opts = hist.map((h) => ({
+          id: h.id,
+          label: `${h.track_name} (${h.status})`,
+        }));
+        if (!opts.some((o) => o.id === 'prism-demo-session-s1')) {
+          opts.push({ id: 'prism-demo-session-s1', label: 'Demo S1: Failing Service (Seeded)' });
+        }
+        setAvailableSessions(opts);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadScorecard(activeSessionId);
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, [activeSessionId]);
+
+  const loadScorecard = async (targetSessionId: string) => {
     setIsLoading(true);
+    setSelectedQuestionIdx(0);
     try {
       const [data, rep] = await Promise.all([
-        ApiService.getRecruiterScorecard(sessionId),
-        ApiService.getSessionReport(sessionId).catch(() => null),
+        ApiService.getRecruiterScorecard(targetSessionId),
+        ApiService.getSessionReport(targetSessionId).catch(() => null),
       ]);
       setScorecard(data);
       setReplaySession(rep);
@@ -171,8 +200,36 @@ export const ScorecardPage: React.FC<ScorecardPageProps> = ({
     }
   };
 
-  const handlePlayClip = (index: number) => {
+  const handlePlayClip = (index: number, answerId?: string | null) => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if (activeAudioPlaying === index) {
+      setActiveAudioPlaying(null);
+      return;
+    }
     setActiveAudioPlaying(index);
+    if (answerId) {
+      const token = localStorage.getItem('prism_auth_token');
+      const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+      fetch(`/api/v1/answers/${answerId}/audio`, { headers })
+        .then((res) => (res.ok ? res.blob() : Promise.reject(new Error('No audio'))))
+        .then((blob) => {
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          audioRef.current = audio;
+          audio.onended = () => {
+            setActiveAudioPlaying(null);
+            URL.revokeObjectURL(url);
+          };
+          audio.play().catch(() => setActiveAudioPlaying(null));
+        })
+        .catch(() => {
+          setTimeout(() => setActiveAudioPlaying(null), 2000);
+        });
+      return;
+    }
     setTimeout(() => setActiveAudioPlaying(null), 3000);
   };
 
@@ -210,7 +267,21 @@ export const ScorecardPage: React.FC<ScorecardPageProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {availableSessions.length > 0 && (
+            <select
+              value={activeSessionId}
+              onChange={(e) => setActiveSessionId(e.target.value)}
+              className="px-3 py-1.5 rounded-xs border border-neutral-300 bg-white text-xs font-semibold text-neutral-900 outline-none max-w-xs"
+              title="Switch candidate interview session"
+            >
+              {availableSessions.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          )}
           {scorecard.needs_review ? (
             <span className="px-3 py-1.5 rounded-xs bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4 text-amber-600" />
@@ -535,7 +606,7 @@ export const ScorecardPage: React.FC<ScorecardPageProps> = ({
 
                 {/* Candidate Audio Clip Player */}
                 <button
-                  onClick={() => handlePlayClip(999 + selectedQuestionIdx)}
+                  onClick={() => handlePlayClip(999 + selectedQuestionIdx, (activeQuestion as any)?.answer_id)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-xs border text-xs font-bold uppercase tracking-wider transition-colors shadow-xs ${
                     activeAudioPlaying === 999 + selectedQuestionIdx
                       ? 'bg-neutral-900 text-white border-neutral-900 animate-pulse'
