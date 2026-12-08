@@ -185,6 +185,46 @@ def start_interview_session(
     db.commit()
     db.refresh(session)
     current_q = manager.get_current_question(db, session_id, user)
+    if scenario_id == "C1" and current_q and not (current_q.coding_metadata or {}).get("is_coding"):
+        current_q.interview_stage = "C++ Algorithm Coding (LeetCode)"
+        current_q.question_text = (
+            "Given an array of integers nums and an integer target, return the 0-based indices "
+            "of the two numbers such that they add up to target in O(n) time using an unordered_map."
+        )
+        current_q.expected_concepts = ["unordered_map", "O(n) time", "complement lookup", "hash table"]
+        current_q.reference_answer = (
+            "Use an std::unordered_map<int, int> to store value-to-index pairs while iterating once. "
+            "For each element x, check if (target - x) already exists in the map; if found, return {map[target - x], i}."
+        )
+        current_q.coding_metadata = {
+            "is_coding": True,
+            "question_type": "coding_leetcode",
+            "starter_code": (
+                "#include <iostream>\n"
+                "#include <vector>\n"
+                "#include <unordered_map>\n\n"
+                "std::vector<int> twoSum(const std::vector<int>& nums, int target) {\n"
+                "    // TODO: Implement O(n) hash-map solution\n"
+                "    return {};\n"
+                "}\n\n"
+                "int main() {\n"
+                "    int n, target;\n"
+                "    if (!(std::cin >> n >> target)) return 0;\n"
+                "    std::vector<int> nums(n);\n"
+                "    for (int i = 0; i < n; ++i) std::cin >> nums[i];\n"
+                "    auto ans = twoSum(nums, target);\n"
+                "    if (ans.size() == 2) std::cout << ans[0] << \" \" << ans[1] << \"\\n\";\n"
+                "    return 0;\n"
+                "}"
+            ),
+            "test_cases": [
+                {"input": "4 9\n2 7 11 15\n", "expected_output": "0 1"},
+                {"input": "3 6\n3 2 4\n", "expected_output": "1 2"},
+                {"input": "2 6\n3 3\n", "expected_output": "0 1"},
+            ],
+        }
+        db.commit()
+        db.refresh(current_q)
     return InterviewSessionResponse(
         id=session.id,
         track_id=session.track_id,
@@ -538,6 +578,12 @@ def get_session_report(
     video_path = Path("storage") / "video" / f"{session.id}.webm"
     video_url = f"/api/v1/interviews/{session.id}/video" if video_path.exists() else None
     gaze_timeline = (session.configuration or {}).get("gaze_timeline", [])
+    hints_log = (session.configuration or {}).get("hints_log", [])
+    score_config = {
+        **(score_config if isinstance(score_config, dict) else {}),
+        "hints_used": len(hints_log),
+        "hints_log": hints_log,
+    }
     report_track_name = (
         "PRISM Guide Demo Showcase"
         if session.mode == "demo_showcase"
@@ -567,6 +613,69 @@ def get_session_report(
         gaze_timeline=gaze_timeline,
         score_configuration=score_config
     )
+
+@router.post("/interviews/{session_id}/hint")
+def request_session_hint(
+    session_id: str,
+    payload: Dict[str, Any] = None,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    from datetime import datetime
+    session = manager._get_session_with_ownership(db, session_id, user)
+    body = payload or {}
+    q_id = body.get("question_id")
+    question = None
+    if q_id:
+        question = db.query(Question).filter(Question.id == q_id, Question.session_id == session.id).first()
+    if not question:
+        question = manager.get_current_question(db, session_id, user)
+
+    cfg = dict(session.configuration or {})
+    hints_log = list(cfg.get("hints_log", []))
+    q_hints = [h for h in hints_log if not question or h.get("question_id") == question.id]
+    hint_idx = len(q_hints)
+
+    concepts = (question.expected_concepts or []) if question else []
+    ref_ans = (question.reference_answer or "") if question else ""
+    if hint_idx == 0:
+        if concepts:
+            hint_text = f"Hint 1 (Concept Focus): Think about how '{concepts[0]}' applies here."
+        else:
+            hint_text = "Hint 1 (Strategy): Break the problem into smaller steps and identify the key invariant or edge case first."
+    elif hint_idx == 1:
+        if len(concepts) >= 2:
+            hint_text = f"Hint 2 (Structure): Combine '{concepts[0]}' with '{concepts[1]}' to avoid redundant work or edge-case failures."
+        elif ref_ans:
+            hint_text = f"Hint 2 (Direction): {ref_ans.split('.')[0]}."
+        else:
+            hint_text = "Hint 2 (Complexity): Consider what data structure (e.g., hash map or set) gives O(1) lookups."
+    else:
+        if ref_ans:
+            hint_text = f"Hint {hint_idx + 1} (Walkthrough): {ref_ans[:220]}"
+        elif concepts:
+            hint_text = f"Hint {hint_idx + 1} (Key Terms): Make sure your solution explicitly handles {', '.join(concepts[:3])}."
+        else:
+            hint_text = f"Hint {hint_idx + 1}: Walk through a small concrete example step-by-step and trace your state updates."
+
+    entry = {
+        "hint_number": len(hints_log) + 1,
+        "question_id": question.id if question else None,
+        "question_text": question.question_text if question else "",
+        "hint_text": hint_text,
+        "timestamp": datetime.utcnow().isoformat(),
+    }
+    hints_log.append(entry)
+    cfg["hints_log"] = hints_log
+    session.configuration = cfg
+    db.commit()
+
+    return {
+        "hint_number": entry["hint_number"],
+        "total_hints_used": len(hints_log),
+        "hint_text": hint_text,
+        "hints_log": hints_log,
+    }
 
 # ----------------- Video Recording & Telemetry Endpoints -----------------
 
