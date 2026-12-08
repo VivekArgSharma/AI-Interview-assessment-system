@@ -90,7 +90,16 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
 
   // Scenario Workbench state (S1/S2/S3 & N1/N2/N3)
   const scenarioType = session.scenario_id || (session.track_id === 'bug_fixing' ? 'S1' : 'N1');
-  const [activeWorkbenchTab, setActiveWorkbenchTab] = useState<'voice' | 'scenario' | 'cpp_editor'>('voice');
+  const [activeWorkbenchTab, setActiveWorkbenchTab] = useState<'voice' | 'scenario' | 'cpp_editor'>(() => {
+    const q = session.current_question;
+    if (q?.coding_metadata?.is_coding || q?.coding_metadata?.question_type === 'coding_bug_fix' || q?.coding_metadata?.question_type === 'coding_leetcode') {
+      return 'cpp_editor';
+    }
+    if (session.scenario_id === 'S1' || session.scenario_id === 'S2') {
+      return 'scenario';
+    }
+    return 'voice';
+  });
   
   // Integrated C++ Coding Challenge State (Seamlessly part of question flow 1, 2, 3...)
   const isCodingQuestion = Boolean(
@@ -103,18 +112,40 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
   const [cppExecutionResult, setCppExecutionResult] = useState<CppExecutionResponse | null>(null);
   const [selectedTestCaseIdx, setSelectedTestCaseIdx] = useState<number>(0);
   const [aigpTelemetry, setAigpTelemetry] = useState<any>(null);
+  const [hintsUsed, setHintsUsed] = useState<number>(0);
+  const [activeHintText, setActiveHintText] = useState<string | null>(null);
+  const [isLoadingHint, setIsLoadingHint] = useState<boolean>(false);
+
+  const handleRequestHint = async () => {
+    if (isLoadingHint) return;
+    setIsLoadingHint(true);
+    try {
+      const res = await ApiService.requestSessionHint(
+        session.id,
+        currentQuestion?.id,
+        isCodingQuestion ? cppCode : codeContent
+      );
+      setHintsUsed(res.total_hints_used);
+      setActiveHintText(res.hint_text);
+      speakQuestionText(res.hint_text);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Could not generate hint right now.');
+    } finally {
+      setIsLoadingHint(false);
+    }
+  };
   
-  // Tech Scenario S1 Code & Test State
+  // Tech Scenario S1 Code & Test State (starts with buggy duplicate-accumulator code to fix)
   const [codeContent, setCodeContent] = useState<string>(
     "def process_batch(records, http_client, max_retries=3):\n" +
-    "    # FIX: Use idempotent set accumulator and reset per attempt\n" +
-    "    processed = set()\n" +
+    "    # BUG: List accumulator outside retry loop causes duplicate records on retry!\n" +
+    "    processed = []\n" +
     "    for attempt in range(max_retries):\n" +
     "        try:\n" +
     "            for item in records:\n" +
     "                http_client.post('/reconcile', json=item)\n" +
-    "                processed.add(item['id'])\n" +
-    "            return {'status': 'success', 'count': len(processed), 'ids': list(processed)}\n" +
+    "                processed.append(item['id'])\n" +
+    "            return {'status': 'success', 'count': len(processed), 'ids': processed}\n" +
     "        except ConnectionError:\n" +
     "            if attempt == max_retries - 1: raise\n" +
     "    return {'status': 'failed'}\n"
@@ -1068,28 +1099,6 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
               </div>
             )}
 
-            {/* Top-Right PiP 3D WebGL TalkingHead AI Interviewer Card */}
-            <div className="absolute top-4 right-4 w-44 sm:w-56 aspect-video rounded-xs overflow-hidden border-2 border-white/85 shadow-xl bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950">
-              <TalkingHeadAvatar
-                isSpeaking={isSpeakingQuestion}
-                isListening={isRecording}
-              />
-
-              <div className="absolute top-2 inset-x-2 flex items-center justify-between pointer-events-none">
-                <span className="text-[10px] font-semibold text-neutral-100/95 px-2 py-0.5 rounded-full bg-neutral-900/55 backdrop-blur-md border border-white/10">
-                  {isSpeakingQuestion ? 'Speaking...' : isRecording ? 'Listening' : 'Ready'}
-                </span>
-                <div className={`w-6 h-6 rounded-full bg-white/95 flex items-center justify-center text-neutral-900 shadow-xs ${isSpeakingQuestion ? 'animate-pulse' : ''}`}>
-                  <Volume2 className="w-3.5 h-3.5" />
-                </div>
-              </div>
-
-              <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-neutral-900/55 backdrop-blur-md text-white text-[10px] font-medium flex items-center gap-1.5 pointer-events-none border border-white/10">
-                <span className="w-3.5 h-3.5 rounded-full bg-neutral-700 flex items-center justify-center text-[8px] font-bold">AI</span>
-                <span>PRISM 3D</span>
-              </div>
-            </div>
-
             {/* Bottom-Center Floating Frosted Media Control Bar */}
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-neutral-900/50 backdrop-blur-md border border-white/15 shadow-lg">
               <button
@@ -1706,8 +1715,54 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
           </div>
         </div>
 
-        {/* Right Column (4 Cols): Numbered Question List & Live Stage Progress (Reference Image Style) */}
-        <div className="lg:col-span-4 prism-card p-5 space-y-4">
+        {/* Right Column (4 Cols): Sticky 3D AI Interviewer Avatar + Stage Progress */}
+        <div className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+          {/* Sticky 3D WebGL TalkingHead AI Interviewer Card */}
+          <div className="relative w-full aspect-video rounded-xs overflow-hidden border border-neutral-200 shadow-md bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950">
+            <TalkingHeadAvatar
+              isSpeaking={isSpeakingQuestion}
+              isListening={isRecording}
+            />
+
+            <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between pointer-events-none">
+              <span className="text-[10px] font-semibold text-neutral-100/95 px-2.5 py-0.5 rounded-full bg-neutral-900/60 backdrop-blur-md border border-white/10">
+                {isSpeakingQuestion ? 'Speaking...' : isRecording ? 'Listening' : 'Ready'}
+              </span>
+              <div className={`w-6 h-6 rounded-full bg-white/95 flex items-center justify-center text-neutral-900 shadow-xs ${isSpeakingQuestion ? 'animate-pulse' : ''}`}>
+                <Volume2 className="w-3.5 h-3.5" />
+              </div>
+            </div>
+
+            <div className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-neutral-900/60 backdrop-blur-md text-white text-[10px] font-medium flex items-center gap-1.5 pointer-events-none border border-white/10">
+              <span className="w-3.5 h-3.5 rounded-full bg-neutral-700 flex items-center justify-center text-[8px] font-bold">AI</span>
+              <span>PRISM 3D Interviewer</span>
+            </div>
+          </div>
+
+          {/* Ask for Hint Button & Hint Card right below Avatar */}
+          <div className="prism-card p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handleRequestHint}
+                disabled={isLoadingHint || isPaused || isSubmitting}
+                className="flex-1 py-2 px-3 bg-neutral-900 hover:bg-neutral-800 text-white rounded-xs text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+              >
+                {isLoadingHint ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
+                <span>Ask for Hint</span>
+              </button>
+              <span className="text-[10px] font-mono font-bold px-2.5 py-2 bg-neutral-100 border border-neutral-200 text-neutral-700 rounded-xs shrink-0">
+                Hints: {hintsUsed}
+              </span>
+            </div>
+            {activeHintText && (
+              <div className="p-2.5 bg-amber-50/90 border border-amber-200 rounded-xs text-xs text-amber-950 leading-relaxed">
+                {activeHintText}
+              </div>
+            )}
+          </div>
+
+          <div className="prism-card p-5 space-y-4">
           <div className="grid grid-cols-3 gap-1 bg-neutral-100/90 p-1 rounded-xs text-xs font-semibold">
             <button
               type="button"
@@ -1766,6 +1821,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                 )}
               </div>
             ))}
+          </div>
           </div>
         </div>
       </div>

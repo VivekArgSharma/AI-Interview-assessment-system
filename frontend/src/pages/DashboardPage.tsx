@@ -69,6 +69,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   };
   const scenarioCards = [
     {
+      id: 'C1',
+      title: 'C1: C++ Algorithm Challenge (LeetCode)',
+      type: 'Technical',
+      trackId: 'bug_fixing',
+      desc: 'Solve a live LeetCode-style C++ algorithm challenge in the sandboxed C++ IDE with real compilation, test-case verification, and AI evaluation.',
+      icon: Code,
+      badge: 'C++ Coding IDE'
+    },
+    {
       id: 'S1',
       title: 'S1: Failing Service (Code Fix)',
       type: 'Technical',
@@ -247,7 +256,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-700'
               }`}
             >
-              All (6)
+              All (7)
             </button>
             <button
               onClick={() => setActiveFilterTrack('bug_fixing')}
@@ -257,7 +266,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-700'
               }`}
             >
-              Tech Track (3)
+              Tech Track (4)
             </button>
             <button
               onClick={() => setActiveFilterTrack('sales')}

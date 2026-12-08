@@ -261,6 +261,23 @@ export class ApiService {
     return res.json();
   }
 
+  static async requestSessionHint(
+    sessionId: string,
+    questionId?: string,
+    code?: string
+  ): Promise<{ hint_number: number; total_hints_used: number; hint_text: string; hints_log: any[] }> {
+    const res = await fetch(`${API_BASE_URL}/interviews/${sessionId}/hint`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ question_id: questionId, code }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.detail || 'Failed to fetch hint');
+    }
+    return res.json();
+  }
+
   static async submitAnswerText(
     sessionId: string,
     questionId: string,

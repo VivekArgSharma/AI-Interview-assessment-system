@@ -318,6 +318,62 @@ export const SessionReportPage: React.FC<SessionReportPageProps> = ({
         );
       })()}
 
+      {/* Hints & Cross-Questions Audit Bar */}
+      {(() => {
+        const sc = (report as any).score_configuration || {};
+        const hintsLog: any[] = Array.isArray(sc.hints_log) ? sc.hints_log : [];
+        const hintsUsed = typeof sc.hints_used === 'number' ? sc.hints_used : hintsLog.length;
+        const crossQuestions = (report.qa_history || []).filter(
+          (q: any) => q.question_type === 'active_probe' || q.question_type === 'follow_up'
+        );
+        return (
+          <div className="bg-white border border-neutral-200 rounded-xs p-5 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-neutral-900" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900">
+                  Hints & Cross-Questions Summary
+                </h3>
+              </div>
+              <div className="flex items-center gap-3 text-xs font-mono">
+                <span className="px-2.5 py-1 bg-amber-50 border border-amber-200 text-amber-900 rounded-xs font-bold">
+                  Hints Asked: {hintsUsed}
+                </span>
+                <span className="px-2.5 py-1 bg-neutral-100 border border-neutral-200 text-neutral-900 rounded-xs font-bold">
+                  Cross-Questions (AIGP): {crossQuestions.length}
+                </span>
+              </div>
+            </div>
+
+            {hintsLog.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
+                {hintsLog.map((h: any, idx: number) => (
+                  <div key={idx} className="p-2.5 bg-amber-50/70 border border-amber-200 rounded-xs text-xs text-amber-950">
+                    <span className="font-mono font-bold text-[10px] uppercase block text-amber-800 mb-0.5">
+                      Hint #{h.hint_number || idx + 1}
+                    </span>
+                    {h.hint_text}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {crossQuestions.length > 0 && (
+              <div className="space-y-1.5 pt-1">
+                {crossQuestions.map((cq: any, idx: number) => (
+                  <div key={idx} className="p-2.5 bg-neutral-50 border border-neutral-200 rounded-xs text-xs text-neutral-800">
+                    <span className="font-mono font-bold text-[10px] uppercase text-neutral-500 mr-2">
+                      [{cq.question_type === 'active_probe' ? 'AIGP Probe' : 'Follow-Up'} • {cq.stage || 'Targeted'}]
+                    </span>
+                    {cq.question_text}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Navigation Tabs */}
       <div className="flex items-center gap-3 border-b border-neutral-200 flex-wrap">
         <button
