@@ -96,3 +96,59 @@ def test_demo_showcase_end_to_end():
     assert rep["session_id"] == session_id
     assert len(rep["qa_history"]) == 1
     assert "demonstrating the AI interview platform" in rep["qa_history"][0]["transcript"]
+
+def test_extract_context_and_rag_grounded_scoring():
+    """Verify context doc extraction splits chunks and grounds live rubric scoring."""
+    doc_bytes = (
+        b"Redis SETNX ensures distributed idempotency across retry storms. "
+        b"Always attach a bounded TTL to prevent stale lock leaks. "
+        b"Wrap database writes in an atomic transaction before committing."
+    )
+    ext_res = client.post(
+        "/api/v1/custom-interviews/extract-context",
+        files={"file": ("architecture_notes.txt", doc_bytes, "text/plain")},
+    )
+    assert ext_res.status_code == 200
+    ext = ext_res.json()
+    assert ext["filename"] == "architecture_notes.txt"
+    assert ext["chunk_count"] >= 1
+
+    create_res = client.post(
+        "/api/v1/custom-interviews",
+        json={
+            "title": "RAG Grounded Systems Check",
+            "track": "tech",
+            "duration_minutes": 15,
+            "questions": [
+                {
+                    "stage": "Idempotency & Retries",
+                    "question_text": "How do you prevent duplicate writes during retry storms?",
+                    "correct_answer": "Use Redis SETNX idempotency keys with bounded TTL and atomic DB transactions.",
+                    "key_concepts": ["Redis SETNX", "TTL", "atomic transaction"],
+                    "context_filename": ext["filename"],
+                    "context_chunks": ext["chunks"],
+                }
+            ],
+        },
+    )
+    assert create_res.status_code == 200
+    invite_code = create_res.json()["invite_code"]
+
+    start_res = client.post(
+        "/api/v1/custom-interviews/start",
+        json={"invite_code": invite_code, "candidate_name": "RAG Tester"},
+    )
+    assert start_res.status_code == 200
+    session = start_res.json()
+    assert session["current_question"]["coding_metadata"]["context_filename"] == "architecture_notes.txt"
+
+    ans_res = client.post(
+        f"/api/v1/interviews/{session['id']}/answers",
+        json={
+            "question_id": session["current_question"]["id"],
+            "transcript": "I enforce Redis SETNX idempotency keys with a bounded TTL and wrap DB writes in an atomic transaction.",
+            "is_edited": False,
+        },
+    )
+    assert ans_res.status_code == 200
+    assert len(ans_res.json()["stage_assessments"]) >= 1

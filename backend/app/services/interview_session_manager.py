@@ -463,6 +463,38 @@ class InterviewSessionManager:
         sentence_embs = self.encoder.encode(sentences)
         lower_transcript = transcript.lower()
 
+        # Precompute reference_answer + lightweight RAG context_chunks scores (if present)
+        full_cand_emb = self.encoder.encode(transcript).flatten()
+        ref_score: Optional[float] = None
+        ref_text = (question.reference_answer or "").strip()
+        expected_concepts = question.expected_concepts or []
+        if len(ref_text) >= 8 or expected_concepts:
+            ref_sim_norm = 0.0
+            if len(ref_text) >= 8:
+                ref_emb = self.encoder.encode(ref_text).flatten()
+                raw_ref_sim = float(self.encoder.cosine_similarity(full_cand_emb, ref_emb))
+                ref_sim_norm = max(0.0, min(1.0, (raw_ref_sim - 0.20) / 0.55))
+            if expected_concepts:
+                matched_exp = [c for c in expected_concepts if str(c).lower() in lower_transcript]
+                exp_ratio = len(matched_exp) / max(1, len(expected_concepts))
+                ref_score = 0.65 * ref_sim_norm + 0.35 * exp_ratio if len(ref_text) >= 8 else exp_ratio
+            else:
+                ref_score = ref_sim_norm
+
+        rag_score: Optional[float] = None
+        context_chunks = (question.coding_metadata or {}).get("context_chunks") or []
+        if isinstance(context_chunks, list) and len(context_chunks) > 0:
+            chunk_strs = [str(c).strip() for c in context_chunks if str(c).strip()]
+            if chunk_strs:
+                chunk_embs = self.encoder.encode(chunk_strs)
+                chunk_sims = [
+                    float(self.encoder.cosine_similarity(full_cand_emb, chunk_embs[i].flatten()))
+                    for i in range(len(chunk_strs))
+                ]
+                top_k = sorted(chunk_sims, reverse=True)[:3]
+                mean_top_k = sum(top_k) / max(1, len(top_k))
+                rag_score = max(0.0, min(1.0, (mean_top_k - 0.20) / 0.55))
+
         results = []
 
         for crit in criteria:
@@ -484,7 +516,15 @@ class InterviewSessionManager:
 
             # Normalization
             normalized_sim = max(0.0, min(1.0, (best_sim - 0.20) / 0.55))
-            score_metric = 0.65 * normalized_sim + 0.35 * keyword_ratio
+            rubric_metric = 0.65 * normalized_sim + 0.35 * keyword_ratio
+            if ref_score is not None and rag_score is not None:
+                score_metric = 0.40 * rubric_metric + 0.35 * ref_score + 0.25 * rag_score
+            elif ref_score is not None:
+                score_metric = 0.55 * rubric_metric + 0.45 * ref_score
+            elif rag_score is not None:
+                score_metric = 0.65 * rubric_metric + 0.35 * rag_score
+            else:
+                score_metric = rubric_metric
 
             # Convert to 0 - 4 scale per PRD Section 10.2
             if score_metric >= 0.75 or (best_sim >= 0.55 and len(matched_keywords) >= 2):

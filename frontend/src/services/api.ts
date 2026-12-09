@@ -877,6 +877,25 @@ export class ApiService {
 
   // ==================== Custom Interviews & Invite Links ====================
 
+  static async extractContextDoc(file: File): Promise<{
+    filename: string;
+    text: string;
+    chunks: string[];
+    chunk_count: number;
+  }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch(`${API_BASE_URL}/custom-interviews/extract-context`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Failed to parse context document.');
+    }
+    return res.json();
+  }
+
   static async createCustomInterview(data: {
     title: string;
     track: 'tech' | 'sales' | string;
@@ -886,6 +905,8 @@ export class ApiService {
       question_text: string;
       correct_answer: string;
       key_concepts?: string[];
+      context_filename?: string;
+      context_chunks?: string[];
     }>;
   }): Promise<{
     id: string;

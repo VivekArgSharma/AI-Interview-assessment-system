@@ -575,8 +575,10 @@ def get_session_report(
         for r in session.recommendations
     ]
 
-    video_path = Path("storage") / "video" / f"{session.id}.webm"
-    video_url = f"/api/v1/interviews/{session.id}/video" if video_path.exists() else None
+    video_dir = Path("storage") / "video"
+    video_url = None
+    if (video_dir / f"{session.id}.webm").exists() or (video_dir / f"{session.id}.mp4").exists():
+        video_url = f"/api/v1/interviews/{session.id}/video"
     gaze_timeline = (session.configuration or {}).get("gaze_timeline", [])
     hints_log = (session.configuration or {}).get("hints_log", [])
     score_config = {
@@ -714,10 +716,14 @@ async def upload_session_video(
 
 @router.get("/interviews/{session_id}/video")
 def get_session_video(session_id: str):
-    video_path = Path("storage") / "video" / f"{session_id}.webm"
-    if not video_path.exists():
-        raise HTTPException(status_code=404, detail="Recorded video not found for this session.")
-    return FileResponse(path=str(video_path), media_type="video/webm", content_disposition_type="inline")
+    video_dir = Path("storage") / "video"
+    webm_path = video_dir / f"{session_id}.webm"
+    if webm_path.exists():
+        return FileResponse(path=str(webm_path), media_type="video/webm", content_disposition_type="inline")
+    mp4_path = video_dir / f"{session_id}.mp4"
+    if mp4_path.exists():
+        return FileResponse(path=str(mp4_path), media_type="video/mp4", content_disposition_type="inline")
+    raise HTTPException(status_code=404, detail="Recorded video not found for this session.")
 
 @router.post("/interviews/{session_id}/video-telemetry")
 def record_video_telemetry(

@@ -272,6 +272,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
 
     let baselineX: number | null = null;
     let baselineY: number | null = null;
+    let baselineAsym: number | null = null;
     let baselineSamples = 0;
 
     const interval = setInterval(() => {
@@ -355,8 +356,14 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
           const avgRight = rightN > 0 ? rightLum / rightN : 0;
           const lrAsymmetry = Math.abs(avgLeft - avgRight) / Math.max(1, (avgLeft + avgRight) * 0.5);
 
-          isCentered = xOffset < 0.20 && yOffset < 0.24;
-          eyeContactSample = xOffset < 0.13 && yOffset < 0.16 && lrAsymmetry < 0.18;
+          if (baselineSamples <= 4 && Math.abs(avgX - 80) < 35 && Math.abs(avgY - 58) < 30) {
+            baselineAsym = baselineAsym === null ? lrAsymmetry : (baselineAsym * Math.max(1, baselineSamples - 1) + lrAsymmetry) / Math.max(1, baselineSamples);
+          }
+          const refAsym = baselineAsym ?? lrAsymmetry;
+          const asymDelta = Math.abs(lrAsymmetry - refAsym);
+
+          isCentered = xOffset < 0.22 && yOffset < 0.25;
+          eyeContactSample = xOffset < 0.14 && yOffset < 0.16 && asymDelta < 0.18;
         }
 
         if (eyeContactSample !== isDirectGazeRef.current) {

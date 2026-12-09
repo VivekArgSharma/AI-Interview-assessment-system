@@ -1,8 +1,9 @@
+import io
 import re
 import uuid
 from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -38,6 +39,8 @@ class CustomQuestionInput(BaseModel):
     key_concepts: List[str] = Field(default_factory=list, description="Core keywords/concepts expected in the answer")
     starter_code: Optional[str] = Field(default="", description="Starter C++ code (buggy code for bug fix, boilerplate for leetcode)")
     test_cases: List[CustomTestCase] = Field(default_factory=list, description="C++ test cases with inputs and expected outputs")
+    context_filename: Optional[str] = Field(default=None, description="Optional uploaded context document filename")
+    context_chunks: List[str] = Field(default_factory=list, description="Extracted RAG context chunks for semantic grounding")
 
 class CustomInterviewCreateRequest(BaseModel):
     title: str = Field(..., min_length=3, max_length=200, description="Interview title")
@@ -104,6 +107,55 @@ def normalize_token(raw_input: str) -> str:
 
 # ----------------- API Endpoints -----------------
 
+@router.post("/extract-context")
+async def extract_context_document(file: UploadFile = File(...)):
+    """
+    Extracts text from an uploaded context document (.txt, .md, .pdf, .csv, .json)
+    and splits it into clean semantic chunks for lightweight MiniLM RAG grounding.
+    """
+    raw_bytes = await file.read()
+    filename = (file.filename or "context.txt").strip()
+    lower_name = filename.lower()
+    extracted_text = ""
+
+    if lower_name.endswith(".pdf"):
+        try:
+            from pypdf import PdfReader
+            reader = PdfReader(io.BytesIO(raw_bytes))
+            extracted_text = "\n".join((page.extract_text() or "") for page in reader.pages)
+        except Exception as pdf_err:
+            raise HTTPException(status_code=400, detail=f"Failed to parse PDF: {pdf_err}")
+    else:
+        extracted_text = raw_bytes.decode("utf-8", errors="ignore")
+
+    clean_text = re.sub(r"\s+", " ", extracted_text).strip()
+    if len(clean_text) < 10:
+        raise HTTPException(status_code=422, detail="Uploaded document has too little readable text (min 10 characters).")
+
+    # Split into 2-3 sentence chunks (~350 chars max) for dense MiniLM retrieval
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", clean_text) if len(s.strip()) > 10]
+    chunks: List[str] = []
+    buf = ""
+    for sent in sentences:
+        if buf and len(buf) + len(sent) + 1 > 360:
+            chunks.append(buf.strip())
+            buf = sent
+        else:
+            buf = f"{buf} {sent}".strip() if buf else sent
+    if buf:
+        chunks.append(buf.strip())
+
+    if not chunks:
+        chunks = [clean_text[i:i + 350] for i in range(0, min(len(clean_text), 7000), 350)]
+
+    return {
+        "filename": filename,
+        "text": clean_text[:8000],
+        "chunks": chunks[:40],
+        "chunk_count": min(len(chunks), 40),
+    }
+
+
 @router.post("", response_model=CustomInterviewResponse)
 def create_custom_interview(
     request: CustomInterviewCreateRequest,
@@ -136,9 +188,14 @@ def create_custom_interview(
         serialized_questions.append({
             "sequence_number": idx + 1,
             "stage": q.stage.strip() or f"Stage {idx + 1}",
+            "question_type": q.question_type,
             "question_text": q.question_text.strip(),
             "correct_answer": q.correct_answer.strip(),
-            "key_concepts": concepts
+            "key_concepts": concepts,
+            "starter_code": q.starter_code or "",
+            "test_cases": [tc.model_dump() for tc in (q.test_cases or [])],
+            "context_filename": q.context_filename,
+            "context_chunks": q.context_chunks or [],
         })
 
     # Create RoleModel
@@ -362,6 +419,9 @@ def start_custom_interview_by_invite(
                 "correct_code": q_data.get("correct_answer", ""),
                 "test_cases": test_cases
             }
+        if q_data.get("context_chunks"):
+            coding_meta["context_filename"] = q_data.get("context_filename") or "context.txt"
+            coding_meta["context_chunks"] = q_data.get("context_chunks", [])[:40]
 
         q = Question(
             session_id=session.id,

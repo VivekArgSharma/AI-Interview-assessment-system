@@ -50,6 +50,8 @@ interface QuestionFormItem {
   key_concepts_text: string;
   starter_code?: string;
   test_cases?: TestCaseFormItem[];
+  context_filename?: string;
+  context_chunks?: string[];
 }
 
 const DEFAULT_TECH_QUESTIONS: QuestionFormItem[] = [
@@ -451,6 +453,20 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
     }
   };
 
+  const handleUploadContextDoc = async (idx: number, file: File) => {
+    setErrorMsg(null);
+    try {
+      const res = await ApiService.extractContextDoc(file);
+      setQuestions((prev) =>
+        prev.map((q, i) =>
+          i === idx ? { ...q, context_filename: res.filename, context_chunks: res.chunks } : q
+        )
+      );
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to extract context document.');
+    }
+  };
+
   const handleCreateInterview = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -495,7 +511,9 @@ export const InterviewerStudioPage: React.FC<InterviewerStudioPageProps> = ({
                 input: tc.input,
                 expected_output: tc.expected_output
               }))
-            : []
+            : [],
+          context_filename: q.context_filename,
+          context_chunks: q.context_chunks || [],
         })),
         target_competencies: targetCompetencies
       };
@@ -1009,6 +1027,58 @@ Key responsibilities:
                         placeholder="e.g. idempotency key, Redis SETNX, atomic check, TTL"
                         className="w-full px-4 py-2.5 border border-neutral-300 rounded-xs text-xs font-mono text-neutral-700 focus:border-neutral-700 focus:outline-none"
                       />
+                    </div>
+
+                    {/* Optional Drag & Drop Context Document for Lightweight RAG Grounding */}
+                    <div
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const f = e.dataTransfer.files?.[0];
+                        if (f) handleUploadContextDoc(idx, f);
+                      }}
+                      className="p-3.5 border border-dashed border-neutral-300 bg-neutral-50 rounded-xs flex flex-wrap items-center justify-between gap-3 hover:border-neutral-600 transition-colors"
+                    >
+                      <div className="space-y-0.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-800 block">
+                          Additional Reference Document (Optional MiniLM RAG)
+                        </span>
+                        <span className="text-[11px] text-neutral-500 block">
+                          {q.context_filename
+                            ? `Attached: ${q.context_filename} (${q.context_chunks?.length || 0} semantic chunks indexed)`
+                            : 'Drag & drop a .txt, .md, or .pdf spec/notes file here to ground live rubric scoring.'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {q.context_filename && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setQuestions((prev) =>
+                                prev.map((item, i) =>
+                                  i === idx ? { ...item, context_filename: undefined, context_chunks: [] } : item
+                                )
+                              )
+                            }
+                            className="px-2.5 py-1.5 text-[10px] font-bold uppercase border border-neutral-300 text-neutral-600 hover:text-rose-700 rounded-xs bg-white"
+                          >
+                            Remove
+                          </button>
+                        )}
+                        <label className="px-3 py-1.5 bg-white border border-neutral-300 hover:border-neutral-900 text-neutral-900 text-[10px] font-bold uppercase tracking-wider rounded-xs cursor-pointer">
+                          Browse File
+                          <input
+                            type="file"
+                            accept=".txt,.md,.pdf,.csv,.json"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) handleUploadContextDoc(idx, f);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                      </div>
                     </div>
                   </div>
                 )}
