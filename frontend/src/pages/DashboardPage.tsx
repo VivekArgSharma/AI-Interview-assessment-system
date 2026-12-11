@@ -69,6 +69,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   };
   const scenarioCards = [
     {
+      id: 'COMBINED_DEMO',
+      title: 'Combined Showcase Track (1 Verbal + 1 C++ Coding)',
+      type: 'Technical',
+      trackId: 'combined_demo',
+      desc: 'Live walkthrough combining 1 Architecture verbal question + 1 C++ LeetCode coding challenge with Next Question button. Ends cleanly without saving to My Interviews.',
+      icon: Sparkles,
+      badge: 'Showcase Demo'
+    },
+    {
       id: 'C1',
       title: 'C1: C++ Algorithm Challenge (LeetCode)',
       type: 'Technical',
@@ -256,7 +265,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   : 'bg-white text-neutral-700 border-neutral-300 hover:border-neutral-700'
               }`}
             >
-              All (7)
+              All (8)
             </button>
             <button
               onClick={() => setActiveFilterTrack('bug_fixing')}

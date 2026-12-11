@@ -27,7 +27,8 @@ import {
   HelpCircle,
   PlayCircle,
   Eye,
-  EyeOff
+  EyeOff,
+  ArrowRight
 } from 'lucide-react';
 import {
   InterviewSessionData,
@@ -48,6 +49,7 @@ interface LiveInterviewRoomProps {
   session: InterviewSessionData;
   onSessionUpdate: (session: InterviewSessionData) => void;
   onSessionFinish: (reportId?: string) => void;
+  onDiscardShowcase?: () => void;
   onExit: () => void;
 }
 
@@ -55,8 +57,10 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
   session,
   onSessionUpdate,
   onSessionFinish,
+  onDiscardShowcase,
   onExit,
 }) => {
+  const isCombinedShowcase = session.mode === 'combined_showcase' || session.track_id === 'combined_demo';
   const [currentQuestion, setCurrentQuestion] = useState<QuestionData | null>(session.current_question || null);
   const [isSpeakingQuestion, setIsSpeakingQuestion] = useState<boolean>(false);
   const [voicePreference, setVoicePreference] = useState<string>(session.voice_preference || 'en-US-JennyNeural');
@@ -100,7 +104,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
     }
     return 'voice';
   });
-  
+
   // Integrated C++ Coding Challenge State (Seamlessly part of question flow 1, 2, 3...)
   const isCodingQuestion = Boolean(
     currentQuestion?.coding_metadata?.is_coding ||
@@ -134,7 +138,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
       setIsLoadingHint(false);
     }
   };
-  
+
   // Tech Scenario S1 Code & Test State (starts with buggy duplicate-accumulator code to fix)
   const [codeContent, setCodeContent] = useState<string>(
     "def process_batch(records, http_client, max_retries=3):\n" +
@@ -220,8 +224,8 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
             const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
               ? 'video/webm;codecs=vp8,opus'
               : MediaRecorder.isTypeSupported('video/webm')
-              ? 'video/webm'
-              : '';
+                ? 'video/webm'
+                : '';
             const vRec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
             localRecorder = vRec;
             videoChunksRef.current = [];
@@ -244,7 +248,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
         });
     } else {
       if (sessionVideoRecorderRef.current && sessionVideoRecorderRef.current.state !== 'inactive') {
-        try { sessionVideoRecorderRef.current.stop(); } catch {}
+        try { sessionVideoRecorderRef.current.stop(); } catch { }
       }
       if (videoStream) {
         videoStream.getTracks().forEach((track) => track.stop());
@@ -255,7 +259,7 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
     return () => {
       cancelled = true;
       if (localRecorder && localRecorder.state !== 'inactive') {
-        try { localRecorder.stop(); } catch {}
+        try { localRecorder.stop(); } catch { }
       }
       if (sessionVideoRecorderRef.current && sessionVideoRecorderRef.current === localRecorder) {
         sessionVideoRecorderRef.current = null;
@@ -451,11 +455,11 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
       recordTimerRef.current = null;
     }
     if (speechRecogRef.current) {
-      try { speechRecogRef.current.stop(); } catch {}
+      try { speechRecogRef.current.stop(); } catch { }
       speechRecogRef.current = null;
     }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      try { mediaRecorderRef.current.stop(); } catch {}
+      try { mediaRecorderRef.current.stop(); } catch { }
     }
     setIsRecording(false);
   };
@@ -663,6 +667,12 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
 
       // Check if session completed
       if (resp.next_action === 'completed') {
+        if (isCombinedShowcase) {
+          await ApiService.discardShowcaseSession(session.id);
+          if (onDiscardShowcase) onDiscardShowcase();
+          else onExit();
+          return;
+        }
         await finalizeAndUploadVideo();
         const endRes = await ApiService.endSession(session.id);
         onSessionFinish(endRes.report_id);
@@ -688,6 +698,13 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
         setTranscript('');
         setRecordedAudioBlob(null);
         setRecordDuration(0);
+        if (
+          resp.next_question.coding_metadata?.is_coding ||
+          resp.next_question.coding_metadata?.question_type === 'coding_leetcode' ||
+          resp.next_question.coding_metadata?.question_type === 'coding_bug_fix'
+        ) {
+          setActiveWorkbenchTab('cpp_editor');
+        }
       }
     } catch (err: any) {
       const msg = String(err?.message || '');
@@ -757,6 +774,12 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
       );
 
       if (resp.next_action === 'completed') {
+        if (isCombinedShowcase) {
+          await ApiService.discardShowcaseSession(session.id);
+          if (onDiscardShowcase) onDiscardShowcase();
+          else onExit();
+          return;
+        }
         const endRes = await ApiService.endSession(session.id);
         onSessionFinish(endRes.report_id);
         return;
@@ -883,9 +906,53 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
     }
   };
 
+  const handleNextShowcaseQuestion = async () => {
+    if (isSubmitting) return;
+    stopSpeaking();
+    if (isRecording) handleStopRecording();
+    setIsSubmitting(true);
+    setErrorMessage(null);
+    try {
+      const res = await ApiService.nextShowcaseQuestion(session.id);
+      if (res.next_action === 'completed' || !res.next_question) {
+        await ApiService.discardShowcaseSession(session.id);
+        if (onDiscardShowcase) onDiscardShowcase();
+        else onExit();
+        return;
+      }
+      setCurrentQuestion(res.next_question);
+      setTranscript('');
+      setRecordedAudioBlob(null);
+      setRecordDuration(0);
+      setActiveHintText(null);
+      const nextIsCoding = Boolean(
+        res.next_question.coding_metadata?.is_coding ||
+        res.next_question.coding_metadata?.question_type === 'coding_leetcode' ||
+        res.next_question.coding_metadata?.question_type === 'coding_bug_fix'
+      );
+      setActiveWorkbenchTab(nextIsCoding ? 'cpp_editor' : 'voice');
+      speakQuestionText(res.next_question.question_text);
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Could not advance to next showcase question.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleEndInterviewEarly = async () => {
     stopSpeaking();
     if (isRecording) handleStopRecording();
+    if (isCombinedShowcase) {
+      try {
+        setIsSubmitting(true);
+        await ApiService.discardShowcaseSession(session.id);
+        if (onDiscardShowcase) onDiscardShowcase();
+        else onExit();
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
     if (!window.confirm('Conclude interview and generate your score reports now?')) return;
     try {
       setIsSubmitting(true);
@@ -915,15 +982,15 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
       title: isCurrent
         ? currentQuestion?.question_text || `Stage ${idx + 1} Assessment`
         : isCompleted
-        ? `Stage ${idx + 1}: Completed & Scored`
-        : `Stage ${idx + 1}: Upcoming Assessment Turn`,
+          ? `Stage ${idx + 1}: Completed & Scored`
+          : `Stage ${idx + 1}: Upcoming Assessment Turn`,
       subtitle: isCurrent
         ? transcript
           ? transcript.slice(0, 110) + (transcript.length > 110 ? '...' : '')
           : 'Awaiting your spoken or written response...'
         : isCompleted
-        ? 'Evaluated across semantic depth, vocal cadence, and eye contact.'
-        : '',
+          ? 'Evaluated across semantic depth, vocal cadence, and eye contact.'
+          : '',
       isCompleted,
       isCurrent,
     };
@@ -973,12 +1040,30 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
             <span>{isPaused ? 'Resume' : 'Pause'}</span>
           </button>
 
+          {isCombinedShowcase && (
+            <button
+              type="button"
+              onClick={handleNextShowcaseQuestion}
+              disabled={isSubmitting}
+              className="flex items-center gap-1.5 px-4 py-2 bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-xs transition-all shadow-2xs disabled:opacity-50"
+            >
+              <span>Next Question</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+
           <button
             onClick={handleEndInterviewEarly}
             className="flex items-center gap-2 px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-semibold rounded-xs transition-all shadow-sm shadow-rose-500/20"
           >
             <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-            <span>{isRecording ? 'Live Recording • Finish' : 'Finish & View Report'}</span>
+            <span>
+              {isCombinedShowcase
+                ? 'End Showcase (No Save)'
+                : isRecording
+                  ? 'Live Recording • Finish'
+                  : 'Finish & View Report'}
+            </span>
           </button>
         </div>
       </div>
@@ -1056,119 +1141,8 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
 
       {/* Main 8/4 Split Workspace (Matching Reference Image Proportions) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column (8 Cols): Video Stage + Key Session Notes + Active Workspace */}
+        {/* Left Column (8 Cols): Active Question, C++ IDE & Workspace */}
         <div className="lg:col-span-8 space-y-5">
-          {/* Primary Video Stage with PiP & Floating Controls */}
-          <div className="relative rounded-xs overflow-hidden bg-neutral-900 aspect-video shadow-lg border border-neutral-200/80 flex items-center justify-center">
-            {videoEnabled ? (
-              <>
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="w-full h-full object-cover mirror"
-                />
-
-                {/* Top-Left Frosted Name & Eye-Contact Pill */}
-                <div className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-900/45 backdrop-blur-md border border-white/15 text-white text-xs font-medium shadow-sm">
-                  <span className="w-5 h-5 rounded-full bg-neutral-700 flex items-center justify-center text-[10px] font-bold">
-                    YOU
-                  </span>
-                  <span>Candidate Live Feed</span>
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      isDirectGaze ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'
-                    }`}
-                  />
-                  <span className="text-[11px] font-mono text-white/80">
-                    {Math.round(eyeContactRatio * 100)}% Gaze
-                  </span>
-                </div>
-              </>
-            ) : (
-              <div className="text-center p-6 space-y-3">
-                <div className="w-16 h-16 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center mx-auto">
-                  <VideoOff className="w-7 h-7 text-neutral-400" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">Camera Off (Privacy Mode)</p>
-                  <p className="text-xs text-neutral-400 mt-1">
-                    Video weight is redistributed cleanly to content & vocal delivery.
-                  </p>
-                </div>
-                <button
-                  onClick={() => setVideoEnabled(true)}
-                  className="px-4 py-2 rounded-xs bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-semibold transition-colors"
-                >
-                  Enable Camera & Eye Tracking
-                </button>
-              </div>
-            )}
-
-            {/* Bottom-Center Floating Frosted Media Control Bar */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-neutral-900/50 backdrop-blur-md border border-white/15 shadow-lg">
-              <button
-                type="button"
-                onClick={isRecording ? handleStopRecording : handleStartRecording}
-                disabled={isPaused || isSubmitting}
-                title={isRecording ? 'Stop Speaking' : 'Start Speaking'}
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-xs ${
-                  isRecording
-                    ? 'bg-rose-500 text-white animate-pulse'
-                    : 'bg-white text-neutral-800 hover:bg-neutral-100 hover:text-neutral-900'
-                }`}
-              >
-                {isRecording ? <Square className="w-4 h-4 fill-current" /> : <Mic className="w-4 h-4" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setVideoEnabled(!videoEnabled)}
-                title={videoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-xs ${
-                  videoEnabled
-                    ? 'bg-white text-neutral-800 hover:bg-neutral-100 hover:text-neutral-900'
-                    : 'bg-neutral-700 text-white hover:bg-neutral-600'
-                }`}
-              >
-                {videoEnabled ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsEditingTranscript(!isEditingTranscript)}
-                title="Toggle Transcript Editor"
-                className={`w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-xs ${
-                  isEditingTranscript
-                    ? 'bg-neutral-900 text-white'
-                    : 'bg-white text-neutral-800 hover:bg-neutral-100 hover:text-neutral-900'
-                }`}
-              >
-                <MessageSquare className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => (isSpeakingQuestion ? stopSpeaking() : currentQuestion && speakQuestionText(currentQuestion.question_text))}
-                title={isSpeakingQuestion ? 'Stop AI Voice' : 'Repeat Question Aloud'}
-                className="w-10 h-10 rounded-full bg-neutral-800/80 hover:bg-neutral-700 text-white flex items-center justify-center transition-all"
-              >
-                {isSpeakingQuestion ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleEndInterviewEarly}
-                title="End Interview & Generate Report"
-                className="px-4 h-10 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center gap-1.5 text-xs font-semibold transition-all shadow-sm"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">End</span>
-              </button>
-            </div>
-          </div>
-
           {/* Key Session Notes & AI Question Prompt Card (Reference Image Style) */}
           <div className="prism-card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1238,22 +1212,20 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                 <>
                   <button
                     onClick={() => setActiveWorkbenchTab('cpp_editor')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold transition-all ${
-                      activeWorkbenchTab === 'cpp_editor'
-                        ? 'bg-neutral-900 text-white shadow-xs'
-                        : 'text-neutral-600 hover:text-neutral-900'
-                    }`}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold transition-all ${activeWorkbenchTab === 'cpp_editor'
+                      ? 'bg-neutral-900 text-white shadow-xs'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                      }`}
                   >
                     <Terminal className="w-3.5 h-3.5" />
                     <span>C++ Code Studio</span>
                   </button>
                   <button
                     onClick={() => setActiveWorkbenchTab('voice')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold transition-all ${
-                      activeWorkbenchTab === 'voice'
-                        ? 'bg-neutral-900 text-white shadow-xs'
-                        : 'text-neutral-600 hover:text-neutral-900'
-                    }`}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold transition-all ${activeWorkbenchTab === 'voice'
+                      ? 'bg-neutral-900 text-white shadow-xs'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                      }`}
                   >
                     <Mic className="w-3.5 h-3.5" />
                     <span>Voice Notes</span>
@@ -1263,22 +1235,20 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                 <>
                   <button
                     onClick={() => setActiveWorkbenchTab('voice')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold transition-all ${
-                      activeWorkbenchTab === 'voice'
-                        ? 'bg-neutral-900 text-white shadow-xs'
-                        : 'text-neutral-600 hover:text-neutral-900'
-                    }`}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold transition-all ${activeWorkbenchTab === 'voice'
+                      ? 'bg-neutral-900 text-white shadow-xs'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                      }`}
                   >
                     <Mic className="w-3.5 h-3.5" />
                     <span>Voice Answer Console</span>
                   </button>
                   <button
                     onClick={() => setActiveWorkbenchTab('scenario')}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold transition-all ${
-                      activeWorkbenchTab === 'scenario'
-                        ? 'bg-neutral-900 text-white shadow-xs'
-                        : 'text-neutral-600 hover:text-neutral-900'
-                    }`}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold transition-all ${activeWorkbenchTab === 'scenario'
+                      ? 'bg-neutral-900 text-white shadow-xs'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                      }`}
                   >
                     <Code className="w-3.5 h-3.5" />
                     <span>Scenario Workbench ({scenarioType})</span>
@@ -1287,443 +1257,504 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
               )}
             </div>
 
-          {/* TAB: Integrated C++ Coding Studio */}
-          {activeWorkbenchTab === 'cpp_editor' && (
-            <div className="prism-card p-6 space-y-5">
-              {/* C++ Studio Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-neutral-100 gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-neutral-900 text-white flex items-center justify-center rounded-xs shadow-xs">
-                    <Terminal className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-neutral-900">
-                        {currentQuestion?.coding_metadata?.question_type === 'coding_bug_fix'
-                          ? 'C++ Bug Fix Challenge'
-                          : 'C++ Algorithmic Problem'}
-                      </span>
-                      <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-900 font-semibold border border-neutral-300/70">
-                        GCC 15 • C++20
-                      </span>
+            {/* TAB: Integrated C++ Coding Studio */}
+            {activeWorkbenchTab === 'cpp_editor' && (
+              <div className="prism-card p-6 space-y-5">
+                {/* C++ Studio Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-neutral-100 gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 bg-neutral-900 text-white flex items-center justify-center rounded-xs shadow-xs">
+                      <Terminal className="w-4 h-4" />
                     </div>
-                    <p className="text-xs text-neutral-500 mt-0.5">
-                      Implement your solution in C++ and verify against the automated test cases.
-                    </p>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-neutral-900">
+                          {currentQuestion?.coding_metadata?.question_type === 'coding_bug_fix'
+                            ? 'C++ Bug Fix Challenge'
+                            : 'C++ Algorithmic Problem'}
+                        </span>
+                        <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-900 font-semibold border border-neutral-300/70">
+                          GCC 15 • C++20
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-500 mt-0.5">
+                        Implement your solution in C++ and verify against the automated test cases.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {currentQuestion?.coding_metadata?.starter_code && (
+                      <button
+                        type="button"
+                        onClick={() => setCppCode(currentQuestion.coding_metadata!.starter_code || '')}
+                        className="px-3.5 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-semibold flex items-center gap-1.5 transition-colors rounded-xs"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleRunCppTests}
+                      disabled={isRunningCpp}
+                      className="px-4 py-2 bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors rounded-xs disabled:opacity-50"
+                    >
+                      {isRunningCpp ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+                          <span>Compiling...</span>
+                        </>
+                      ) : (
+                        <>
+                          <PlayCircle className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Run C++ Tests</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {currentQuestion?.coding_metadata?.starter_code && (
-                    <button
-                      type="button"
-                      onClick={() => setCppCode(currentQuestion.coding_metadata!.starter_code || '')}
-                      className="px-3.5 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-xs font-semibold flex items-center gap-1.5 transition-colors rounded-xs"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      <span>Reset</span>
-                    </button>
-                  )}
+                {/* Code Editor */}
+                <div className="border border-neutral-800 rounded-xs bg-neutral-950 overflow-hidden shadow-inner">
+                  <div className="px-4 py-2.5 bg-neutral-900 border-b border-neutral-800 flex items-center justify-between text-xs text-neutral-400 font-mono">
+                    <span className="flex items-center gap-2">
+                      <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full inline-block" />
+                      <span>solution.cpp (C++20)</span>
+                    </span>
+                    <span className="text-[11px] text-neutral-500">Tab = 4 spaces</span>
+                  </div>
+                  <textarea
+                    value={cppCode}
+                    onChange={(e) => setCppCode(e.target.value)}
+                    onKeyDown={handleCodeKeyDown}
+                    rows={16}
+                    spellCheck={false}
+                    className="w-full bg-neutral-950 text-emerald-300 font-mono text-xs p-4 focus:outline-none resize-y leading-relaxed min-h-[360px]"
+                    placeholder="// Write your C++ solution here..."
+                  />
+                </div>
 
+                {/* Test Cases & Execution Results Panel */}
+                <div className="border border-neutral-200/80 bg-neutral-50/70 rounded-xs p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-neutral-800">
+                        Test Cases ({(currentQuestion?.coding_metadata?.test_cases || []).length})
+                      </span>
+                      {cppExecutionResult && (
+                        <span
+                          className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${cppExecutionResult.all_passed
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-rose-100 text-rose-800'
+                            }`}
+                        >
+                          {cppExecutionResult.all_passed
+                            ? `✓ All ${cppExecutionResult.passed_tests}/${cppExecutionResult.total_tests} Passed`
+                            : `✗ ${cppExecutionResult.passed_tests}/${cppExecutionResult.total_tests} Passed`}
+                        </span>
+                      )}
+                    </div>
+                    {cppExecutionResult && (
+                      <span className="text-[11px] font-mono text-neutral-500 font-semibold">
+                        Runtime: {cppExecutionResult.results.reduce((acc, r) => acc + (r.runtime_ms || 0), 0)}ms
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {(currentQuestion?.coding_metadata?.test_cases || []).map((_, tcIdx) => {
+                      const tcResult = cppExecutionResult?.results?.[tcIdx];
+                      return (
+                        <button
+                          key={tcIdx}
+                          type="button"
+                          onClick={() => setSelectedTestCaseIdx(tcIdx)}
+                          className={`px-3 py-1.5 text-xs font-mono font-semibold flex items-center gap-1.5 border transition-all rounded-xs ${selectedTestCaseIdx === tcIdx
+                            ? 'bg-white border-neutral-700 text-neutral-900 shadow-xs'
+                            : 'bg-white/60 border-neutral-200 text-neutral-600 hover:bg-white'
+                            }`}
+                        >
+                          <span>Case {tcIdx + 1}</span>
+                          {tcResult && (
+                            <span className={`w-2 h-2 rounded-full ${tcResult.passed ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {(() => {
+                    const tc = (currentQuestion?.coding_metadata?.test_cases || [])[selectedTestCaseIdx];
+                    const tcResult = cppExecutionResult?.results?.[selectedTestCaseIdx];
+                    if (!tc) return null;
+                    return (
+                      <div className="bg-white border border-neutral-200/80 rounded-xs p-3.5 space-y-3 font-mono text-xs">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-bold uppercase text-neutral-400 block font-sans">Input (stdin)</span>
+                            <div className="p-2.5 bg-neutral-50 border border-neutral-200/70 rounded-xs text-neutral-800 whitespace-pre-wrap min-h-[36px]">
+                              {tc.input || '(empty)'}
+                            </div>
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-bold uppercase text-neutral-400 block font-sans">Expected (stdout)</span>
+                            <div className="p-2.5 bg-neutral-50 border border-neutral-200/70 rounded-xs text-neutral-800 whitespace-pre-wrap min-h-[36px]">
+                              {tc.expected_output}
+                            </div>
+                          </div>
+                        </div>
+                        {tcResult && (
+                          <div className="space-y-1 pt-2 border-t border-neutral-100">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-bold uppercase text-neutral-400 font-sans">Actual Output</span>
+                              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${tcResult.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                                {tcResult.passed ? '✓ PASSED' : '✗ FAILED'} ({tcResult.runtime_ms}ms)
+                              </span>
+                            </div>
+                            <div className={`p-2.5 rounded-xs border whitespace-pre-wrap ${tcResult.passed ? 'bg-emerald-50/50 border-emerald-200 text-emerald-900' : 'bg-rose-50/50 border-rose-200 text-rose-900'}`}>
+                              {tcResult.actual_output || '(no stdout output)'}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+
+                  {cppExecutionResult && !cppExecutionResult.compilation_success && (
+                    <div className="p-3.5 bg-neutral-900 rounded-xs border border-rose-500/60 text-rose-300 font-mono text-xs space-y-1">
+                      <span className="text-[10px] uppercase font-bold text-rose-400 block font-sans">Compiler Diagnostics (g++)</span>
+                      <pre className="whitespace-pre-wrap overflow-x-auto text-[11px]">{cppExecutionResult.compiler_output}</pre>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-2 gap-4">
+                  <p className="text-xs text-neutral-500">
+                    Your C++ solution and test pass rate are scored automatically in your report.
+                  </p>
                   <button
                     type="button"
-                    onClick={handleRunCppTests}
-                    disabled={isRunningCpp}
-                    className="px-4 py-2 bg-neutral-900 hover:bg-neutral-900 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition-colors rounded-xs disabled:opacity-50"
+                    onClick={handleSubmitCppSolution}
+                    disabled={isSubmitting || cppCode.trim().length < 10}
+                    className="flex items-center justify-center gap-2 px-6 py-3 rounded-xs text-xs font-semibold bg-neutral-950 text-white hover:bg-neutral-800 shadow-sm disabled:opacity-40 transition-all shrink-0"
                   >
-                    {isRunningCpp ? (
+                    {isSubmitting ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
-                        <span>Compiling...</span>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Submitting...</span>
                       </>
                     ) : (
                       <>
-                        <PlayCircle className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Run C++ Tests</span>
+                        <span>Submit C++ Solution</span>
+                        <Send className="w-4 h-4" />
                       </>
                     )}
                   </button>
                 </div>
               </div>
+            )}
 
-              {/* Code Editor */}
-              <div className="border border-neutral-800 rounded-xs bg-neutral-950 overflow-hidden shadow-inner">
-                <div className="px-4 py-2.5 bg-neutral-900 border-b border-neutral-800 flex items-center justify-between text-xs text-neutral-400 font-mono">
-                  <span className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full inline-block" />
-                    <span>solution.cpp (C++20)</span>
-                  </span>
-                  <span className="text-[11px] text-neutral-500">Tab = 4 spaces</span>
-                </div>
-                <textarea
-                  value={cppCode}
-                  onChange={(e) => setCppCode(e.target.value)}
-                  onKeyDown={handleCodeKeyDown}
-                  rows={16}
-                  spellCheck={false}
-                  className="w-full bg-neutral-950 text-emerald-300 font-mono text-xs p-4 focus:outline-none resize-y leading-relaxed min-h-[360px]"
-                  placeholder="// Write your C++ solution here..."
-                />
-              </div>
-
-              {/* Test Cases & Execution Results Panel */}
-              <div className="border border-neutral-200/80 bg-neutral-50/70 rounded-xs p-4 space-y-3">
+            {/* TAB 1: Voice Response Console */}
+            {activeWorkbenchTab === 'voice' && (
+              <div className="prism-card p-6 space-y-5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-neutral-800">
-                      Test Cases ({(currentQuestion?.coding_metadata?.test_cases || []).length})
-                    </span>
-                    {cppExecutionResult && (
-                      <span
-                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                          cppExecutionResult.all_passed
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-rose-100 text-rose-800'
-                        }`}
-                      >
-                        {cppExecutionResult.all_passed
-                          ? `✓ All ${cppExecutionResult.passed_tests}/${cppExecutionResult.total_tests} Passed`
-                          : `✗ ${cppExecutionResult.passed_tests}/${cppExecutionResult.total_tests} Passed`}
-                      </span>
-                    )}
-                  </div>
-                  {cppExecutionResult && (
-                    <span className="text-[11px] font-mono text-neutral-500 font-semibold">
-                      Runtime: {cppExecutionResult.results.reduce((acc, r) => acc + (r.runtime_ms || 0), 0)}ms
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {(currentQuestion?.coding_metadata?.test_cases || []).map((_, tcIdx) => {
-                    const tcResult = cppExecutionResult?.results?.[tcIdx];
-                    return (
-                      <button
-                        key={tcIdx}
-                        type="button"
-                        onClick={() => setSelectedTestCaseIdx(tcIdx)}
-                        className={`px-3 py-1.5 text-xs font-mono font-semibold flex items-center gap-1.5 border transition-all rounded-xs ${
-                          selectedTestCaseIdx === tcIdx
-                            ? 'bg-white border-neutral-700 text-neutral-900 shadow-xs'
-                            : 'bg-white/60 border-neutral-200 text-neutral-600 hover:bg-white'
-                        }`}
-                      >
-                        <span>Case {tcIdx + 1}</span>
-                        {tcResult && (
-                          <span className={`w-2 h-2 rounded-full ${tcResult.passed ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {(() => {
-                  const tc = (currentQuestion?.coding_metadata?.test_cases || [])[selectedTestCaseIdx];
-                  const tcResult = cppExecutionResult?.results?.[selectedTestCaseIdx];
-                  if (!tc) return null;
-                  return (
-                    <div className="bg-white border border-neutral-200/80 rounded-xs p-3.5 space-y-3 font-mono text-xs">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-bold uppercase text-neutral-400 block font-sans">Input (stdin)</span>
-                          <div className="p-2.5 bg-neutral-50 border border-neutral-200/70 rounded-xs text-neutral-800 whitespace-pre-wrap min-h-[36px]">
-                            {tc.input || '(empty)'}
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <span className="text-[10px] font-bold uppercase text-neutral-400 block font-sans">Expected (stdout)</span>
-                          <div className="p-2.5 bg-neutral-50 border border-neutral-200/70 rounded-xs text-neutral-800 whitespace-pre-wrap min-h-[36px]">
-                            {tc.expected_output}
-                          </div>
-                        </div>
-                      </div>
-                      {tcResult && (
-                        <div className="space-y-1 pt-2 border-t border-neutral-100">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase text-neutral-400 font-sans">Actual Output</span>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${tcResult.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
-                              {tcResult.passed ? '✓ PASSED' : '✗ FAILED'} ({tcResult.runtime_ms}ms)
-                            </span>
-                          </div>
-                          <div className={`p-2.5 rounded-xs border whitespace-pre-wrap ${tcResult.passed ? 'bg-emerald-50/50 border-emerald-200 text-emerald-900' : 'bg-rose-50/50 border-rose-200 text-rose-900'}`}>
-                            {tcResult.actual_output || '(no stdout output)'}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                {cppExecutionResult && !cppExecutionResult.compilation_success && (
-                  <div className="p-3.5 bg-neutral-900 rounded-xs border border-rose-500/60 text-rose-300 font-mono text-xs space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-rose-400 block font-sans">Compiler Diagnostics (g++)</span>
-                    <pre className="whitespace-pre-wrap overflow-x-auto text-[11px]">{cppExecutionResult.compiler_output}</pre>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-2 gap-4">
-                <p className="text-xs text-neutral-500">
-                  Your C++ solution and test pass rate are scored automatically in your report.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleSubmitCppSolution}
-                  disabled={isSubmitting || cppCode.trim().length < 10}
-                  className="flex items-center justify-center gap-2 px-6 py-3 rounded-xs text-xs font-semibold bg-neutral-950 text-white hover:bg-neutral-800 shadow-sm disabled:opacity-40 transition-all shrink-0"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Submitting...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Submit C++ Solution</span>
-                      <Send className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 1: Voice Response Console */}
-          {activeWorkbenchTab === 'voice' && (
-            <div className="prism-card p-6 space-y-5">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-neutral-900">
-                  Candidate Response Stream
-                </span>
-                {isRecording && (
-                  <span className="text-xs font-mono font-semibold text-rose-600 flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 animate-pulse">
-                    <span className="w-2 h-2 rounded-full bg-rose-500" />
-                    Recording ({formatTimer(recordDuration)})
+                  <span className="text-sm font-bold text-neutral-900">
+                    Candidate Response Stream
                   </span>
-                )}
-              </div>
-
-              <AudioVisualizer
-                stream={liveMicStream}
-                isActive={isRecording}
-                isAiSpeaking={isSpeakingQuestion}
-                accentColor="indigo"
-                height={52}
-                label={isRecording ? "Live Mic Waveform • Studio Noise Suppression Active" : isSpeakingQuestion ? "AI Interviewer Speaking" : "Microphone Ready"}
-              />
-
-              <div className="p-4 bg-neutral-50/80 border border-neutral-200/80 rounded-xs min-h-[140px] max-h-[220px] overflow-y-auto">
-                {isEditingTranscript ? (
-                  <textarea
-                    value={transcript}
-                    onChange={(e) => setTranscript(e.target.value)}
-                    className="w-full h-full bg-transparent border-0 focus:ring-0 p-0 text-sm text-neutral-900 resize-none font-sans outline-none"
-                    rows={5}
-                    placeholder="Type or edit your response..."
-                  />
-                ) : (
-                  <p className="text-sm text-neutral-800 leading-relaxed whitespace-pre-wrap">
-                    {transcript || (
-                      <span className="text-neutral-400 italic">
-                        {isSpeakingQuestion
-                          ? 'AI Interviewer is speaking... Your microphone activates automatically right after.'
-                          : isRecording
-                          ? 'Microphone active — speak your answer naturally (transcribing live)...'
-                          : 'Click "Start Speaking" or click "Edit Text" to type your answer.'}
-                      </span>
-                    )}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <div className="flex items-center gap-2.5">
-                  {!isRecording ? (
-                    <button
-                      onClick={handleStartRecording}
-                      disabled={isPaused || isSubmitting}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xs text-xs font-semibold bg-neutral-900 text-white hover:bg-neutral-900 shadow-sm disabled:opacity-50 transition-all"
-                    >
-                      <Mic className="w-4 h-4" />
-                      <span>Start Speaking</span>
-                    </button>
-                  ) : (
-                    <button
-                      onClick={handleStopRecording}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xs text-xs font-semibold bg-rose-500 text-white hover:bg-rose-600 shadow-sm animate-pulse transition-all"
-                    >
-                      <Square className="w-4 h-4" />
-                      <span>Stop & Review</span>
-                    </button>
+                  {isRecording && (
+                    <span className="text-xs font-mono font-semibold text-rose-600 flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 animate-pulse">
+                      <span className="w-2 h-2 rounded-full bg-rose-500" />
+                      Recording ({formatTimer(recordDuration)})
+                    </span>
                   )}
+                </div>
+
+                <AudioVisualizer
+                  stream={liveMicStream}
+                  isActive={isRecording}
+                  isAiSpeaking={isSpeakingQuestion}
+                  accentColor="indigo"
+                  height={52}
+                  label={isRecording ? "Live Mic Waveform • Studio Noise Suppression Active" : isSpeakingQuestion ? "AI Interviewer Speaking" : "Microphone Ready"}
+                />
+
+                <div className="p-4 bg-neutral-50/80 border border-neutral-200/80 rounded-xs min-h-[140px] max-h-[220px] overflow-y-auto">
+                  {isEditingTranscript ? (
+                    <textarea
+                      value={transcript}
+                      onChange={(e) => setTranscript(e.target.value)}
+                      className="w-full h-full bg-transparent border-0 focus:ring-0 p-0 text-sm text-neutral-900 resize-none font-sans outline-none"
+                      rows={5}
+                      placeholder="Type or edit your response..."
+                    />
+                  ) : (
+                    <p className="text-sm text-neutral-800 leading-relaxed whitespace-pre-wrap">
+                      {transcript || (
+                        <span className="text-neutral-400 italic">
+                          {isSpeakingQuestion
+                            ? 'AI Interviewer is speaking... Your microphone activates automatically right after.'
+                            : isRecording
+                              ? 'Microphone active — speak your answer naturally (transcribing live)...'
+                              : 'Click "Start Speaking" or click "Edit Text" to type your answer.'}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex items-center gap-2.5">
+                    {!isRecording ? (
+                      <button
+                        onClick={handleStartRecording}
+                        disabled={isPaused || isSubmitting}
+                        className="flex items-center gap-2 px-5 py-2.5 rounded-xs text-xs font-semibold bg-neutral-900 text-white hover:bg-neutral-900 shadow-sm disabled:opacity-50 transition-all"
+                      >
+                        <Mic className="w-4 h-4" />
+                        <span>Start Speaking</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={handleStopRecording}
+                        className="flex items-center gap-2 px-5 py-2.5 rounded-xs text-xs font-semibold bg-rose-500 text-white hover:bg-rose-600 shadow-sm animate-pulse transition-all"
+                      >
+                        <Square className="w-4 h-4" />
+                        <span>Stop & Review</span>
+                      </button>
+                    )}
+
+                    <button
+                      onClick={() => setIsEditingTranscript(!isEditingTranscript)}
+                      className="px-4 py-2.5 rounded-xs border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 text-xs font-semibold shadow-2xs"
+                    >
+                      {isEditingTranscript ? 'Done Editing' : 'Edit Text'}
+                    </button>
+                  </div>
 
                   <button
-                    onClick={() => setIsEditingTranscript(!isEditingTranscript)}
-                    className="px-4 py-2.5 rounded-xs border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 text-xs font-semibold shadow-2xs"
+                    onClick={handleSubmitAnswer}
+                    disabled={isRecording || isSubmitting || transcript.trim().length < 5}
+                    className="flex items-center gap-2 px-6 py-2.5 rounded-xs text-xs font-semibold bg-neutral-950 text-white hover:bg-neutral-800 shadow-sm disabled:opacity-40 transition-all"
                   >
-                    {isEditingTranscript ? 'Done Editing' : 'Edit Text'}
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Scoring...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Submit Answer</span>
+                        <Send className="w-4 h-4" />
+                      </>
+                    )}
                   </button>
                 </div>
 
-                <button
-                  onClick={handleSubmitAnswer}
-                  disabled={isRecording || isSubmitting || transcript.trim().length < 5}
-                  className="flex items-center gap-2 px-6 py-2.5 rounded-xs text-xs font-semibold bg-neutral-950 text-white hover:bg-neutral-800 shadow-sm disabled:opacity-40 transition-all"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Scoring...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Submit Answer</span>
-                      <Send className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
+                {errorMessage && (
+                  <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xs text-xs text-rose-700 flex items-center gap-2.5">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
               </div>
+            )}
 
-              {errorMessage && (
-                <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xs text-xs text-rose-700 flex items-center gap-2.5">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{errorMessage}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* TAB 2: Scenario Workbench */}
-          {activeWorkbenchTab === 'scenario' && (
-            <div className="prism-card p-6 space-y-5">
-              {(scenarioType === 'S1' || scenarioType === 'S2') && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
-                    <div>
-                      <h3 className="text-sm font-bold text-neutral-900">S1: Failing Service Sandbox</h3>
-                      <p className="text-xs text-neutral-500 mt-0.5">Fix the retry accumulator duplication bug and verify tests pass.</p>
-                    </div>
-                    <button
-                      onClick={handleRunCode}
-                      disabled={isRunningCode}
-                      className="flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold bg-neutral-900 text-white hover:bg-neutral-900 transition-colors disabled:opacity-50"
-                    >
-                      {isRunningCode ? <Loader2 className="w-4 h-4 animate-spin" /> : <Terminal className="w-4 h-4 text-emerald-400" />}
-                      <span>Run Tests</span>
-                    </button>
-                  </div>
-                  <div className="border border-neutral-800 rounded-xs overflow-hidden font-mono text-xs">
-                    <div className="bg-neutral-900 px-4 py-2 border-b border-neutral-800 text-neutral-300 text-xs flex justify-between">
-                      <span>worker_reconciliation.py</span>
-                      <span className="text-neutral-500">Python 3.10 sandbox</span>
-                    </div>
-                    <textarea
-                      value={codeContent}
-                      onChange={(e) => setCodeContent(e.target.value)}
-                      rows={10}
-                      className="w-full p-4 bg-neutral-950 text-emerald-300 font-mono text-xs focus:outline-none leading-relaxed resize-none"
-                    />
-                  </div>
-                  {codeRunResult && (
-                    <div className={`p-4 rounded-xs border text-xs ${codeRunResult.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`}>
-                      <div className="flex items-center justify-between font-bold mb-2">
-                        <span className="flex items-center gap-2">
-                          {codeRunResult.passed ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <XCircle className="w-4 h-4 text-rose-600" />}
-                          {codeRunResult.passed ? 'All Sandboxed Tests Passed (3/3)' : 'Test Assertions Failed'}
-                        </span>
-                        <span className="text-[10px] font-mono text-neutral-500">{codeRunResult.execution_time_ms}ms</span>
+            {/* TAB 2: Scenario Workbench */}
+            {activeWorkbenchTab === 'scenario' && (
+              <div className="prism-card p-6 space-y-5">
+                {(scenarioType === 'S1' || scenarioType === 'S2') && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+                      <div>
+                        <h3 className="text-sm font-bold text-neutral-900">S1: Failing Service Sandbox</h3>
+                        <p className="text-xs text-neutral-500 mt-0.5">Fix the retry accumulator duplication bug and verify tests pass.</p>
                       </div>
-                      <pre className="text-xs font-mono bg-white p-3 rounded-xs mt-2 whitespace-pre-wrap border border-neutral-200">{codeRunResult.stdout}</pre>
+                      <button
+                        onClick={handleRunCode}
+                        disabled={isRunningCode}
+                        className="flex items-center gap-2 px-4 py-2 rounded-xs text-xs font-semibold bg-neutral-900 text-white hover:bg-neutral-900 transition-colors disabled:opacity-50"
+                      >
+                        {isRunningCode ? <Loader2 className="w-4 h-4 animate-spin" /> : <Terminal className="w-4 h-4 text-emerald-400" />}
+                        <span>Run Tests</span>
+                      </button>
                     </div>
-                  )}
-                </div>
-              )}
-
-              {scenarioType === 'N1' && (
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
-                    <div>
-                      <h3 className="text-sm font-bold text-neutral-900">N1: Stakeholder De-Escalation Simulation</h3>
-                      <p className="text-xs text-neutral-500 mt-0.5">De-escalate client frustration empathetically before policy.</p>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-[10px] font-semibold text-neutral-500 block">Patience: {personaPatience}% ({personaMood})</span>
-                      <div className="w-32 h-2 bg-neutral-100 rounded-full mt-1 overflow-hidden">
-                        <div className={`h-full transition-all duration-300 ${personaPatience > 60 ? 'bg-emerald-500' : personaPatience > 30 ? 'bg-amber-500' : 'bg-rose-500'}`} style={{ width: `${personaPatience}%` }} />
+                    <div className="border border-neutral-800 rounded-xs overflow-hidden font-mono text-xs">
+                      <div className="bg-neutral-900 px-4 py-2 border-b border-neutral-800 text-neutral-300 text-xs flex justify-between">
+                        <span>worker_reconciliation.py</span>
+                        <span className="text-neutral-500">Python 3.10 sandbox</span>
                       </div>
+                      <textarea
+                        value={codeContent}
+                        onChange={(e) => setCodeContent(e.target.value)}
+                        rows={10}
+                        className="w-full p-4 bg-neutral-950 text-emerald-300 font-mono text-xs focus:outline-none leading-relaxed resize-none"
+                      />
                     </div>
-                  </div>
-                  <div className="h-60 bg-neutral-50 border border-neutral-200/80 rounded-xs p-4 overflow-y-auto space-y-3 text-xs">
-                    {personaChatHistory.map((msg, i) => (
-                      <div key={i} className={`p-3 rounded-xs max-w-[85%] ${msg.sender.includes('You') ? 'bg-neutral-900 text-white ml-auto' : 'bg-white border border-neutral-200 text-neutral-800'}`}>
-                        <span className={`text-[10px] font-bold block mb-1 ${msg.sender.includes('You') ? 'text-neutral-300' : 'text-neutral-500'}`}>{msg.sender}</span>
-                        <p className="leading-relaxed">{msg.text}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <input
-                      type="text"
-                      value={personaInput}
-                      onChange={(e) => setPersonaInput(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && handleSendPersonaChat()}
-                      placeholder="Type your de-escalation statement..."
-                      className="flex-1 text-xs border border-neutral-200 rounded-xs px-4 py-2.5 bg-white outline-none focus:border-neutral-700"
-                    />
-                    <button
-                      onClick={handleSendPersonaChat}
-                      disabled={isSendingPersonaChat || !personaInput.trim()}
-                      className="px-5 py-2.5 bg-neutral-900 hover:bg-neutral-900 text-white font-semibold text-xs rounded-xs disabled:opacity-50"
-                    >
-                      Send
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {scenarioType === 'S3' && (
-                <div className="space-y-4">
-                  <div className="pb-3 border-b border-neutral-100">
-                    <h3 className="text-sm font-bold text-neutral-900">S3: Live Incident Triage with Teammates</h3>
-                    <p className="text-xs text-neutral-500 mt-0.5">Collaborate with Alex (On-call Lead), Sarah (PM), and Leo (Junior).</p>
-                  </div>
-                  <div className="h-60 bg-neutral-50 border border-neutral-200/80 rounded-xs p-4 overflow-y-auto space-y-3 text-xs">
-                    {teammateMessages.map((m, i) => (
-                      <div key={i} className="p-3.5 rounded-xs bg-white border border-neutral-200 text-neutral-800">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-bold text-neutral-900 text-xs">{m.sender}</span>
-                          <span className="text-[10px] text-neutral-400 font-mono">({m.role})</span>
+                    {codeRunResult && (
+                      <div className={`p-4 rounded-xs border text-xs ${codeRunResult.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`}>
+                        <div className="flex items-center justify-between font-bold mb-2">
+                          <span className="flex items-center gap-2">
+                            {codeRunResult.passed ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <XCircle className="w-4 h-4 text-rose-600" />}
+                            {codeRunResult.passed ? 'All Sandboxed Tests Passed (3/3)' : 'Test Assertions Failed'}
+                          </span>
+                          <span className="text-[10px] font-mono text-neutral-500">{codeRunResult.execution_time_ms}ms</span>
                         </div>
-                        <p className="leading-relaxed text-neutral-700">{m.text}</p>
+                        <pre className="text-xs font-mono bg-white p-3 rounded-xs mt-2 whitespace-pre-wrap border border-neutral-200">{codeRunResult.stdout}</pre>
                       </div>
-                    ))}
+                    )}
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <input
-                      type="text"
-                      value={teammateInput}
-                      onChange={(e) => setTeammateInput(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && handleSendTeammateChat()}
-                      placeholder="Coordinate next mitigation steps..."
-                      className="flex-1 text-xs border border-neutral-200 rounded-xs px-4 py-2.5 bg-white outline-none focus:border-neutral-700"
-                    />
-                    <button
-                      onClick={handleSendTeammateChat}
-                      disabled={!teammateInput.trim()}
-                      className="px-5 py-2.5 bg-neutral-900 hover:bg-neutral-900 text-white font-semibold text-xs rounded-xs disabled:opacity-50"
-                    >
-                      Broadcast
-                    </button>
+                )}
+
+                {scenarioType === 'N1' && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+                      <div>
+                        <h3 className="text-sm font-bold text-neutral-900">N1: Stakeholder De-Escalation Simulation</h3>
+                        <p className="text-xs text-neutral-500 mt-0.5">De-escalate client frustration empathetically before policy.</p>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] font-semibold text-neutral-500 block">Patience: {personaPatience}% ({personaMood})</span>
+                        <div className="w-32 h-2 bg-neutral-100 rounded-full mt-1 overflow-hidden">
+                          <div className={`h-full transition-all duration-300 ${personaPatience > 60 ? 'bg-emerald-500' : personaPatience > 30 ? 'bg-amber-500' : 'bg-rose-500'}`} style={{ width: `${personaPatience}%` }} />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="h-60 bg-neutral-50 border border-neutral-200/80 rounded-xs p-4 overflow-y-auto space-y-3 text-xs">
+                      {personaChatHistory.map((msg, i) => (
+                        <div key={i} className={`p-3 rounded-xs max-w-[85%] ${msg.sender.includes('You') ? 'bg-neutral-900 text-white ml-auto' : 'bg-white border border-neutral-200 text-neutral-800'}`}>
+                          <span className={`text-[10px] font-bold block mb-1 ${msg.sender.includes('You') ? 'text-neutral-300' : 'text-neutral-500'}`}>{msg.sender}</span>
+                          <p className="leading-relaxed">{msg.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <input
+                        type="text"
+                        value={personaInput}
+                        onChange={(e) => setPersonaInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSendPersonaChat()}
+                        placeholder="Type your de-escalation statement..."
+                        className="flex-1 text-xs border border-neutral-200 rounded-xs px-4 py-2.5 bg-white outline-none focus:border-neutral-700"
+                      />
+                      <button
+                        onClick={handleSendPersonaChat}
+                        disabled={isSendingPersonaChat || !personaInput.trim()}
+                        className="px-5 py-2.5 bg-neutral-900 hover:bg-neutral-900 text-white font-semibold text-xs rounded-xs disabled:opacity-50"
+                      >
+                        Send
+                      </button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
+                )}
+
+                {scenarioType === 'S3' && (
+                  <div className="space-y-4">
+                    <div className="pb-3 border-b border-neutral-100">
+                      <h3 className="text-sm font-bold text-neutral-900">S3: Live Incident Triage with Teammates</h3>
+                      <p className="text-xs text-neutral-500 mt-0.5">Collaborate with Alex (On-call Lead), Sarah (PM), and Leo (Junior).</p>
+                    </div>
+                    <div className="h-60 bg-neutral-50 border border-neutral-200/80 rounded-xs p-4 overflow-y-auto space-y-3 text-xs">
+                      {teammateMessages.map((m, i) => (
+                        <div key={i} className="p-3.5 rounded-xs bg-white border border-neutral-200 text-neutral-800">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="font-bold text-neutral-900 text-xs">{m.sender}</span>
+                            <span className="text-[10px] text-neutral-400 font-mono">({m.role})</span>
+                          </div>
+                          <p className="leading-relaxed text-neutral-700">{m.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      <input
+                        type="text"
+                        value={teammateInput}
+                        onChange={(e) => setTeammateInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleSendTeammateChat()}
+                        placeholder="Coordinate next mitigation steps..."
+                        className="flex-1 text-xs border border-neutral-200 rounded-xs px-4 py-2.5 bg-white outline-none focus:border-neutral-700"
+                      />
+                      <button
+                        onClick={handleSendTeammateChat}
+                        disabled={!teammateInput.trim()}
+                        className="px-5 py-2.5 bg-neutral-900 hover:bg-neutral-900 text-white font-semibold text-xs rounded-xs disabled:opacity-50"
+                      >
+                        Broadcast
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Right Column (4 Cols): Sticky 3D AI Interviewer Avatar + Stage Progress */}
-        <div className="lg:col-span-4 lg:sticky lg:top-20 space-y-4">
+        {/* Right Column (4 Cols): Sticky Candidate Video + 3D AI Interviewer Avatar + Stage Progress */}
+        <div className="lg:col-span-4 lg:sticky lg:top-20 space-y-3">
+          {/* Sticky Candidate Live Video + Media Controls */}
+          <div className="relative w-full aspect-video rounded-xs overflow-hidden bg-neutral-900 shadow-md border border-neutral-200 flex items-center justify-center">
+            {videoEnabled ? (
+              <>
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover mirror"
+                />
+                <div className="absolute top-2 left-2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-900/55 backdrop-blur-md border border-white/15 text-white text-[10px] font-medium">
+                  <span className="font-bold">YOU</span>
+                  <span className={`w-2 h-2 rounded-full ${isDirectGaze ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`} />
+                  <span className="font-mono text-white/85">{Math.round(eyeContactRatio * 100)}% Gaze</span>
+                </div>
+              </>
+            ) : (
+              <div className="text-center p-4 space-y-2">
+                <VideoOff className="w-5 h-5 text-neutral-400 mx-auto" />
+                <p className="text-[11px] font-semibold text-white">Camera Off</p>
+                <button
+                  onClick={() => setVideoEnabled(true)}
+                  className="px-3 py-1 rounded-xs bg-neutral-800 hover:bg-neutral-700 text-white text-[10px] font-semibold"
+                >
+                  Enable Camera
+                </button>
+              </div>
+            )}
+
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-neutral-900/60 backdrop-blur-md border border-white/15">
+              <button
+                type="button"
+                onClick={isRecording ? handleStopRecording : handleStartRecording}
+                disabled={isPaused || isSubmitting}
+                title={isRecording ? 'Stop Speaking' : 'Start Speaking'}
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
+                  isRecording ? 'bg-rose-500 text-white animate-pulse' : 'bg-white text-neutral-800 hover:bg-neutral-100'
+                }`}
+              >
+                {isRecording ? <Square className="w-3 h-3 fill-current" /> : <Mic className="w-3.5 h-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVideoEnabled(!videoEnabled)}
+                title={videoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
+                  videoEnabled ? 'bg-white text-neutral-800 hover:bg-neutral-100' : 'bg-neutral-700 text-white'
+                }`}
+              >
+                {videoEnabled ? <Video className="w-3.5 h-3.5" /> : <VideoOff className="w-3.5 h-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => (isSpeakingQuestion ? stopSpeaking() : currentQuestion && speakQuestionText(currentQuestion.question_text))}
+                title={isSpeakingQuestion ? 'Stop AI Voice' : 'Repeat Question Aloud'}
+                className="w-7 h-7 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white flex items-center justify-center"
+              >
+                {isSpeakingQuestion ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+          </div>
+
           {/* Sticky 3D WebGL TalkingHead AI Interviewer Card */}
           <div className="relative w-full aspect-video rounded-xs overflow-hidden border border-neutral-200 shadow-md bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950">
             <TalkingHeadAvatar
@@ -1770,65 +1801,64 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
           </div>
 
           <div className="prism-card p-5 space-y-4">
-          <div className="grid grid-cols-3 gap-1 bg-neutral-100/90 p-1 rounded-xs text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setActiveWorkbenchTab('voice')}
-              className={`py-1.5 rounded-xs transition-all ${activeWorkbenchTab === 'voice' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-800'}`}
-            >
-              Question List
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveWorkbenchTab(isCodingQuestion ? 'cpp_editor' : 'scenario')}
-              className={`py-1.5 rounded-xs transition-all ${activeWorkbenchTab !== 'voice' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-800'}`}
-            >
-              {isCodingQuestion ? 'C++ IDE' : 'Workbench'}
-            </button>
-            <button
-              type="button"
-              onClick={() => currentQuestion && speakQuestionText(currentQuestion.question_text)}
-              className="py-1.5 rounded-xs text-neutral-900 hover:bg-white/70 transition-all"
-            >
-              Read Aloud
-            </button>
-          </div>
+            <div className="grid grid-cols-3 gap-1 bg-neutral-100/90 p-1 rounded-xs text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setActiveWorkbenchTab('voice')}
+                className={`py-1.5 rounded-xs transition-all ${activeWorkbenchTab === 'voice' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-800'}`}
+              >
+                Question List
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveWorkbenchTab(isCodingQuestion ? 'cpp_editor' : 'scenario')}
+                className={`py-1.5 rounded-xs transition-all ${activeWorkbenchTab !== 'voice' ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500 hover:text-neutral-800'}`}
+              >
+                {isCodingQuestion ? 'C++ IDE' : 'Workbench'}
+              </button>
+              <button
+                type="button"
+                onClick={() => currentQuestion && speakQuestionText(currentQuestion.question_text)}
+                className="py-1.5 rounded-xs text-neutral-900 hover:bg-white/70 transition-all"
+              >
+                Read Aloud
+              </button>
+            </div>
 
-          <div className="space-y-3">
-            {stageCards.map((stage) => (
-              <div
-                key={stage.num}
-                className={`p-4 rounded-xs border transition-all ${
-                  stage.isCurrent
+            <div className="space-y-3">
+              {stageCards.map((stage) => (
+                <div
+                  key={stage.num}
+                  className={`p-4 rounded-xs border transition-all ${stage.isCurrent
                     ? 'bg-neutral-100/45 border-neutral-300 shadow-xs'
                     : 'bg-white border-neutral-200/80'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="w-7 h-7 rounded-xs bg-neutral-950 text-white text-xs font-bold flex items-center justify-center shadow-xs">
-                    {stage.num}
-                  </span>
-                  {stage.isCompleted ? (
-                    <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="w-7 h-7 rounded-xs bg-neutral-950 text-white text-xs font-bold flex items-center justify-center shadow-xs">
+                      {stage.num}
                     </span>
-                  ) : stage.isCurrent ? (
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-900">
-                      Active
-                    </span>
-                  ) : null}
+                    {stage.isCompleted ? (
+                      <span className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      </span>
+                    ) : stage.isCurrent ? (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-900">
+                        Active
+                      </span>
+                    ) : null}
+                  </div>
+                  <h4 className="text-xs font-bold text-neutral-900 leading-snug line-clamp-2">
+                    {stage.title}
+                  </h4>
+                  {stage.subtitle && (
+                    <p className="text-[11px] text-neutral-500 mt-1.5 leading-relaxed line-clamp-2">
+                      {stage.subtitle}
+                    </p>
+                  )}
                 </div>
-                <h4 className="text-xs font-bold text-neutral-900 leading-snug line-clamp-2">
-                  {stage.title}
-                </h4>
-                {stage.subtitle && (
-                  <p className="text-[11px] text-neutral-500 mt-1.5 leading-relaxed line-clamp-2">
-                    {stage.subtitle}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

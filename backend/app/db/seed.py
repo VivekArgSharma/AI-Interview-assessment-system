@@ -161,6 +161,46 @@ def seed_default_data():
             ]
             db.add_all(bug_criteria)
 
+        # Combined Showcase Track (1 verbal + 1 C++ coding, non-persisting demo walkthrough)
+        combined_track = db.query(InterviewTrack).filter(InterviewTrack.id == "combined_demo").first()
+        if not combined_track:
+            combined_stages = [
+                {
+                    "stage_id": "rest_api_verbal",
+                    "title": "REST API Design & Reliability",
+                    "sequence": 1,
+                    "description": "Oral REST API architecture question with live Whisper ASR, 3D Avatar, and gaze tracking.",
+                    "prompt_template": "How do you design an idempotent REST API endpoint for payments or orders so retries on network timeouts never create duplicate records?",
+                    "expected_concepts": ["idempotency key", "HTTP POST", "unique constraint", "retry safety"]
+                },
+                {
+                    "stage_id": "cpp_coding_challenge",
+                    "title": "Live C++ Coding Challenge (LeetCode)",
+                    "sequence": 2,
+                    "description": "Hands-on C++20 algorithm challenge with sandboxed compilation and automated test cases.",
+                    "prompt_template": "Given an array of integers nums and an integer target, return the 0-based indices of the two numbers such that they add up to target in O(n) time.",
+                    "expected_concepts": ["unordered_map", "O(n) time", "complement lookup", "hash table"]
+                }
+            ]
+            combined_track = InterviewTrack(
+                id="combined_demo",
+                name="Combined Showcase Track",
+                description="Showcase walkthrough combining 1 verbal architecture question and 1 live C++ coding challenge. Ends cleanly without adding to My Interviews.",
+                track_type="technical",
+                is_active=True,
+                stages=combined_stages
+            )
+            db.add(combined_track)
+            db.flush()
+
+            combined_rubric = Rubric(track_id="combined_demo", version="1.0", name="Combined Showcase Rubric")
+            db.add(combined_rubric)
+            db.flush()
+            db.add_all([
+                RubricCriterion(rubric_id=combined_rubric.id, criterion_key="problem_decomposition", criterion_name="Problem Decomposition", description="Breaks problem into testable boundaries.", scoring_guidance="Structured boundary checks.", weight=1.2, maximum_score=5),
+                RubricCriterion(rubric_id=combined_rubric.id, criterion_key="proposed_fix", criterion_name="Algorithm & Code Quality", description="Clean O(n) implementation and idempotent design.", scoring_guidance="Optimal complexity and edge cases.", weight=1.2, maximum_score=5),
+            ])
+
         # 3. Seed Recruiter Roles with Scenarios (PRD Section 9)
         recruiter_user = created_users.get("recruiter")
         recruiter_id = recruiter_user.id if recruiter_user else None

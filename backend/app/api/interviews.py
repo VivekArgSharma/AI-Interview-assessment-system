@@ -90,6 +90,10 @@ def create_interview_session(
         voice_preference=request.voice_preference,
         video_enabled=request.video_enabled if request.video_enabled is not None else True
     )
+    if request.track_id == "combined_demo":
+        session.mode = "combined_showcase"
+        db.commit()
+        db.refresh(session)
     return InterviewSessionResponse(
         id=session.id,
         track_id=session.track_id,
@@ -98,6 +102,7 @@ def create_interview_session(
         duration_minutes=session.duration_minutes,
         voice_preference=session.voice_preference,
         status=session.status,
+        mode=session.mode or "live",
         video_enabled=session.video_enabled,
         current_stage=session.current_stage,
         current_stage_index=session.current_stage_index,
@@ -115,7 +120,10 @@ def get_interview_history(
 ):
     sessions = (
         db.query(InterviewSession)
-        .filter(InterviewSession.user_id == user.id)
+        .filter(
+            InterviewSession.user_id == user.id,
+            InterviewSession.mode != "combined_showcase",
+        )
         .order_by(InterviewSession.created_at.desc())
         .limit(50)
         .all()
@@ -182,9 +190,88 @@ def start_interview_session(
         session.scenario_id = scenario_id
     if video_enabled is not None:
         session.video_enabled = video_enabled
+    if session.track_id == "combined_demo":
+        session.mode = "combined_showcase"
     db.commit()
     db.refresh(session)
     current_q = manager.get_current_question(db, session_id, user)
+    if session.track_id == "combined_demo":
+        existing_qs = db.query(Question).filter(Question.session_id == session.id).order_by(Question.sequence_number).all()
+        q2_coding_meta = {
+            "is_coding": True,
+            "question_type": "coding_leetcode",
+            "starter_code": (
+                "#include <iostream>\n"
+                "#include <vector>\n"
+                "#include <unordered_map>\n\n"
+                "std::vector<int> twoSum(const std::vector<int>& nums, int target) {\n"
+                "    // TODO: Implement O(n) hash-map solution\n"
+                "    return {};\n"
+                "}\n\n"
+                "int main() {\n"
+                "    int n, target;\n"
+                "    if (!(std::cin >> n >> target)) return 0;\n"
+                "    std::vector<int> nums(n);\n"
+                "    for (int i = 0; i < n; ++i) std::cin >> nums[i];\n"
+                "    auto ans = twoSum(nums, target);\n"
+                "    if (ans.size() == 2) std::cout << ans[0] << \" \" << ans[1] << \"\\n\";\n"
+                "    return 0;\n"
+                "}"
+            ),
+            "test_cases": [
+                {"input": "4 9\n2 7 11 15\n", "expected_output": "0 1"},
+                {"input": "3 6\n3 2 4\n", "expected_output": "1 2"},
+                {"input": "2 6\n3 3\n", "expected_output": "0 1"},
+            ],
+        }
+        q2_text = (
+            "Given an array of integers nums and an integer target, return the 0-based indices "
+            "of the two numbers such that they add up to target in O(n) time using an unordered_map."
+        )
+        q2_ref = (
+            "Use an std::unordered_map<int, int> to store value-to-index pairs while iterating once. "
+            "For each element x, check if (target - x) exists in the map."
+        )
+        q2_concepts = ["unordered_map", "O(n) time", "complement lookup", "hash table"]
+
+        if len(existing_qs) >= 1:
+            q1 = existing_qs[0]
+            q1.interview_stage = "REST API Design & Reliability"
+            q1.question_type = "initial"
+            q1.question_text = (
+                "How do you design an idempotent REST API endpoint for payments or orders so retries on network timeouts never create duplicate records?"
+            )
+            q1.expected_concepts = ["idempotency key", "HTTP POST", "unique constraint", "retry safety"]
+            q1.reference_answer = (
+                "Require an Idempotency-Key header from the client, store it with a unique constraint in Redis or the database, "
+                "and on duplicate retries return the cached original response instead of re-executing the transaction."
+            )
+            q1.coding_metadata = {}
+
+        if len(existing_qs) >= 2:
+            q2 = existing_qs[1]
+            q2.question_text = q2_text
+            q2.question_type = "coding_leetcode"
+            q2.interview_stage = "Live C++ Coding Challenge (LeetCode)"
+            q2.context_notes = "Combined Showcase Question 2 (C++ IDE)"
+            q2.reference_answer = q2_ref
+            q2.expected_concepts = q2_concepts
+            q2.coding_metadata = q2_coding_meta
+        else:
+            q2 = Question(
+                session_id=session.id,
+                question_text=q2_text,
+                question_type="coding_leetcode",
+                sequence_number=2,
+                interview_stage="Live C++ Coding Challenge (LeetCode)",
+                context_notes="Combined Showcase Question 2 (C++ IDE)",
+                reference_answer=q2_ref,
+                expected_concepts=q2_concepts,
+                coding_metadata=q2_coding_meta,
+            )
+            db.add(q2)
+        db.commit()
+        current_q = manager.get_current_question(db, session_id, user)
     if scenario_id == "C1" and current_q and not (current_q.coding_metadata or {}).get("is_coding"):
         current_q.interview_stage = "C++ Algorithm Coding (LeetCode)"
         current_q.question_text = (
@@ -298,6 +385,57 @@ def resume_interview_session(
         completed_at=session.completed_at,
         created_at=session.created_at
     )
+
+@router.post("/interviews/{session_id}/next-showcase-question")
+def next_showcase_question(
+    session_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    session = manager._get_session_with_ownership(db, session_id, user)
+    questions = (
+        db.query(Question)
+        .filter(Question.session_id == session.id)
+        .order_by(Question.sequence_number)
+        .all()
+    )
+    next_idx = session.current_stage_index + 1
+    if next_idx >= len(questions):
+        return {
+            "next_action": "completed",
+            "current_stage_index": session.current_stage_index,
+            "current_stage": session.current_stage,
+            "next_question": None,
+        }
+    next_q = questions[next_idx]
+    session.current_stage_index = next_idx
+    session.current_stage = next_q.interview_stage
+    db.commit()
+    return {
+        "next_action": "next_stage",
+        "current_stage_index": next_idx,
+        "current_stage": next_q.interview_stage,
+        "next_question": QuestionResponse.model_validate(next_q),
+    }
+
+@router.delete("/interviews/{session_id}/discard")
+def discard_showcase_session(
+    session_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    session = manager._get_session_with_ownership(db, session_id, user)
+    db.delete(session)
+    db.commit()
+    video_dir = Path("storage") / "video"
+    for ext in ("webm", "mp4"):
+        p = video_dir / f"{session_id}.{ext}"
+        if p.exists():
+            try:
+                p.unlink()
+            except Exception:
+                pass
+    return {"status": "discarded", "session_id": session_id}
 
 @router.post("/interviews/{session_id}/end")
 def end_interview_session(

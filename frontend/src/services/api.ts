@@ -261,6 +261,30 @@ export class ApiService {
     return res.json();
   }
 
+  static async nextShowcaseQuestion(sessionId: string): Promise<{
+    next_action: string;
+    current_stage_index: number;
+    current_stage: string;
+    next_question: QuestionData | null;
+  }> {
+    const res = await fetch(`${API_BASE_URL}/interviews/${sessionId}/next-showcase-question`, {
+      method: 'POST',
+      headers: this.getHeaders(),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err?.detail || 'Failed to load next showcase question');
+    }
+    return res.json();
+  }
+
+  static async discardShowcaseSession(sessionId: string): Promise<void> {
+    await fetch(`${API_BASE_URL}/interviews/${sessionId}/discard`, {
+      method: 'DELETE',
+      headers: this.getHeaders(),
+    }).catch(() => {});
+  }
+
   static async requestSessionHint(
     sessionId: string,
     questionId?: string,

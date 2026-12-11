@@ -415,6 +415,10 @@ export const App: React.FC = () => {
                 session={activeSession}
                 onSessionUpdate={(s) => setActiveSession(s)}
                 onSessionFinish={handleSessionFinish}
+                onDiscardShowcase={() => {
+                  setActiveSession(null);
+                  setCurrentPage('my_interviews');
+                }}
                 onExit={() => setCurrentPage('dashboard')}
               />
             )}
