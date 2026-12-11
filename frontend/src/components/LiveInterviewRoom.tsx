@@ -1728,9 +1728,8 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                 onClick={isRecording ? handleStopRecording : handleStartRecording}
                 disabled={isPaused || isSubmitting}
                 title={isRecording ? 'Stop Speaking' : 'Start Speaking'}
-                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
-                  isRecording ? 'bg-rose-500 text-white animate-pulse' : 'bg-white text-neutral-800 hover:bg-neutral-100'
-                }`}
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${isRecording ? 'bg-rose-500 text-white animate-pulse' : 'bg-white text-neutral-800 hover:bg-neutral-100'
+                  }`}
               >
                 {isRecording ? <Square className="w-3 h-3 fill-current" /> : <Mic className="w-3.5 h-3.5" />}
               </button>
@@ -1738,9 +1737,8 @@ export const LiveInterviewRoom: React.FC<LiveInterviewRoomProps> = ({
                 type="button"
                 onClick={() => setVideoEnabled(!videoEnabled)}
                 title={videoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
-                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
-                  videoEnabled ? 'bg-white text-neutral-800 hover:bg-neutral-100' : 'bg-neutral-700 text-white'
-                }`}
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${videoEnabled ? 'bg-white text-neutral-800 hover:bg-neutral-100' : 'bg-neutral-700 text-white'
+                  }`}
               >
                 {videoEnabled ? <Video className="w-3.5 h-3.5" /> : <VideoOff className="w-3.5 h-3.5" />}
               </button>
