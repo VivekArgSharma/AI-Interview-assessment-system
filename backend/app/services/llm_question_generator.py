@@ -160,7 +160,7 @@ class LLMQuestionGenerator:
         code_context: Optional[str],
         count: int
     ) -> tuple[List[Dict[str, Any]], str]:
-        model_name = _get_env_var("GROQ_MODEL", "llama-3.3-70b-versatile")
+        model_name = _get_env_var("GROQ_MODEL", "openai/gpt-oss-120b")
         skills_str = ", ".join(skills[:8]) if skills else "Distributed Systems, Concurrency, Python/C++"
         claims_str = " | ".join(claims[:4]) if claims else "Designed scalable API backend architecture"
         code_snippet = (code_context[:600] if code_context else "None provided")
@@ -719,7 +719,7 @@ class LLMQuestionGenerator:
         groq_key = _get_env_var("GROQ_API_KEY")
         if groq_key:
             try:
-                fast_model = _get_env_var("GROQ_FAST_MODEL", "llama-3.1-8b-instant")
+                fast_model = _get_env_var("GROQ_FAST_MODEL", "openai/gpt-oss-20b")
                 resp = requests.post(
                     GROQ_API_URL,
                     headers={
